@@ -1,0 +1,34 @@
+\documentclass[A4]{article}
+
+
+% Load biblatex first
+\usepackage[
+  backend=biber,
+  sortcites=true
+]{biblatex}
+
+% Now define your sorting scheme
+\DeclareSortingScheme{conference}{
+  \sort{
+    \field{booktitle} % conference name
+  }
+  \sort{
+    \field{year}
+  }
+  \sort{
+    \field{author}
+  }
+  \sort{
+    \field{title}
+  }
+}
+
+
+\ExecuteBibliographyOptions{sorting=conference}
+
+\addbibresource{Recherche.bib}
+
+\begin{document}
+\nocite{*}
+\printbibliography
+\end{document}
