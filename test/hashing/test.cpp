@@ -1,16 +1,20 @@
 #include <iostream>
 
 
-#include "LinearProbingHashTable.hpp"
-#include "ResizePolicies/DoubleAt70HalfAt20.hpp"
+#include "OpenAdressingTable.hpp"
+#include "DoubleAt70HalfAt20.hpp"
+
+using Hash = std::hash<int>;
+using Probe = DoubleHashing<7>;
 
 
 int main(int argc, char** argv)
 {
-    LinearProbingHashTable<int, bool, DoubleAt70HalfAt20<8>> myTable{10};
+    
+    OpenAdressingTable<int, bool, Hash, Probe, NoResize> myTable{11};
 
 
-    for(int i = 0 ; i < 100 ; i++)
+    for(int i = 0 ; i < 11 ; i++)
     {
         std::cout << myTable.insert(1 + i * 10, true) << "\n";
     }

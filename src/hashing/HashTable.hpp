@@ -10,6 +10,6 @@ concept HashTable = requires(T t, Key k, Value v)
     { t.contains(k) } -> std::same_as<bool>;
     { t.remove(k) } -> std::same_as<std::size_t>;
     { t.find(k) } -> std::same_as<Value*>;
-    { t.size() } -> std::same_as<std::size_t>;
-    { t.capacity() } -> std::same_as<std::size_t>;
+    { t.getSize() } -> std::same_as<std::size_t>;
+    { t.getCapacity() } -> std::same_as<std::size_t>;
 };

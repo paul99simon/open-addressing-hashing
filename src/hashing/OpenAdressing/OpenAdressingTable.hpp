@@ -3,32 +3,37 @@
 #include <functional>
 #include <stdexcept>
 
-#include "ResizePolicies/ResizePolicyConcept.hpp"
-#include "ResizePolicies/NoResize.hpp"
+#include "ProbingPolicies.hpp"
+#include "../ResizePolicies/ResizePolicyConcept.hpp"
+#include "../ResizePolicies/NoResize.hpp"
 
-template<typename Key, typename Value, typename Policy = NoResize>
-requires ResizePolicyConcept<Policy>
-class LinearProbingHashTable
+
+template<   typename Key,
+            typename Value,
+            typename Hash = std::hash<Key>,
+            typename ProbingPolicy = LinearProbing<1>,
+            typename ResizePolicy = NoResize
+            >
+requires ProbingPolicyConcept<ProbingPolicy> 
+class OpenAdressingTable
 {
     private:
         enum EntryState {EMPTY, OCCUPIED, DELETED};
+        
         struct Entry{Key key; Value value; EntryState state = EntryState::EMPTY;};
 
         Entry* array;
-        std::size_t m = 0;
-        std::size_t n = 0;
-        std::function<std::size_t(const Key&)> HashFn;
+        std::size_t size = 0;
+        std::size_t capacity = 0;
+        Hash hash;
+        ProbingPolicy probe;
 
-        size_t H_i(const Key& key, int i) const
-        {
-            return (HashFn(key) + i) % n;
-        }
 
         void reHash(size_t newCapacity)
         {
             Entry* newArray = new Entry[newCapacity];
             
-            for(size_t j = 0; j < n ; j++)
+            for(size_t j = 0; j < capacity ; j++)
             {
                 EntryState state = array[j].state;
 
@@ -41,7 +46,7 @@ class LinearProbingHashTable
 
                 for(size_t i = 0 ; i < newCapacity; i++)
                 {
-                    location = (HashFn(key) + i) % newCapacity;
+                    location = probe(hash(key), i, capacity);
                     EntryState state = newArray[location].state;
                     if(state == OCCUPIED) continue;
                     newArray[location] = Entry{key, value, EntryState::OCCUPIED};
@@ -49,56 +54,66 @@ class LinearProbingHashTable
                 }
             }
 
-            n = newCapacity;
+            capacity = newCapacity;
             delete[] array;
             array = newArray;
         }
 
     public:
 
-        LinearProbingHashTable(std::size_t capacity)
+        OpenAdressingTable(std::size_t capacity)
         {
-            n = capacity;
-            m = 0;
-            array = new Entry[n];
-            HashFn = std::hash<Key>();
+            this->capacity = capacity;
+            this->size = 0;
+            this->array = new Entry[capacity];
         }
 
-        ~LinearProbingHashTable()
+        ~OpenAdressingTable()
         {
             delete[] array;
         }
 
-        size_t size() const  {return m;}
+        size_t getSize() const  {return size;}
 
-        size_t capacity() const {return n;}
+
+        size_t getCapacity() const {return capacity;}
 
         size_t insert(const Key& key, const Value& value) 
         {
-            if constexpr (std::is_same_v<Policy, NoResize>)
+            if constexpr (std::is_same_v<ResizePolicy, NoResize>)
             {
-                if(m == n) throw std::runtime_error("Hash table is full");
+                if(size == capacity) throw std::runtime_error("Hash table is full");
             }
             else
             {
-                if(Policy::needsResize(m, n))
+                if(ResizePolicy::needsResize(size, capacity))
                 {
-                    reHash(Policy::newCapacity(m, n));
+                    reHash(ResizePolicy::newCapacity(size, capacity));
                 }
             }
             
             size_t location = 0;
             Entry entry {key, value, EntryState::OCCUPIED};
             
-            for(int i = 0 ; i < n; i++)
+            int i = 0;
+            while(i < capacity)
             {
-                location = H_i(key, i);
+                location = probe(hash(key), i, capacity);
                 EntryState state = array[location].state;
-                if(state == OCCUPIED) continue;
-                array[location] = entry;
-                break;
+                
+                if(state == OCCUPIED)
+                {
+                    i++;
+                    continue;
+                }
+                else
+                {
+                    array[location] = entry;
+                    break;
+                }
             }
-            m++;
+            if(i == capacity) throw std::runtime_error("Probing failed to find empty slot");
+            size++;
             return location;
         }
 
@@ -106,9 +121,9 @@ class LinearProbingHashTable
         {
             size_t location = 0;
             
-            for(int i = 0 ; i < n ; i++)
+            for(int i = 0 ; i < capacity ; i++)
             {
-                location = H_i(key, i);
+                location = probe(hash(key), i, capacity);
                 EntryState state = array[location].state;
                 if(state == EntryState::DELETED) continue; 
                 if(state == EntryState::EMPTY) break;
@@ -122,9 +137,9 @@ class LinearProbingHashTable
         {
             size_t location;
             
-            for(int i = 0 ; i < n ; i++)
+            for(int i = 0 ; i < capacity ; i++)
             {
-                location = H_i(key, i);
+                location = probe(hash(key), i, capacity);
                 
                 EntryState state = array[location].state;
 
@@ -134,18 +149,16 @@ class LinearProbingHashTable
                 if(array[location].key == key)
                 {
                     array[location].state = EntryState::DELETED;
-                    m--;
+                    size--;
 
-                    if constexpr(!std::is_same_v<Policy, NoResize>)
+                    if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
                     {
-                        if(Policy::needsResize(n, m))
+                        if(ResizePolicy::needsResize(size, capacity))
                         {
-                            reHash(Policy::newCapacity(n));
+                            reHash(ResizePolicy::newCapacity(capacity));
                         }
                     }
-
                     return location;
-
                 }                
             }
 
@@ -155,9 +168,9 @@ class LinearProbingHashTable
         Value* find(const Key& key) const
         {
             size_t location = 0;
-            for(int i = 0 ; i < n ; i++)
+            for(int i = 0 ; i < capacity ; i++)
             {
-                location = H_i(key, i);
+                location = probe(hash(key), i, capacity);
                 
                 EntryState state = array[location].state;
                 if(state == EntryState::DELETED) continue;
