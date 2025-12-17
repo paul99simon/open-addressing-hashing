@@ -1,80 +1,68 @@
 #pragma once
 
-#include <functional>
-#include <stdexcept>
 
-#include "ProbingPolicies.hpp"
-#include "../ResizePolicies/ResizePolicyConcept.hpp"
-#include "../ResizePolicies/NoResize.hpp"
+#include <cstddef>
+
+#include "ResizePolicies/ResizePolicyConcept.hpp"
+#include "ResizePolicies/NoResize.hpp"
+#include "ProbingPolicies/ProbingPolicies.hpp"
 
 
-template<   typename Key,
-            typename Value,
-            typename Hash = std::hash<Key>,
-            typename ProbingPolicy = LinearProbing<1>,
-            typename ResizePolicy = NoResize
-            >
-requires ProbingPolicyConcept<ProbingPolicy> 
-class OpenAdressingTable
+template<typename Key, typename Value, typename Hash = std::hash<Key>, typename ProbingPolicy = LinearProbing<1>, typename ResizePolicy = NoResize>
+requires ResizePolicyConcept<ResizePolicy>
+class RobinHoodTable
 {
     private:
-        enum EntryState {EMPTY, OCCUPIED, DELETED};
-        
-        struct Entry{Key key; Value value; EntryState state = EntryState::EMPTY;};
 
-        Entry* array;
-        std::size_t size = 0;
-        std::size_t capacity = 0;
+        enum EntryState {EMPTY, OCCUPIED, DELETED};
+
+        struct Entry
+        {
+            Key key;
+            Value value;
+            size_t probeCount = 0;
+            EntryState state = EntryState::EMPTY;
+        };
+
         Hash hash;
         ProbingPolicy probe;
 
+        Entry* array;
+        size_t capacity = 0;
+        size_t size = 0;
 
         void reHash(size_t newCapacity)
         {
-            Entry* newArray = new Entry[newCapacity];
-            
-            for(size_t j = 0; j < capacity ; j++)
+            Entry* temp = array;
+            size_t oldCapacity = capacity;
+            capacity = newCapacity;
+            array = new Entry[capacity];
+
+            for(size_t i = 0 ; i < oldCapacity;i ++)
             {
-                EntryState state = array[j].state;
-
-                if(state != EntryState::OCCUPIED) continue;
-                
-                Key key = array[j].key;
-                Value value = array[j].value;
-                
-                size_t location = 0;
-
-                for(size_t i = 0 ; i < newCapacity; i++)
+                if(temp[i].state == EntryState::OCCUPIED)
                 {
-                    location = probe(hash(key), i, capacity);
-                    EntryState state = newArray[location].state;
-                    if(state == OCCUPIED) continue;
-                    newArray[location] = Entry{key, value, EntryState::OCCUPIED};
-                    break;
+                    insert(temp[i].key, temp[i].value);
                 }
             }
 
-            capacity = newCapacity;
-            delete[] array;
-            array = newArray;
+            delete[] temp;
         }
 
     public:
 
-        OpenAdressingTable(std::size_t capacity)
-        {
-            this->capacity = capacity;
-            this->size = 0;
-            this->array = new Entry[capacity];
-        }
-
-        ~OpenAdressingTable()
+        ~RobinHoodTable()
         {
             delete[] array;
         }
+    
+        RobinHoodTable(size_t capacity)
+        {
+            this->capacity = capacity;
+            this->array = new Entry[capacity];
+        }
 
         size_t getSize() const  {return size;}
-
 
         size_t getCapacity() const {return capacity;}
 
@@ -93,21 +81,32 @@ class OpenAdressingTable
             }
             
             size_t location = 0;
-            Entry entry {key, value, EntryState::OCCUPIED};
+            Entry entry {key, value, 0, EntryState::OCCUPIED};
             
             int i = 0;
             while(i < capacity)
             {
                 location = probe(hash(key), i, capacity);
-                EntryState state = array[location].state;
+                Entry temp = array[location];
                 
-                if(state == OCCUPIED)
+                if(temp.state == OCCUPIED)
                 {
-                    i++;
-                    continue;
+                    if(temp.probeCount < i)
+                    {   
+                        entry.probeCount = i;
+                        array[location] = entry;
+                        entry = temp;
+                        i = entry.probeCount++;
+                    }
+                    else
+                    {
+                        i++;
+                        continue;
+                    }
                 }
                 else
                 {
+                    entry.probeCount = i;
                     array[location] = entry;
                     break;
                 }

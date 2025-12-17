@@ -1,6 +1,5 @@
-#pragma once
-
-#include <cstddef>
+#include "PrimeUtil.hpp"
+#include <iostream>
 
 bool isPrime(size_t n)
 {
@@ -26,3 +25,4 @@ size_t nextPrime(size_t n)
     }
     return n;
 }
+

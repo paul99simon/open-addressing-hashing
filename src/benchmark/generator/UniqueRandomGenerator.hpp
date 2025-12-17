@@ -46,7 +46,6 @@ class UniqueRandomGenerator : public RandomGenerator<T>
         {
             if constexpr (std::integral<T>) 
             {
-                std::cout << max_unique_keys.value() << "\n";
                 if (generated.size() >= max_unique_keys.value()) 
                 {
                     throw std::runtime_error("Number of possible unique integral keys exceeded for type T");
