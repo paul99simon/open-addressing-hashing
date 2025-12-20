@@ -2,10 +2,46 @@
 
 #include <iostream>
 #include <random>
+#include <optional>
 
 #include "UniqueRandomGenerator.hpp"
 #include "HashTableConcept.hpp"
+#include "Progress.hpp"
 
+struct UserInput
+{
+    size_t tableSize = 0;
+    double loadFator = 0.0;
+};
+
+inline std::optional<UserInput> handleUserInput(int argc, char** argv)
+{
+    try
+    {
+        if(argc == 3)
+        {
+            size_t tableSize = std::stoul(argv[1]);
+            double loadFactor = std::stod(argv[2]);
+            
+            if (loadFactor <= 0.0 || loadFactor >= 1.0)
+            {
+                std::cerr << "Load factor must be in (0, 1)\n";
+                return std::nullopt;
+            }
+            return UserInput{tableSize, loadFactor};
+        }
+        else
+        {
+            std::cerr << "Number of arguments should be 2 \n";
+            return std::nullopt;
+        }
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Invalid argument for table size " << argv[1] << " " << argv[2] << "\n";
+        return std::nullopt; 
+    }
+}
 
 template<typename HashTable, typename Key, typename Value>
 requires HashTableConcept<HashTable, Key, Value>
@@ -13,6 +49,8 @@ int testInsert(HashTable& table, size_t numElements)
 {
     std::random_device rd;
     UniqueRandomGenerator<Key> generator(rd());
+
+    Progress progress(numElements);
 
     for(size_t i = 0 ; i < numElements ; i++)
     {
@@ -28,6 +66,8 @@ int testInsert(HashTable& table, size_t numElements)
             std::cout << "Insertion failed at element " << i << ": " << e.what() << "\n";
             return -1;
         }
+        progress.update(i + 1);
     }
+    progress.finish();
     return 0;
 }

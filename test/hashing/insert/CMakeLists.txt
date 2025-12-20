@@ -3,7 +3,10 @@ add_executable(randomInsertDoubleHashingTest DoubleHashingInsertTest.cpp)
 target_include_directories(randomInsertDoubleHashingTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/src/hashing
                 ${CMAKE_SOURCE_DIR}/src/hashing/ResizePolicies
-                ${CMAKE_SOURCE_DIR}/src/benchmark/generator)
+                ${CMAKE_SOURCE_DIR}/src/benchmark/generator
+                ${CMAKE_SOURCE_DIR}/src/benchmark/analyzer
+                ${CMAKE_SOURCE_DIR}/test/util
+                )
 
 # Assuming your executable/library is named HashTableTest
 target_link_libraries(randomInsertDoubleHashingTest 
@@ -25,7 +28,10 @@ add_executable(randomInsertRobinHoodHashingTest RobinHoodHashingInsertTest.cpp)
 target_include_directories(randomInsertRobinHoodHashingTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/src/hashing
                 ${CMAKE_SOURCE_DIR}/src/hashing/ResizePolicies
-                ${CMAKE_SOURCE_DIR}/src/benchmark/generator)
+                ${CMAKE_SOURCE_DIR}/src/benchmark/generator
+                ${CMAKE_SOURCE_DIR}/src/benchmark/analyzer
+                ${CMAKE_SOURCE_DIR}/test/util
+                )
 
 # Assuming your executable/library is named HashTableTest
 target_link_libraries(randomInsertRobinHoodHashingTest 

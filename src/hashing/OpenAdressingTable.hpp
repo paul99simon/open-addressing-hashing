@@ -7,6 +7,7 @@
 #include "ProbingPolicies/ProbingPolicies.hpp"
 #include "ResizePolicies/ResizePolicyConcept.hpp"
 #include "ResizePolicies/NoResize.hpp"
+#include "AnalysisResult.hpp"
 
 
 template<   typename Key,
@@ -22,22 +23,25 @@ class OpenAdressingTable
     private:
         enum EntryState {EMPTY, OCCUPIED, DELETED};
         
-        struct Entry{
+        struct EntryBase
+        {
             Key key;
             Value value;
             EntryState state = EntryState::EMPTY;
-            if constexpr(Analyzable)
-            {
-                size_t probeCount = 0;
-            }
         };
+
+        struct EntryAnalyzable : EntryBase 
+        {
+            size_t probes = 0;
+        };
+
+        using Entry = typename std::conditional<Analyzable, EntryAnalyzable, EntryBase>::type;
 
         Entry* array;
         std::size_t size = 0;
         std::size_t capacity = 0;
         Hash hash;
         ProbingPolicy probe;
-
 
         void reHash(size_t newCapacity)
         {
@@ -182,14 +186,19 @@ class OpenAdressingTable
             return nullptr;
         }
 
-        if constexpr (Analyzable)
+        AnalysisResult getResult() const requires (Analyzable)
         {
-            #include "analyzer/AnalysisResult.hpp"
+            size_t totalKeys = 0;
+            size_t totalProbes = 0;
+            size_t totalCollissions = 0;
+            size_t maxProbes = 0;
 
-            public:
-            AnalysisResult getResult() const
+            return AnalysisResult
             {
-
-            }
+            .totalKeys = size,
+            .totalProbes = 0,
+            .totalCollissions = 0,
+            .maxProbes = 0
+            };
         }
 };

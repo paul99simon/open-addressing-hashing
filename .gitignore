@@ -5,6 +5,9 @@
 build
 bin
 
+#ctest
+Testing
+
 #LaTex
 *.aux
 *.bbl
