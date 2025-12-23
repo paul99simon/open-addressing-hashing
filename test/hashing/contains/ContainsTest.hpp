@@ -82,16 +82,20 @@ int containsTest(HashTable& table, size_t numElements, double testPercentage)
     UniqueRandomGenerator<Key> generator(rd());
     std::vector<Key> keys;
 
+    Progress progress{numElements};
+    std::cout << "Inserting " << numElements << " elements...\n";
+
     for(size_t i = 0 ; i < numElements ; i++)
     {
         Key key = static_cast<Key>(generator.nextKey());
-        Value value = static_cast<Value>(generator.nextKey() % 2 == 0);
 
         try
         {
-            table.insert(key, value);
+            table.insert(key);
             keys.push_back(key);
+            progress.update(i + 1);
         }
+
         catch(const std::runtime_error& e)
         {
             std::cout << "Insertion failed at element " << i << ": " << e.what() << "\n";
@@ -99,11 +103,14 @@ int containsTest(HashTable& table, size_t numElements, double testPercentage)
         }
     }
 
+    progress.finish();
+
     shuffle(keys);
     size_t posTestElemets = static_cast<size_t>(static_cast<double>(numElements) * testPercentage);
-    size_t negTestElemets = static_cast<size_t>(static_cast<double>(numElements) * (1.0 - testPercentage));
+    size_t negTestElements = static_cast<size_t>(static_cast<double>(numElements) * (1.0 - testPercentage));
     
-    Progress progress{posTestElemets + negTestElemets};
+    std::cout << "Testing contains() with " << posTestElemets << " positive elements...\n";
+    progress = Progress{posTestElemets};
 
     for(size_t i = 0; i < posTestElemets; i++)
     {
@@ -117,7 +124,12 @@ int containsTest(HashTable& table, size_t numElements, double testPercentage)
         progress.update(i + 1);
     }
 
-    for(size_t i = 0; i < negTestElemets ; i ++)
+    progress.finish();
+
+    std::cout << "Testing contains() with " << negTestElements << " negative elements...\n";
+    progress = Progress{negTestElements};
+
+    for(size_t i = 0; i < negTestElements ; i ++)
     {
         Key test = generator.nextKey();
         if(table.contains(test))

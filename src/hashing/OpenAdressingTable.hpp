@@ -10,9 +10,36 @@
 #include "ResizePolicies/NoResize.hpp"
 #include "AnalysisResult.hpp"
 
+enum EntryState {EMPTY, OCCUPIED, DELETED};
+    
+template<typename Key>
+struct EntryBase
+{
+    Key key;
+    EntryState state = EntryState::EMPTY;
+};
+
+template<typename Value>
+struct EntryValueLayer
+{
+    Value value;
+};
+
+template<> struct EntryValueLayer<void> {};
+
+template<bool Analyzable>
+struct EntryAnalyzableLayer 
+{
+    size_t probes = 0;
+};
+
+template<> struct EntryAnalyzableLayer<false> {};
+
+template<typename Key, typename Value, bool Analyzable>
+struct Entry : EntryBase<Key>, EntryValueLayer<Value>, EntryAnalyzableLayer<Analyzable>{};
 
 template<   typename Key,
-            typename Value,
+            typename Value = void,
             typename Hash = absl::Hash<Key>,
             typename ProbingPolicy = LinearProbing<1>,
             typename ResizePolicy = NoResize,
@@ -22,21 +49,8 @@ requires ProbingPolicyConcept<ProbingPolicy>
 class OpenAdressingTable
 {
     private:
-        enum EntryState {EMPTY, OCCUPIED, DELETED};
-        
-        struct EntryBase
-        {
-            Key key;
-            Value value;
-            EntryState state = EntryState::EMPTY;
-        };
 
-        struct EntryAnalyzable : EntryBase 
-        {
-            size_t probes = 0;
-        };
-
-        using Entry = typename std::conditional<Analyzable, EntryAnalyzable, EntryBase>::type;
+        using Entry = ::Entry<Key, Value, Analyzable>;
 
         Entry* array;
         std::size_t size = 0;
@@ -55,11 +69,57 @@ class OpenAdressingTable
             {
                 if(temp[i].state == EntryState::OCCUPIED)
                 {
-                    insert(temp[i].key, temp[i].value);
+                    if constexpr (std::is_void_v<Value>)
+                    {
+                        insert(temp[i].key);
+                    }
+                    else
+                    {
+                        insert(temp[i].key, temp[i].value);
+                    }
                 }
             }
 
             delete[] temp;
+        }
+
+        size_t insert(Entry entry)
+        {
+            if constexpr (std::is_same_v<ResizePolicy, NoResize>)
+            {
+                if(size == capacity) throw std::runtime_error("Hash table is full");
+            }
+            else
+            {
+                if(ResizePolicy::needsResize(size, capacity))
+                {
+                    reHash(ResizePolicy::newCapacity(size, capacity));
+                }
+            }
+            
+            size_t location = 0;
+            
+            int i = 0;
+            while(i < capacity)
+            {
+                location = probe(entry.key, i, capacity);
+                EntryState state = array[location].state;
+                
+                if(state == OCCUPIED)
+                {
+                    if(array[location].key == entry.key) return location;
+                    i++;
+                    continue;
+                }
+                else
+                {
+                    array[location] = entry;
+                    break;
+                }
+            }
+            if(i == capacity) throw std::runtime_error("Probing failed to find empty slot");
+            size++;
+            return location;
         }
 
     public:
@@ -83,46 +143,19 @@ class OpenAdressingTable
 
         size_t getCapacity() const {return capacity;}
 
-        size_t insert(const Key& key, const Value& value) 
+        template<typename V = Value>
+        size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
         {
-            if constexpr (std::is_same_v<ResizePolicy, NoResize>)
-            {
-                if(size == capacity) throw std::runtime_error("Hash table is full");
-            }
-            else
-            {
-                if(ResizePolicy::needsResize(size, capacity))
-                {
-                    reHash(ResizePolicy::newCapacity(size, capacity));
-                }
-            }
-            
-            size_t location = 0;
-            Entry entry {key, value, EntryState::OCCUPIED};
-            
-            int i = 0;
-            while(i < capacity)
-            {
-                location = probe(hash(key), i, capacity);
-                EntryState state = array[location].state;
-                
-                if(state == OCCUPIED)
-                {
-                    if(array[location].key == key) return location;
-                    i++;
-                    continue;
-                }
-                else
-                {
-                    array[location] = entry;
-                    break;
-                }
-            }
-            if(i == capacity) throw std::runtime_error("Probing failed to find empty slot");
-            size++;
-            return location;
+            Entry entry {key, EntryState::OCCUPIED, value};
+            return insert(entry);
         }
 
+        size_t insert(const Key& key) requires std::is_same_v<Value, void>
+        {
+            Entry entry {key, EntryState::OCCUPIED};
+            return insert(entry);   
+        }
+        
         bool contains(const Key& key) const
         {
             size_t location = 0;

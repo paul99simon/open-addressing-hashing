@@ -76,22 +76,24 @@ requires HashTableConcept<HashTable>
 int removeTest(HashTable& table, size_t numElements, double testPercentage)
 {
     using Key = HashTable::key_type;
-    using Value = HashTable::value_type;
 
     std::random_device rd;
     UniqueRandomGenerator<Key> generator(rd());
     std::vector<Key> insertedKeys;
     std::vector<Key> removedKeys;
 
+    std::cout << "Inserting " << numElements << " elements...\n";
+    Progress progress(numElements);
+
     for(size_t i = 0 ; i < numElements ; i++)
     {
         Key key = static_cast<Key>(generator.nextKey());
-        Value value = static_cast<Value>(generator.nextKey() % 2 == 0);
 
         try
         {
-            table.insert(key, value);
+            table.insert(key);
             insertedKeys.push_back(key);
+            progress.update(i + 1);
         }
         catch(const std::runtime_error& e)
         {
@@ -99,13 +101,13 @@ int removeTest(HashTable& table, size_t numElements, double testPercentage)
             return -1;
         }
     }
+    progress.finish();
 
     shuffle(insertedKeys);
     size_t removeTestElemets = static_cast<size_t>(static_cast<double>(numElements) * testPercentage);
-    
 
     std::cout << "Removing " << removeTestElemets << " elements...\n";    
-    Progress progress{removeTestElemets};
+    progress = Progress{removeTestElemets};
 
     for(size_t i = 0; i < removeTestElemets; i++)
     {
@@ -118,8 +120,8 @@ int removeTest(HashTable& table, size_t numElements, double testPercentage)
     progress.finish();
 
 
-    std::cout << "Verifiying removed and remaining elements" << "\n"; 
-    progress = Progress{removedKeys.size() + insertedKeys.size()};
+    std::cout << "Verifiying removed elements..." << "\n"; 
+    progress = Progress{removedKeys.size()};
 
     for(size_t i = 0; i < removedKeys.size() ; i ++)
     {
@@ -133,6 +135,10 @@ int removeTest(HashTable& table, size_t numElements, double testPercentage)
         }
         progress.update(i + 1);
     }
+    progress.finish();
+
+    std::cout << "Verifying remaining elements..." << "\n";
+    progress = Progress{insertedKeys.size()};
 
     for(size_t i = 0 ; i < insertedKeys.size() ; i++)
     {

@@ -5,12 +5,11 @@
 #include <optional>
 
 template <typename T>
-concept HashTableConcept = requires(T t, typename T::key_type k, typename T::value_type v)
+concept HashTableConcept = requires(T t, typename T::key_type k)
 {
-    { t.insert(k, v) } -> std::same_as<std::size_t>;
+    { t.insert(k) } -> std::same_as<std::size_t>;
     { t.contains(k) } -> std::same_as<bool>;
     { t.remove(k) } -> std::same_as<std::size_t>;
-    { t.find(k) } -> std::same_as<std::optional<typename T::value_type>>;
     { t.getSize() } -> std::same_as<std::size_t>;
     { t.getCapacity() } -> std::same_as<std::size_t>;
 };

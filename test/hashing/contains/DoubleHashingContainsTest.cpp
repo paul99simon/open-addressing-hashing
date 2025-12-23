@@ -5,7 +5,7 @@
 
 using Hash = std::hash<int>;
 using DoubleHashing = PrimeDoubleHashing<7>;
-using DoubleHashTable = OpenAdressingTable<int, int, Hash, DoubleHashing, NoResize>;
+using DoubleHashTable = OpenAdressingTable<int, void, Hash, DoubleHashing, NoResize>;
 
 int main(int argc, char** argv)
 {

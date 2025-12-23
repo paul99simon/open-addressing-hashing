@@ -7,7 +7,7 @@
 #include <algorithm>
 
 #include "UniqueRandomGenerator.hpp"
-#include "HashTableConcept.hpp"
+#include "HashMapConcept.hpp"
 #include "Progress.hpp"
 
 struct UserInput
@@ -72,7 +72,7 @@ void shuffle(std::vector<Key>& vector)
 }
 
 template<typename HashTable>
-requires HashTableConcept<HashTable>
+requires HashMapConcept<HashTable>
 int findTest(HashTable& table, size_t numElements, double testPercentage)
 {
     using Key = typename HashTable::key_type;
@@ -80,6 +80,9 @@ int findTest(HashTable& table, size_t numElements, double testPercentage)
     std::random_device rd;
     UniqueRandomGenerator<Key> generator(rd());
     std::vector<Key> keys;
+
+    std::cout << "Inserting " << numElements << " elements...\n";
+    Progress progress{numElements};
 
     for(size_t i = 0 ; i < numElements ; i++)
     {
@@ -89,6 +92,7 @@ int findTest(HashTable& table, size_t numElements, double testPercentage)
         {
             table.insert(key, key);
             keys.push_back(key);
+            progress.update(i + 1);
         }
         catch(const std::runtime_error& e)
         {
@@ -96,12 +100,14 @@ int findTest(HashTable& table, size_t numElements, double testPercentage)
             return -1;
         }
     }
+    progress.finish();
 
     shuffle(keys);
     size_t posTestElemets = static_cast<size_t>(static_cast<double>(numElements) * testPercentage);
     size_t negTestElemets = static_cast<size_t>(static_cast<double>(numElements) * (1.0 - testPercentage));
     
-    Progress progress{posTestElemets + negTestElemets};
+    std::cout << "Testing find() with " << posTestElemets << " positive elements...\n";
+    progress = Progress{posTestElemets};
 
     for(size_t i = 0; i < posTestElemets; i++)
     {
@@ -114,6 +120,10 @@ int findTest(HashTable& table, size_t numElements, double testPercentage)
         }
         progress.update(i + 1);
     }
+    progress.finish();
+
+    std::cout << "Testing find() with " << negTestElemets << " negative elements...\n";
+    progress = Progress{negTestElemets};
 
     for(size_t i = 0; i < negTestElemets ; i ++)
     {

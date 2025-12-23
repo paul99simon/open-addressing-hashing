@@ -48,21 +48,20 @@ requires HashTableConcept<HashTable>
 int insertTest(HashTable& table, size_t numElements)
 {
     using Key = HashTable::key_type;
-    using Value = HashTable::value_type;
 
     std::random_device rd;
     UniqueRandomGenerator<Key> generator(rd());
 
+    std::cout << "Inserting " << numElements << " elements...\n";
     Progress progress(numElements);
 
     for(size_t i = 0 ; i < numElements ; i++)
     {
         Key key = static_cast<Key>(generator.nextKey());
-        Value value = static_cast<Value>(generator.nextKey() % 2 == 0);
 
         try
         {
-            table.insert(key, value);
+            table.insert(key);
         }
         catch(const std::runtime_error& e)
         {

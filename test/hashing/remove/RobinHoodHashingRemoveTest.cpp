@@ -5,7 +5,7 @@
 
 using Hash = std::hash<int>;
 using DoubleHashing = PrimeDoubleHashing<7>;
-using RobinHoodHashTable = RobinHoodTable<int, int, Hash, DoubleHashing, NoResize>;
+using RobinHoodHashTable = RobinHoodTable<int, void, Hash, DoubleHashing, NoResize>;
 
 int main(int argc, char** argv)
 {

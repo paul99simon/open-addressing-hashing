@@ -7,25 +7,43 @@
 #include "ResizePolicies/NoResize.hpp"
 #include "ProbingPolicies/ProbingPolicies.hpp"
 
-template<typename Key, typename Value, typename Hash = std::hash<Key>, typename ProbingPolicy = LinearProbing<1>, typename ResizePolicy = NoResize>
+
+enum EntryState {EMPTY, OCCUPIED, DELETED};
+
+template<typename Key>
+struct EntryBase
+{
+    Key key;
+    EntryState state = EntryState::EMPTY;
+    size_t probeCount = 0;
+};
+
+template<typename Value>
+struct EntryValueLayer
+{
+    Value value;
+};
+
+template<> struct EntryValueLayer<void>{};
+
+template<typename Key, typename Value>
+struct Entry : EntryBase<Key>, EntryValueLayer<Value> {};
+
+template<
+    typename Key,
+    typename Value,
+    typename Hash = std::hash<Key>,
+    typename ProbingPolicy = LinearProbing<1>,
+    typename ResizePolicy = NoResize
+>
 requires ResizePolicyConcept<ResizePolicy>
 class RobinHoodTable
 {
     private:
-
-        enum EntryState {EMPTY, OCCUPIED, DELETED};
-
-        struct Entry
-        {
-            Key key;
-            Value value;
-            size_t probeCount = 0;
-            EntryState state = EntryState::EMPTY;
-        };
-
         Hash hash;
         ProbingPolicy probe;
 
+        using Entry = ::Entry<Key, Value>;
         Entry* array;
         size_t capacity = 0;
         size_t size = 0;
@@ -41,34 +59,21 @@ class RobinHoodTable
             {
                 if(temp[i].state == EntryState::OCCUPIED)
                 {
-                    insert(temp[i].key, temp[i].value);
+                    if constexpr (std::is_void_v<Value>)
+                    {
+                        insert(temp[i].key);
+                    }
+                    else
+                    {
+                        insert(temp[i].key, temp[i].value);
+                    }    
                 }
             }
 
             delete[] temp;
         }
 
-    public:
-
-        using key_type = Key;
-        using value_type = Value;
-
-        ~RobinHoodTable()
-        {
-            delete[] array;
-        }
-    
-        RobinHoodTable(size_t capacity)
-        {
-            this->capacity = capacity;
-            this->array = new Entry[capacity];
-        }
-
-        size_t getSize() const  {return size;}
-
-        size_t getCapacity() const {return capacity;}
-
-        size_t insert(const Key& key, const Value& value) 
+        size_t insert(Entry entry)
         {
             if constexpr (std::is_same_v<ResizePolicy, NoResize>)
             {
@@ -83,7 +88,6 @@ class RobinHoodTable
             }
             
             size_t location = 0;
-            Entry entry {key, value, 0, EntryState::OCCUPIED};
             
             int i = 0;
             while(i < capacity)
@@ -93,7 +97,7 @@ class RobinHoodTable
                 
                 if(current.state == OCCUPIED)
                 {
-                    if(current.key == key) return location;
+                    if(current.key == entry.key) return location;
                     if(current.probeCount < i)
                     {   
                         entry.probeCount = i;
@@ -117,6 +121,39 @@ class RobinHoodTable
             if(i == capacity) throw std::runtime_error("Probing failed to find empty slot");
             size++;
             return location;
+        }
+
+    public:
+
+        using key_type = Key;
+        using value_type = Value;
+
+        ~RobinHoodTable()
+        {
+            delete[] array;
+        }
+    
+        RobinHoodTable(size_t capacity)
+        {
+            this->capacity = capacity;
+            this->array = new Entry[capacity];
+        }
+
+        size_t getSize() const  {return size;}
+
+        size_t getCapacity() const {return capacity;}
+
+        size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
+        {
+            Entry entry {key, EntryState::OCCUPIED};
+            return insert(entry);
+        }
+
+        template<typename V = Value>
+        size_t insert(const Key& key, const V& value) requires (!std::is_same_v<Value, void>)
+        {
+           Entry entry {key, EntryState::OCCUPIED, 0, value};
+           return insert(entry); 
         }
 
         bool contains(const Key& key) const
@@ -168,7 +205,7 @@ class RobinHoodTable
             return static_cast<size_t>(-1);
         }
 
-        std::optional<Value> find(const Key& key) const
+        std::optional<Value> find(const Key& key) const requires (!std::is_same_v<Value, void>)
         {
             size_t location = 0;
             for(int i = 0 ; i < capacity ; i++)
