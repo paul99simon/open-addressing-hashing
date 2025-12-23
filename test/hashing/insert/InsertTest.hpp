@@ -11,7 +11,7 @@
 struct UserInput
 {
     size_t tableSize = 0;
-    double loadFator = 0.0;
+    double loadFactor = 0.0;
 };
 
 inline std::optional<UserInput> handleUserInput(int argc, char** argv)
@@ -43,10 +43,13 @@ inline std::optional<UserInput> handleUserInput(int argc, char** argv)
     }
 }
 
-template<typename HashTable, typename Key, typename Value>
-requires HashTableConcept<HashTable, Key, Value>
-int testInsert(HashTable& table, size_t numElements)
+template<typename HashTable>
+requires HashTableConcept<HashTable>
+int insertTest(HashTable& table, size_t numElements)
 {
+    using Key = HashTable::key_type;
+    using Value = HashTable::value_type;
+
     std::random_device rd;
     UniqueRandomGenerator<Key> generator(rd());
 

@@ -2,14 +2,15 @@
 
 #include <concepts>
 #include <cstddef>
+#include <optional>
 
-template <typename T, typename Key, typename Value>
-concept HashTableConcept = requires(T t, Key k, Value v)
+template <typename T>
+concept HashTableConcept = requires(T t, typename T::key_type k, typename T::value_type v)
 {
     { t.insert(k, v) } -> std::same_as<std::size_t>;
     { t.contains(k) } -> std::same_as<bool>;
     { t.remove(k) } -> std::same_as<std::size_t>;
-    { t.find(k) } -> std::same_as<Value*>;
+    { t.find(k) } -> std::same_as<std::optional<typename T::value_type>>;
     { t.getSize() } -> std::same_as<std::size_t>;
     { t.getCapacity() } -> std::same_as<std::size_t>;
 };

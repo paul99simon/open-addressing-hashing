@@ -11,7 +11,7 @@ int main(int argc, char** argv)
 {
     auto userInput = handleUserInput(argc, argv);
     if(!userInput) return 1;
-    size_t numElements = static_cast<size_t>(static_cast<double>(userInput->tableSize) * userInput->loadFator) + 1;
+    size_t numElements = static_cast<size_t>(static_cast<double>(userInput->tableSize) * userInput->loadFactor) + 1;
     RobinHoodHashTable table = RobinHoodHashTable{userInput->tableSize};
-    return testInsert<RobinHoodHashTable, int, int>(table, numElements);
+    return insertTest<RobinHoodHashTable>(table, numElements);
 }

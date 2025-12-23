@@ -1,12 +1,11 @@
 #pragma once
 
-
 #include <cstddef>
+#include <optional>
 
 #include "ResizePolicies/ResizePolicyConcept.hpp"
 #include "ResizePolicies/NoResize.hpp"
 #include "ProbingPolicies/ProbingPolicies.hpp"
-
 
 template<typename Key, typename Value, typename Hash = std::hash<Key>, typename ProbingPolicy = LinearProbing<1>, typename ResizePolicy = NoResize>
 requires ResizePolicyConcept<ResizePolicy>
@@ -51,6 +50,9 @@ class RobinHoodTable
 
     public:
 
+        using key_type = Key;
+        using value_type = Value;
+
         ~RobinHoodTable()
         {
             delete[] array;
@@ -86,17 +88,18 @@ class RobinHoodTable
             int i = 0;
             while(i < capacity)
             {
-                location = probe(hash(key), i, capacity);
-                Entry temp = array[location];
+                location = probe(hash(entry.key), i, capacity);
+                Entry current = array[location];
                 
-                if(temp.state == OCCUPIED)
+                if(current.state == OCCUPIED)
                 {
-                    if(temp.probeCount < i)
+                    if(current.key == key) return location;
+                    if(current.probeCount < i)
                     {   
                         entry.probeCount = i;
                         array[location] = entry;
-                        entry = temp;
-                        i = entry.probeCount++;
+                        entry = current;
+                        i = entry.probeCount + 1;
                     }
                     else
                     {
@@ -127,6 +130,7 @@ class RobinHoodTable
                 if(state == EntryState::DELETED) continue; 
                 if(state == EntryState::EMPTY) break;
                 if(array[location].key == key) return true;
+                if(array[location].probeCount < i) break;
             }
             
             return false;
@@ -164,7 +168,7 @@ class RobinHoodTable
             return static_cast<size_t>(-1);
         }
 
-        Value* find(const Key& key) const
+        std::optional<Value> find(const Key& key) const
         {
             size_t location = 0;
             for(int i = 0 ; i < capacity ; i++)
@@ -177,10 +181,14 @@ class RobinHoodTable
                 
                 if(array[location].key == key)
                 {
-                    return &array[location].value;
+                    return array[location].value;
+                }
+                if(array[location].probeCount  < i)
+                {
+                    return std::nullopt;
                 }
             }
             
-            return nullptr;
+            return std::nullopt;
         }
 };

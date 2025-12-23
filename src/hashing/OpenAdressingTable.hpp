@@ -3,6 +3,7 @@
 #include <absl/hash/hash.h>
 #include <functional>
 #include <stdexcept>
+#include <optional>
 
 #include "ProbingPolicies/ProbingPolicies.hpp"
 #include "ResizePolicies/ResizePolicyConcept.hpp"
@@ -63,6 +64,9 @@ class OpenAdressingTable
 
     public:
 
+        using key_type = Key;
+        using value_type = Value;
+
         OpenAdressingTable(std::size_t capacity)
         {
             this->capacity = capacity;
@@ -104,6 +108,7 @@ class OpenAdressingTable
                 
                 if(state == OCCUPIED)
                 {
+                    if(array[location].key == key) return location;
                     i++;
                     continue;
                 }
@@ -166,7 +171,7 @@ class OpenAdressingTable
             return static_cast<size_t>(-1);
         }
 
-        Value* find(const Key& key) const
+        std::optional<Value> find(const Key& key) const
         {
             size_t location = 0;
             for(int i = 0 ; i < capacity ; i++)
@@ -179,11 +184,11 @@ class OpenAdressingTable
                 
                 if(array[location].key == key)
                 {
-                    return &array[location].value;
+                    return array[location].value;
                 }
             }
             
-            return nullptr;
+            return std::nullopt;
         }
 
         AnalysisResult getResult() const requires (Analyzable)
