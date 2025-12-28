@@ -5,7 +5,7 @@
 #include <optional>
 
 #include "UniqueRandomGenerator.hpp"
-#include "HashTableConcept.hpp"
+#include "HashSetConcept.hpp"
 #include "Progress.hpp"
 
 struct UserInput
@@ -44,7 +44,7 @@ inline std::optional<UserInput> handleUserInput(int argc, char** argv)
 }
 
 template<typename HashTable>
-requires HashTableConcept<HashTable>
+requires HashSetConcept<HashTable>
 int insertTest(HashTable& table, size_t numElements)
 {
     using Key = HashTable::key_type;

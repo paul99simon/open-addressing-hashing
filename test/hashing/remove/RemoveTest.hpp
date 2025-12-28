@@ -7,7 +7,7 @@
 #include <algorithm>
 
 #include "UniqueRandomGenerator.hpp"
-#include "HashTableConcept.hpp"
+#include "HashSetConcept.hpp"
 #include "Progress.hpp"
 
 struct UserInput
@@ -72,7 +72,7 @@ void shuffle(std::vector<Key>& vector)
 }
 
 template<typename HashTable>
-requires HashTableConcept<HashTable>
+requires HashSetConcept<HashTable>
 int removeTest(HashTable& table, size_t numElements, double testPercentage)
 {
     using Key = HashTable::key_type;

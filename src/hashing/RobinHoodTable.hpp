@@ -3,10 +3,12 @@
 #include <cstddef>
 #include <optional>
 
-#include "ResizePolicies/ResizePolicyConcept.hpp"
-#include "ResizePolicies/NoResize.hpp"
-#include "ProbingPolicies/ProbingPolicies.hpp"
+#include "Concepts/HashFunctionConcept.hpp"
+#include "Concepts/ProbinPolicyConcept.hpp"
+#include "Concepts/ResizePolicyConcept.hpp"
 
+#include "ProbingPolicies/ProbingPolicies.hpp"
+#include "ResizePolicies/NoResize.hpp"
 
 enum EntryState {EMPTY, OCCUPIED, DELETED};
 
@@ -34,9 +36,12 @@ template<
     typename Value,
     typename Hash = std::hash<Key>,
     typename ProbingPolicy = LinearProbing<1>,
-    typename ResizePolicy = NoResize
->
-requires ResizePolicyConcept<ResizePolicy>
+    typename ResizePolicy = NoResize>
+requires
+    std::equality_comparable<Key> &&
+    HashFunctionConcept<Hash, Key> &&
+    ProbingPolicyConcept<ProbingPolicy> &&
+    ResizePolicyConcept<ResizePolicy>
 class RobinHoodTable
 {
     private:

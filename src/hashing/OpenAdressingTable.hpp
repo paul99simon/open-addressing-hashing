@@ -1,18 +1,21 @@
 #pragma once
 
-#include <absl/hash/hash.h>
 #include <functional>
 #include <stdexcept>
 #include <optional>
 
+#include "Concepts/HashFunctionConcept.hpp"
+#include "Concepts/ProbinPolicyConcept.hpp"
+#include "Concepts/ResizePolicyConcept.hpp"
+
 #include "ProbingPolicies/ProbingPolicies.hpp"
-#include "ResizePolicies/ResizePolicyConcept.hpp"
 #include "ResizePolicies/NoResize.hpp"
 #include "AnalysisResult.hpp"
 
 enum EntryState {EMPTY, OCCUPIED, DELETED};
     
 template<typename Key>
+requires std::equality_comparable<Key>
 struct EntryBase
 {
     Key key;
@@ -36,16 +39,21 @@ struct EntryAnalyzableLayer
 template<> struct EntryAnalyzableLayer<false> {};
 
 template<typename Key, typename Value, bool Analyzable>
+requires std::equality_comparable<Key>
 struct Entry : EntryBase<Key>, EntryValueLayer<Value>, EntryAnalyzableLayer<Analyzable>{};
 
-template<   typename Key,
-            typename Value = void,
-            typename Hash = absl::Hash<Key>,
-            typename ProbingPolicy = LinearProbing<1>,
-            typename ResizePolicy = NoResize,
-            bool Analyzable = false
-            >
-requires ProbingPolicyConcept<ProbingPolicy> 
+template<
+    typename Key,
+    typename Value = void,
+    typename Hash = std::hash<Key>,
+    typename ProbingPolicy = LinearProbing<1>,
+    typename ResizePolicy = NoResize,
+    bool Analyzable = false>
+requires
+    std::equality_comparable<Key> && 
+    HashFunctionConcept<Hash, Key> &&        
+    ProbingPolicyConcept<ProbingPolicy> &&
+    ResizePolicyConcept<ResizePolicy>
 class OpenAdressingTable
 {
     private:
@@ -204,7 +212,7 @@ class OpenAdressingTable
             return static_cast<size_t>(-1);
         }
 
-        std::optional<Value> find(const Key& key) const
+        std::optional<Value> find(const Key& key) const requires (!std::is_same_v<Value, void>)
         {
             size_t location = 0;
             for(int i = 0 ; i < capacity ; i++)
