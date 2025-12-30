@@ -13,5 +13,5 @@ int main(int argc, char** argv)
     if(!userInput) return 1;
     size_t numElements = static_cast<size_t>(static_cast<double>(userInput->tableSize) * userInput->loadFactor) + 1;
     HashTable table = HashTable{userInput->tableSize};
-    return containsTest<HashTable>(table, numElements, userInput->testPercentage);
+    return containsTest<HashTable>(table, userInput.value());
 }

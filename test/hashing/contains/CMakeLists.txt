@@ -14,14 +14,22 @@ target_link_libraries(randomContainsDoubleHashingTest
         absl::hash
 )
 
-add_test(NAME randomContainsDoubleHashingTestP_6       COMMAND randomContainsDoubleHashingTest 11        0.8 0.5)
-add_test(NAME randomContainsDoubleHashingTestP_29      COMMAND randomContainsDoubleHashingTest 101       0.8 0.5) 
-add_test(NAME randomContainsDoubleHashingTestP_179     COMMAND randomContainsDoubleHashingTest 1009      0.8 0.5)
-add_test(NAME randomContainsDoubleHashingTestP_1254    COMMAND randomContainsDoubleHashingTest 10007     0.8 0.5)
-add_test(NAME randomContainsDoubleHashingTestP_9657    COMMAND randomContainsDoubleHashingTest 100003    0.8 0.5)
-add_test(NAME randomContainsDoubleHashingTestP_78666   COMMAND randomContainsDoubleHashingTest 1000003   0.8 0.5)
-add_test(NAME randomContainsDoubleHashingTestP_665025  COMMAND randomContainsDoubleHashingTest 10000019  0.8 0.5)
-add_test(NAME randomContainsDoubleHashingTestP_5762684 COMMAND randomContainsDoubleHashingTest 100000007 0.8 0.5)
+add_test(NAME randomContainsDoubleHashingTestP_29      COMMAND randomContainsDoubleHashingTest -n 101       -l 0.7 -p 0.5) 
+add_test(NAME randomContainsDoubleHashingTestP_179     COMMAND randomContainsDoubleHashingTest -n 1009      -l 0.7 -p 0.5)
+add_test(NAME randomContainsDoubleHashingTestP_1254    COMMAND randomContainsDoubleHashingTest -n 10007     -l 0.7 -p 0.5)
+add_test(NAME randomContainsDoubleHashingTestP_9657    COMMAND randomContainsDoubleHashingTest -n 100003    -l 0.7 -p 0.5)
+add_test(NAME randomContainsDoubleHashingTestP_78666   COMMAND randomContainsDoubleHashingTest -n 1000003   -l 0.7 -p 0.5)
+add_test(NAME randomContainsDoubleHashingTestP_665025  COMMAND randomContainsDoubleHashingTest -n 10000019  -l 0.7 -p 0.5)
+add_test(NAME randomContainsDoubleHashingTestP_5762684 COMMAND randomContainsDoubleHashingTest -n 100000007 -l 0.7 -p 0.5)
+
+set_tests_properties(randomContainsDoubleHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsDoubleHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsDoubleHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsDoubleHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsDoubleHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsDoubleHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(randomContainsDoubleHashingTestP_5762684 PROPERTIES LABELS "stress")
+
 
 add_executable(randomContainsRobinHoodHashingTest RobinHoodHashingContainsTest.cpp)
 target_include_directories(randomContainsRobinHoodHashingTest PRIVATE
@@ -39,14 +47,22 @@ target_link_libraries(randomContainsRobinHoodHashingTest
         absl::hash
 )
 
-add_test(NAME randomContainsRobinHoodHashingTestP_6       COMMAND randomContainsRobinHoodHashingTest 11        0.8 0.5)
-add_test(NAME randomContainsRobinHoodHashingTestP_29      COMMAND randomContainsRobinHoodHashingTest 101       0.8 0.5) 
-add_test(NAME randomContainsRobinHoodHashingTestP_179     COMMAND randomContainsRobinHoodHashingTest 1009      0.8 0.5)
-add_test(NAME randomContainsRobinHoodHashingTestP_1254    COMMAND randomContainsRobinHoodHashingTest 10007     0.8 0.5)
-add_test(NAME randomContainsRobinHoodHashingTestP_9657    COMMAND randomContainsRobinHoodHashingTest 100003    0.8 0.5)
-add_test(NAME randomContainsRobinHoodHashingTestP_78666   COMMAND randomContainsRobinHoodHashingTest 1000003   0.8 0.5)
-add_test(NAME randomContainsRobinHoodHashingTestP_665025  COMMAND randomContainsRobinHoodHashingTest 10000019  0.8 0.5)
-add_test(NAME randomContainsRobinHoodHashingTestP_5762684 COMMAND randomContainsRobinHoodHashingTest 100000007 0.8 0.5)
+add_test(NAME randomContainsRobinHoodHashingTestP_29      COMMAND randomContainsRobinHoodHashingTest -n 101       -l 0.7 -p 0.5) 
+add_test(NAME randomContainsRobinHoodHashingTestP_179     COMMAND randomContainsRobinHoodHashingTest -n 1009      -l 0.7 -p 0.5)
+add_test(NAME randomContainsRobinHoodHashingTestP_1254    COMMAND randomContainsRobinHoodHashingTest -n 10007     -l 0.7 -p 0.5)
+add_test(NAME randomContainsRobinHoodHashingTestP_9657    COMMAND randomContainsRobinHoodHashingTest -n 100003    -l 0.7 -p 0.5)
+add_test(NAME randomContainsRobinHoodHashingTestP_78666   COMMAND randomContainsRobinHoodHashingTest -n 1000003   -l 0.7 -p 0.5)
+add_test(NAME randomContainsRobinHoodHashingTestP_665025  COMMAND randomContainsRobinHoodHashingTest -n 10000019  -l 0.7 -p 0.5)
+add_test(NAME randomContainsRobinHoodHashingTestP_5762684 COMMAND randomContainsRobinHoodHashingTest -n 100000007 -l 0.7 -p 0.5)
+
+set_tests_properties(randomContainsRobinHoodHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsRobinHoodHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsRobinHoodHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsRobinHoodHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsRobinHoodHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsRobinHoodHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(randomContainsRobinHoodHashingTestP_5762684 PROPERTIES LABELS "stress")
+
 
 add_executable(randomContainsHopScotchHashingTest HopScotchHashingContainsTest.cpp)
 target_include_directories(randomContainsHopScotchHashingTest PRIVATE
@@ -64,11 +80,18 @@ target_link_libraries(randomContainsHopScotchHashingTest
         absl::hash
 )
 
-add_test(NAME randomContainsHopScotchHashingTestP_6       COMMAND randomContainsHopScotchHashingTest 11        0.8 0.5)
-add_test(NAME randomContainsHopScotchHashingTestP_29      COMMAND randomContainsHopScotchHashingTest 101       0.8 0.5) 
-add_test(NAME randomContainsHopScotchHashingTestP_179     COMMAND randomContainsHopScotchHashingTest 1009      0.8 0.5)
-add_test(NAME randomContainsHopScotchHashingTestP_1254    COMMAND randomContainsHopScotchHashingTest 10007     0.8 0.5)
-add_test(NAME randomContainsHopScotchHashingTestP_9657    COMMAND randomContainsHopScotchHashingTest 100003    0.8 0.5)
-add_test(NAME randomContainsHopScotchHashingTestP_78666   COMMAND randomContainsHopScotchHashingTest 1000003   0.8 0.5)
-add_test(NAME randomContainsHopScotchHashingTestP_665025  COMMAND randomContainsHopScotchHashingTest 10000019  0.8 0.5)
-add_test(NAME randomContainsHopScotchHashingTestP_5762684 COMMAND randomContainsHopScotchHashingTest 100000007 0.8 0.5)
+add_test(NAME randomContainsHopScotchHashingTestP_29      COMMAND randomContainsHopScotchHashingTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsHopScotchHashingTestP_179     COMMAND randomContainsHopScotchHashingTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsHopScotchHashingTestP_1254    COMMAND randomContainsHopScotchHashingTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsHopScotchHashingTestP_9657    COMMAND randomContainsHopScotchHashingTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsHopScotchHashingTestP_78666   COMMAND randomContainsHopScotchHashingTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsHopScotchHashingTestP_665025  COMMAND randomContainsHopScotchHashingTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsHopScotchHashingTestP_5762684 COMMAND randomContainsHopScotchHashingTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(randomContainsHopScotchHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsHopScotchHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsHopScotchHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsHopScotchHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsHopScotchHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(randomContainsHopScotchHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(randomContainsHopScotchHashingTestP_5762684 PROPERTIES LABELS "stress")

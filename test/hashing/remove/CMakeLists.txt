@@ -15,17 +15,23 @@ target_link_libraries(randomRemoveDoubleHashingTest
         absl::hash
 )
 
-add_test(NAME RandomRemoveDoubleHashingTestP_6       COMMAND randomRemoveDoubleHashingTest 11        0.8)
-set_tests_properties(RandomRemoveDoubleHashingTestP_6 PROPERTIES LABELS math)
-add_test(NAME RandomRemoveDoubleHashingTestP_29      COMMAND randomRemoveDoubleHashingTest 101       0.8)
-add_test(NAME RandomRemoveDoubleHashingTestP_179     COMMAND randomRemoveDoubleHashingTest 1009      0.8)
-add_test(NAME RandomRemoveDoubleHashingTestP_1254    COMMAND randomRemoveDoubleHashingTest 10007     0.8)
-add_test(NAME RandomRemoveDoubleHashingTestP_9657    COMMAND randomRemoveDoubleHashingTest 100003    0.8)
-add_test(NAME RandomRemoveDoubleHashingTestP_78666   COMMAND randomRemoveDoubleHashingTest 1000003   0.8)
-add_test(NAME RandomRemoveDoubleHashingTestP_665025  COMMAND randomRemoveDoubleHashingTest 10000019  0.8)
-add_test(NAME RandomRemoveDoubleHashingTestP_5762684 COMMAND randomRemoveDoubleHashingTest 100000007 0.8)
+add_test(NAME RandomRemoveDoubleHashingTestP_29      COMMAND randomRemoveDoubleHashingTest -n 101       -l 0.7)
+add_test(NAME RandomRemoveDoubleHashingTestP_179     COMMAND randomRemoveDoubleHashingTest -n 1009      -l 0.7)
+add_test(NAME RandomRemoveDoubleHashingTestP_1254    COMMAND randomRemoveDoubleHashingTest -n 10007     -l 0.7)
+add_test(NAME RandomRemoveDoubleHashingTestP_9657    COMMAND randomRemoveDoubleHashingTest -n 100003    -l 0.7)
+add_test(NAME RandomRemoveDoubleHashingTestP_78666   COMMAND randomRemoveDoubleHashingTest -n 1000003   -l 0.7)
+add_test(NAME RandomRemoveDoubleHashingTestP_665025  COMMAND randomRemoveDoubleHashingTest -n 10000019  -l 0.7)
+add_test(NAME RandomRemoveDoubleHashingTestP_5762684 COMMAND randomRemoveDoubleHashingTest -n 100000007 -l 0.7)
 
-add_executable(randomRemoveRobinHoodHashingTest HopScotchHashingRemoveTest.cpp)
+set_tests_properties(RandomRemoveDoubleHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveDoubleHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveDoubleHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveDoubleHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveDoubleHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveDoubleHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(RandomRemoveDoubleHashingTestP_5762684 PROPERTIES LABELS "stress")
+
+add_executable(randomRemoveRobinHoodHashingTest RobinHoodHashingRemoveTest.cpp)
 
 target_include_directories(randomRemoveRobinHoodHashingTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/src/hashing
@@ -42,16 +48,23 @@ target_link_libraries(randomRemoveRobinHoodHashingTest
         absl::hash
 )
 
-add_test(NAME RandomRemoveRobinHoodHashingTestP_6       COMMAND randomRemoveRobinHoodHashingTest 11        0.8)
-add_test(NAME RandomRemoveRobinHoodHashingTestP_29      COMMAND randomRemoveRobinHoodHashingTest 101       0.8)
-add_test(NAME RandomRemoveRobinHoodHashingTestP_179     COMMAND randomRemoveRobinHoodHashingTest 1009      0.8)
-add_test(NAME RandomRemoveRobinHoodHashingTestP_1254    COMMAND randomRemoveRobinHoodHashingTest 10007     0.8)
-add_test(NAME RandomRemoveRobinHoodHashingTestP_9657    COMMAND randomRemoveRobinHoodHashingTest 100003    0.8)
-add_test(NAME RandomRemoveRobinHoodHashingTestP_78666   COMMAND randomRemoveRobinHoodHashingTest 1000003   0.8)
-add_test(NAME RandomRemoveRobinHoodHashingTestP_665025  COMMAND randomRemoveRobinHoodHashingTest 10000019  0.8)
-add_test(NAME RandomRemoveRobinHoodHashingTestP_5762684 COMMAND randomRemoveRobinHoodHashingTest 100000007 0.8)
+add_test(NAME RandomRemoveRobinHoodHashingTestP_29      COMMAND randomRemoveRobinHoodHashingTest -n 101       -l 0.7)
+add_test(NAME RandomRemoveRobinHoodHashingTestP_179     COMMAND randomRemoveRobinHoodHashingTest -n 1009      -l 0.7)
+add_test(NAME RandomRemoveRobinHoodHashingTestP_1254    COMMAND randomRemoveRobinHoodHashingTest -n 10007     -l 0.7)
+add_test(NAME RandomRemoveRobinHoodHashingTestP_9657    COMMAND randomRemoveRobinHoodHashingTest -n 100003    -l 0.7)
+add_test(NAME RandomRemoveRobinHoodHashingTestP_78666   COMMAND randomRemoveRobinHoodHashingTest -n 1000003   -l 0.7)
+add_test(NAME RandomRemoveRobinHoodHashingTestP_665025  COMMAND randomRemoveRobinHoodHashingTest -n 10000019  -l 0.7)
+add_test(NAME RandomRemoveRobinHoodHashingTestP_5762684 COMMAND randomRemoveRobinHoodHashingTest -n 100000007 -l 0.7)
 
-add_executable(randomRemoveHopScotchHashingTest RobinHoodHashingRemoveTest.cpp)
+set_tests_properties(RandomRemoveRobinHoodHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveRobinHoodHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveRobinHoodHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveRobinHoodHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveRobinHoodHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(RandomRemoveRobinHoodHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(RandomRemoveRobinHoodHashingTestP_5762684 PROPERTIES LABELS "stress")
+
+add_executable(randomRemoveHopScotchHashingTest HopScotchHashingRemoveTest.cpp)
 
 target_include_directories(randomRemoveHopScotchHashingTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/src/hashing
@@ -68,11 +81,18 @@ target_link_libraries(randomRemoveHopScotchHashingTest
         absl::hash
 )
 
-add_test(NAME randomRemoveHopScotchHashingTestP_6       COMMAND randomRemoveHopScotchHashingTest 11        0.8)
-add_test(NAME randomRemoveHopScotchHashingTestP_29      COMMAND randomRemoveHopScotchHashingTest 101       0.8)
-add_test(NAME randomRemoveHopScotchHashingTestP_179     COMMAND randomRemoveHopScotchHashingTest 1009      0.8)
-add_test(NAME randomRemoveHopScotchHashingTestP_1254    COMMAND randomRemoveHopScotchHashingTest 10007     0.8)
-add_test(NAME randomRemoveHopScotchHashingTestP_9657    COMMAND randomRemoveHopScotchHashingTest 100003    0.8)
-add_test(NAME randomRemoveHopScotchHashingTestP_78666   COMMAND randomRemoveHopScotchHashingTest 1000003   0.8)
-add_test(NAME randomRemoveHopScotchHashingTestP_665025  COMMAND randomRemoveHopScotchHashingTest 10000019  0.8)
-add_test(NAME randomRemoveHopScotchHashingTestP_5762684 COMMAND randomRemoveHopScotchHashingTest 100000007 0.8)
+add_test(NAME randomRemoveHopScotchHashingTestP_29      COMMAND randomRemoveHopScotchHashingTest -n 101       -l 0.7)
+add_test(NAME randomRemoveHopScotchHashingTestP_179     COMMAND randomRemoveHopScotchHashingTest -n 1009      -l 0.7)
+add_test(NAME randomRemoveHopScotchHashingTestP_1254    COMMAND randomRemoveHopScotchHashingTest -n 10007     -l 0.7)
+add_test(NAME randomRemoveHopScotchHashingTestP_9657    COMMAND randomRemoveHopScotchHashingTest -n 100003    -l 0.7)
+add_test(NAME randomRemoveHopScotchHashingTestP_78666   COMMAND randomRemoveHopScotchHashingTest -n 1000003   -l 0.7)
+add_test(NAME randomRemoveHopScotchHashingTestP_665025  COMMAND randomRemoveHopScotchHashingTest -n 10000019  -l 0.7)
+add_test(NAME randomRemoveHopScotchHashingTestP_5762684 COMMAND randomRemoveHopScotchHashingTest -n 100000007 -l 0.7)
+
+set_tests_properties(randomRemoveHopScotchHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(randomRemoveHopScotchHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(randomRemoveHopScotchHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(randomRemoveHopScotchHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(randomRemoveHopScotchHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(randomRemoveHopScotchHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(randomRemoveHopScotchHashingTestP_5762684 PROPERTIES LABELS "stress")

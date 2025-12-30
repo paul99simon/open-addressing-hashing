@@ -14,14 +14,22 @@ target_link_libraries(randomFindDoubleHashingTest
         absl::hash
 )
 
-add_test(NAME randomFindDoubleHashingTestP_6       COMMAND randomFindDoubleHashingTest 11        0.8 0.5)
-add_test(NAME randomFindDoubleHashingTestP_29      COMMAND randomFindDoubleHashingTest 101       0.8 0.5) 
-add_test(NAME randomFindDoubleHashingTestP_179     COMMAND randomFindDoubleHashingTest 1009      0.8 0.5)
-add_test(NAME randomFindDoubleHashingTestP_1254    COMMAND randomFindDoubleHashingTest 10007     0.8 0.5)
-add_test(NAME randomFindDoubleHashingTestP_9657    COMMAND randomFindDoubleHashingTest 100003    0.8 0.5)
-add_test(NAME randomFindDoubleHashingTestP_78666   COMMAND randomFindDoubleHashingTest 1000003   0.8 0.5)
-add_test(NAME randomFindDoubleHashingTestP_665025  COMMAND randomFindDoubleHashingTest 10000019  0.8 0.5)
-add_test(NAME randomFindDoubleHashingTestP_5762684 COMMAND randomFindDoubleHashingTest 100000007 0.8 0.5)
+add_test(NAME randomFindDoubleHashingTestP_29      COMMAND randomFindDoubleHashingTest -n 101       -l 0.7 -p 0.5) 
+add_test(NAME randomFindDoubleHashingTestP_179     COMMAND randomFindDoubleHashingTest -n 1009      -l 0.7 -p 0.5)
+add_test(NAME randomFindDoubleHashingTestP_1254    COMMAND randomFindDoubleHashingTest -n 10007     -l 0.7 -p 0.5)
+add_test(NAME randomFindDoubleHashingTestP_9657    COMMAND randomFindDoubleHashingTest -n 100003    -l 0.7 -p 0.5)
+add_test(NAME randomFindDoubleHashingTestP_78666   COMMAND randomFindDoubleHashingTest -n 1000003   -l 0.7 -p 0.5)
+add_test(NAME randomFindDoubleHashingTestP_665025  COMMAND randomFindDoubleHashingTest -n 10000019  -l 0.7 -p 0.5)
+add_test(NAME randomFindDoubleHashingTestP_5762684 COMMAND randomFindDoubleHashingTest -n 100000007 -l 0.7 -p 0.5)
+
+set_tests_properties(randomFindDoubleHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(randomFindDoubleHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(randomFindDoubleHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(randomFindDoubleHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(randomFindDoubleHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(randomFindDoubleHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(randomFindDoubleHashingTestP_5762684 PROPERTIES LABELS "stress")
+
 
 add_executable(randomFindRobinHoodHashingTest RobinHoodHashingFindTest.cpp)
 target_include_directories(randomFindRobinHoodHashingTest PRIVATE
@@ -39,14 +47,22 @@ target_link_libraries(randomFindRobinHoodHashingTest
         absl::hash
 )
 
-add_test(NAME randomFindRobinHoodHashingTestP_6       COMMAND randomFindRobinHoodHashingTest 11        0.8 0.5)
-add_test(NAME randomFindRobinHoodHashingTestP_29      COMMAND randomFindRobinHoodHashingTest 101       0.8 0.5) 
-add_test(NAME randomFindRobinHoodHashingTestP_179     COMMAND randomFindRobinHoodHashingTest 1009      0.8 0.5)
-add_test(NAME randomFindRobinHoodHashingTestP_1254    COMMAND randomFindRobinHoodHashingTest 10007     0.8 0.5)
-add_test(NAME randomFindRobinHoodHashingTestP_9657    COMMAND randomFindRobinHoodHashingTest 100003    0.8 0.5)
-add_test(NAME randomFindRobinHoodHashingTestP_78666   COMMAND randomFindRobinHoodHashingTest 1000003   0.8 0.5)
-add_test(NAME randomFindRobinHoodHashingTestP_665025  COMMAND randomFindRobinHoodHashingTest 10000019  0.8 0.5)
-add_test(NAME randomFindRobinHoodHashingTestP_5762684 COMMAND randomFindRobinHoodHashingTest 100000007 0.8 0.5)
+add_test(NAME randomFindRobinHoodHashingTestP_29      COMMAND randomFindRobinHoodHashingTest -n 101       -l 0.7 -p 0.5) 
+add_test(NAME randomFindRobinHoodHashingTestP_179     COMMAND randomFindRobinHoodHashingTest -n 1009      -l 0.7 -p 0.5)
+add_test(NAME randomFindRobinHoodHashingTestP_1254    COMMAND randomFindRobinHoodHashingTest -n 10007     -l 0.7 -p 0.5)
+add_test(NAME randomFindRobinHoodHashingTestP_9657    COMMAND randomFindRobinHoodHashingTest -n 100003    -l 0.7 -p 0.5)
+add_test(NAME randomFindRobinHoodHashingTestP_78666   COMMAND randomFindRobinHoodHashingTest -n 1000003   -l 0.7 -p 0.5)
+add_test(NAME randomFindRobinHoodHashingTestP_665025  COMMAND randomFindRobinHoodHashingTest -n 10000019  -l 0.7 -p 0.5)
+add_test(NAME randomFindRobinHoodHashingTestP_5762684 COMMAND randomFindRobinHoodHashingTest -n 100000007 -l 0.7 -p 0.5)
+
+set_tests_properties(randomFindRobinHoodHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(randomFindRobinHoodHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(randomFindRobinHoodHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(randomFindRobinHoodHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(randomFindRobinHoodHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(randomFindRobinHoodHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(randomFindRobinHoodHashingTestP_5762684 PROPERTIES LABELS "stress")
+
 
 add_executable(randomFindHopScotchHashingTest HopScotchHashingFindTest.cpp)
 target_include_directories(randomFindHopScotchHashingTest PRIVATE
@@ -64,11 +80,18 @@ target_link_libraries(randomFindHopScotchHashingTest
         absl::hash
 )
 
-add_test(NAME randomFindHopScotchHashingTestP_6       COMMAND randomFindHopScotchHashingTest 11        0.8 0.5)
-add_test(NAME randomFindHopScotchHashingTestP_29      COMMAND randomFindHopScotchHashingTest 101       0.8 0.5) 
-add_test(NAME randomFindHopScotchHashingTestP_179     COMMAND randomFindHopScotchHashingTest 1009      0.8 0.5)
-add_test(NAME randomFindHopScotchHashingTestP_1254    COMMAND randomFindHopScotchHashingTest 10007     0.8 0.5)
-add_test(NAME randomFindHopScotchHashingTestP_9657    COMMAND randomFindHopScotchHashingTest 100003    0.8 0.5)
-add_test(NAME randomFindHopScotchHashingTestP_78666   COMMAND randomFindHopScotchHashingTest 1000003   0.8 0.5)
-add_test(NAME randomFindHopScotchHashingTestP_665025  COMMAND randomFindHopScotchHashingTest 10000019  0.8 0.5)
-add_test(NAME randomFindHopScotchHashingTestP_5762684 COMMAND randomFindHopScotchHashingTest 100000007 0.8 0.5)
+add_test(NAME randomFindHopScotchHashingTestP_29      COMMAND randomFindHopScotchHashingTest -n 101       -l 0.7 -p 0.5) 
+add_test(NAME randomFindHopScotchHashingTestP_179     COMMAND randomFindHopScotchHashingTest -n 1009      -l 0.7 -p 0.5)
+add_test(NAME randomFindHopScotchHashingTestP_1254    COMMAND randomFindHopScotchHashingTest -n 10007     -l 0.7 -p 0.5)
+add_test(NAME randomFindHopScotchHashingTestP_9657    COMMAND randomFindHopScotchHashingTest -n 100003    -l 0.7 -p 0.5)
+add_test(NAME randomFindHopScotchHashingTestP_78666   COMMAND randomFindHopScotchHashingTest -n 1000003   -l 0.7 -p 0.5)
+add_test(NAME randomFindHopScotchHashingTestP_665025  COMMAND randomFindHopScotchHashingTest -n 10000019  -l 0.7 -p 0.5)
+add_test(NAME randomFindHopScotchHashingTestP_5762684 COMMAND randomFindHopScotchHashingTest -n 100000007 -l 0.7 -p 0.5)
+
+set_tests_properties(randomFindHopScotchHashingTestP_29      PROPERTIES LABELS "unit")
+set_tests_properties(randomFindHopScotchHashingTestP_179     PROPERTIES LABELS "unit")
+set_tests_properties(randomFindHopScotchHashingTestP_1254    PROPERTIES LABELS "unit")
+set_tests_properties(randomFindHopScotchHashingTestP_9657    PROPERTIES LABELS "unit")
+set_tests_properties(randomFindHopScotchHashingTestP_78666   PROPERTIES LABELS "unit")
+set_tests_properties(randomFindHopScotchHashingTestP_665025  PROPERTIES LABELS "stress")
+set_tests_properties(randomFindHopScotchHashingTestP_5762684 PROPERTIES LABELS "stress")

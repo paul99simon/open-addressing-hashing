@@ -10,58 +10,69 @@
 #include "HashSetConcept.hpp"
 #include "Progress.hpp"
 
+#include <optional>
+#include <string>
+#include <iostream>
+#include <cstdlib>
+
 struct UserInput
 {
     size_t tableSize = 0;
     double loadFactor = 0.0;
     double testPercentage = 0.5;
+    uint seed = 0;
 };
 
 inline std::optional<UserInput> handleUserInput(int argc, char** argv)
 {
-    try
+    UserInput input;
+
+    for (int i = 1; i < argc; ++i)
     {
-        if(argc == 3)
+        std::string arg = argv[i];
+
+        if ((arg == "--number" || arg == "-n") && i + 1 < argc)
         {
-            size_t tableSize = std::stoul(argv[1]);
-            double loadFactor = std::stod(argv[2]);
-            
-            if (loadFactor <= 0.0 || loadFactor >= 1.0)
-            {
-                std::cerr << "Load factor must be in (0, 1)\n";
-                return std::nullopt;
-            }
-            return UserInput{tableSize, loadFactor};
+            input.tableSize = std::stoul(argv[++i]);
         }
-        else if(argc == 4)
+        else if ((arg == "--loadfactor" || arg == "-l") && i + 1 < argc)
         {
-            size_t tableSize = std::stoul(argv[1]);
-            double loadFactor = std::stod(argv[2]);
-            double testPercentage = std::stod(argv[3]);
-            
-            if (loadFactor <= 0.0 || loadFactor >= 1.0)
-            {
-                std::cerr << "Load factor must be in (0, 1)\n";
-                return std::nullopt;
-            }
-            if (testPercentage < 0.0 || testPercentage > 1.0)
-            {
-                std::cerr << "testPercentage must be in [0, 1]\n";
-                return std::nullopt;
-            }
-            return UserInput{tableSize, loadFactor, testPercentage};
+            input.loadFactor = std::stod(argv[++i]);
+        }
+        else if ((arg == "--testpercentage" || arg == "-p") && i + 1 < argc)
+        {
+            input.testPercentage = std::stod(argv[++i]);
+        }
+        else if ((arg == "--seed" || arg == "-s") && i + 1 < argc)
+        {
+            input.seed = std::stoul(argv[++i]);
         }
         else
         {
-            std::cerr << "Number of arguments should be 2 or 3 \n";
+            std::cerr << "Unknown or incomplete flag: " << arg << "\n";
             return std::nullopt;
         }
     }
-    catch (const std::exception& e)
+
+    if (input.tableSize == 0)
     {
-        std::cerr << "Invalid argument for table size " << argv[1] << " " << argv[2] << "\n";
-        return std::nullopt; 
+        std::cerr << "Table size must be greater than 0\n";
+        return std::nullopt;
     }
+
+    if (input.loadFactor <= 0.0 || input.loadFactor >= 1.0)
+    {
+        std::cerr << "Load factor must be in (0, 1)\n";
+        return std::nullopt;
+    }
+
+    if (input.testPercentage < 0.0 || input.testPercentage > 1.0)
+    {
+        std::cerr << "Test percentage must be in [0, 1]\n";
+        return std::nullopt;
+    }
+
+    return input;
 }
 
 template<typename Key>
@@ -73,17 +84,28 @@ void shuffle(std::vector<Key>& vector)
 
 template<typename HashTable>
 requires HashSetConcept<HashTable>
-int containsTest(HashTable& table, size_t numElements, double testPercentage)
+int containsTest(HashTable& table, UserInput input)
 {
     using Key = HashTable::key_type;
-    using Value = HashTable::value_type;
 
-    std::random_device rd;
-    UniqueRandomGenerator<Key> generator(rd());
+    uint seed = 0;
+
+    if(input.seed == 0)
+    {
+        std::random_device rd;
+        seed = rd();
+    }
+    else
+    {
+        seed = input.seed;
+    }
+
+    UniqueRandomGenerator<Key> generator(seed);
     std::vector<Key> keys;
 
+    size_t numElements = static_cast<size_t>(static_cast<double>(input.tableSize) * input.loadFactor) + 1;
     Progress progress{numElements};
-    std::cout << "Inserting " << numElements << " elements...\n";
+    std::cout << "Inserting " << numElements << " elements with seed " << seed <<  "...\n";
 
     for(size_t i = 0 ; i < numElements ; i++)
     {
@@ -106,8 +128,8 @@ int containsTest(HashTable& table, size_t numElements, double testPercentage)
     progress.finish();
 
     shuffle(keys);
-    size_t posTestElemets = static_cast<size_t>(static_cast<double>(numElements) * testPercentage);
-    size_t negTestElements = static_cast<size_t>(static_cast<double>(numElements) * (1.0 - testPercentage));
+    size_t posTestElemets = static_cast<size_t>(static_cast<double>(numElements) * input.testPercentage);
+    size_t negTestElements = static_cast<size_t>(static_cast<double>(numElements) * (1.0 - input.testPercentage));
     
     std::cout << "Testing contains() with " << posTestElemets << " positive elements...\n";
     progress = Progress{posTestElemets};

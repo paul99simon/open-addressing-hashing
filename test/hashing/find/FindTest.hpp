@@ -15,53 +15,59 @@ struct UserInput
     size_t tableSize = 0;
     double loadFactor = 0.0;
     double testPercentage = 0.5;
+    uint seed = 0;
 };
 
 inline std::optional<UserInput> handleUserInput(int argc, char** argv)
 {
-    try
+    UserInput input;
+
+    for (int i = 1; i < argc; ++i)
     {
-        if(argc == 3)
+        std::string arg = argv[i];
+
+        if ((arg == "--number" || arg == "-n") && i + 1 < argc)
         {
-            size_t tableSize = std::stoul(argv[1]);
-            double loadFactor = std::stod(argv[2]);
-            
-            if (loadFactor <= 0.0 || loadFactor >= 1.0)
-            {
-                std::cerr << "Load factor must be in (0, 1)\n";
-                return std::nullopt;
-            }
-            return UserInput{tableSize, loadFactor};
+            input.tableSize = std::stoul(argv[++i]);
         }
-        else if(argc == 4)
+        else if ((arg == "--loadfactor" || arg == "-l") && i + 1 < argc)
         {
-            size_t tableSize = std::stoul(argv[1]);
-            double loadFactor = std::stod(argv[2]);
-            double testPercentage = std::stod(argv[3]);
-            
-            if (loadFactor <= 0.0 || loadFactor >= 1.0)
-            {
-                std::cerr << "Load factor must be in (0, 1)\n";
-                return std::nullopt;
-            }
-            if (testPercentage < 0.0 || testPercentage > 1.0)
-            {
-                std::cerr << "testPercentage must be in [0, 1]\n";
-                return std::nullopt;
-            }
-            return UserInput{tableSize, loadFactor, testPercentage};
+            input.loadFactor = std::stod(argv[++i]);
+        }
+        else if ((arg == "--testpercentage" || arg == "-p") && i + 1 < argc)
+        {
+            input.testPercentage = std::stod(argv[++i]);
+        }
+        else if ((arg == "--seed" || arg == "-s") && i + 1 < argc)
+        {
+            input.seed = std::stoul(argv[++i]);
         }
         else
         {
-            std::cerr << "Number of arguments should be 2 or 3 \n";
+            std::cerr << "Unknown or incomplete flag: " << arg << "\n";
             return std::nullopt;
         }
     }
-    catch (const std::exception& e)
+
+    if (input.tableSize == 0)
     {
-        std::cerr << "Invalid argument for table size " << argv[1] << " " << argv[2] << "\n";
-        return std::nullopt; 
+        std::cerr << "Table size must be greater than 0\n";
+        return std::nullopt;
     }
+
+    if (input.loadFactor <= 0.0 || input.loadFactor >= 1.0)
+    {
+        std::cerr << "Load factor must be in (0, 1)\n";
+        return std::nullopt;
+    }
+
+    if (input.testPercentage < 0.0 || input.testPercentage > 1.0)
+    {
+        std::cerr << "Test percentage must be in [0, 1]\n";
+        return std::nullopt;
+    }
+
+    return input;
 }
 
 template<typename Key>
