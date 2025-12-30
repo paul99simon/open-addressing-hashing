@@ -86,9 +86,9 @@ class RobinHoodTable
             }
             else
             {
-                if(ResizePolicy::needsResize(size, capacity))
+                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
                 {
-                    reHash(ResizePolicy::newCapacity(size, capacity));
+                    reHash(ResizePolicy::increase(capacity));
                 }
             }
             
@@ -198,9 +198,9 @@ class RobinHoodTable
 
                     if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
                     {
-                        if(ResizePolicy::needsResize(size, capacity))
+                        if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
                         {
-                            reHash(ResizePolicy::newCapacity(capacity));
+                            reHash(ResizePolicy::decrease(capacity));
                         }
                     }
                     return location;

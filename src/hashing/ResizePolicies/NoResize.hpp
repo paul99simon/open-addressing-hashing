@@ -4,13 +4,18 @@
 
 struct NoResize
 {
-    static bool needsResize(size_t m, size_t n)
+    static ResizeNeeds needsResize(size_t m, size_t n)
     {
-        return false;
+        return ResizeNeeds::NO_NEED;
     }
 
-    static size_t newCapacity(size_t m, size_t n)
+    static size_t increase(size_t n)
     {
-        return n;
+        return ResizeNeeds::NO_NEED;
+    }
+
+    static size_t decrease(size_t n)
+    {
+        return ResizeNeeds::NO_NEED;
     }
 };
