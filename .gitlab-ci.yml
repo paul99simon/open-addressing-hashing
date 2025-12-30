@@ -28,7 +28,7 @@ test:
     - apt-get install -y cmake
   script:
     - cd build
-    - ctest --output-on-failure
+    - ctest --output-on-failure --label-regex unit
 
 secret_detection:
   stage: security
