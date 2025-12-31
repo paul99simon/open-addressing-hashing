@@ -1,0 +1,17 @@
+#include "RemoveTest.hpp"
+#include "OpenAdressingTable.hpp"
+#include "ProbingPolicies/ProbingPolicies.hpp"
+#include "ResizePolicies/NoResize.hpp"
+
+using Hash = std::hash<int>;
+using Probe = QuadraticProbing<0,1>;
+using HashTable = OpenAdressingTable<int, void, Hash, Probe, NoResize>;
+
+int main(int argc, char** argv)
+{
+    auto userInput = handleUserInput(argc, argv);
+    if(!userInput) return 1;
+    size_t numElements = static_cast<size_t>(static_cast<double>(userInput->tableSize) * userInput->loadFactor) + 1;
+    HashTable table = HashTable{userInput->tableSize};
+    return removeTest<HashTable>(table, userInput.value());
+}

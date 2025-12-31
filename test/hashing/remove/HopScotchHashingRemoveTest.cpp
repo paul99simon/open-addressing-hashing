@@ -4,7 +4,7 @@
 #include "ResizePolicies/NoResize.hpp"
 
 using Hash = std::hash<int>;
-using DoubleHashing = PrimeDoubleHashing<7>;
+using DoubleHashing = PrimeDoubleProbing<7>;
 using HashTable = HopScotchTable<int, void, 32, Hash, NoResize>;
 
 int main(int argc, char** argv)

@@ -78,11 +78,11 @@ class HopScotchTable
                 {
                     if constexpr (std::is_void_v<Value>)
                     {
-                        insert(temp[i].key);
+                        insert(temp[i].entry);
                     }
                     else
                     {
-                        insert(temp[i].key, temp[i].value);
+                        insert(temp[i].entry);
                     }
                 }
             }

@@ -4,8 +4,8 @@
 #include "ResizePolicies/NoResize.hpp"
 
 using Hash = std::hash<int>;
-using DoubleHashing = PrimeDoubleHashing<7>;
-using HashTable = RobinHoodTable<int, int, Hash, DoubleHashing, NoResize>;
+using Probe = PrimeDoubleProbing<7>;
+using HashTable = RobinHoodTable<int, int, Hash, Probe, NoResize>;
 
 int main(int argc, char** argv)
 {
