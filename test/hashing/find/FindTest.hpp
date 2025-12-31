@@ -119,7 +119,13 @@ int findTest(HashTable& table, size_t numElements, double testPercentage)
     {
         Key test = keys.back();
         keys.pop_back();
-        if(!table.find(test) == test)
+        auto search = table.find(test);
+        if(!search)
+        {
+            std::cout << "False negative for key " << test << "\n";
+            return 1;
+        }
+        if(! (search.value() == test))
         {
             std::cout << "False negative for key " << test << "\n";
             return 1;
