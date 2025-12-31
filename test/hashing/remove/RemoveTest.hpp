@@ -79,16 +79,27 @@ void shuffle(std::vector<Key>& vector)
 
 template<typename HashTable>
 requires HashSetConcept<HashTable>
-int removeTest(HashTable& table, size_t numElements, double testPercentage)
+int removeTest(HashTable& table, UserInput input)
 {
     using Key = HashTable::key_type;
 
-    std::random_device rd;
-    UniqueRandomGenerator<Key> generator(rd());
+    uint seed = 0;
+
+    if(input.seed == 0)
+    {
+        std::random_device rd;
+        seed = rd();
+    }
+    else
+    {
+        seed = input.seed;
+    }
+    UniqueRandomGenerator<Key> generator(seed);
     std::vector<Key> insertedKeys;
     std::vector<Key> removedKeys;
 
-    std::cout << "Inserting " << numElements << " elements...\n";
+    size_t numElements = static_cast<size_t>(static_cast<double>(input.tableSize) * input.loadFactor) + 1;
+    std::cout << "Inserting " << numElements << " elements with seed " << seed << "...\n";
     Progress progress(numElements);
 
     for(size_t i = 0 ; i < numElements ; i++)
@@ -110,7 +121,7 @@ int removeTest(HashTable& table, size_t numElements, double testPercentage)
     progress.finish();
 
     shuffle(insertedKeys);
-    size_t removeTestElemets = static_cast<size_t>(static_cast<double>(numElements) * testPercentage);
+    size_t removeTestElemets = static_cast<size_t>(static_cast<double>(numElements) * input.testPercentage);
 
     std::cout << "Removing " << removeTestElemets << " elements...\n";    
     progress = Progress{removeTestElemets};

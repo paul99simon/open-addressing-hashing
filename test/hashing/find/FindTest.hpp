@@ -79,15 +79,27 @@ void shuffle(std::vector<Key>& vector)
 
 template<typename HashTable>
 requires HashMapConcept<HashTable>
-int findTest(HashTable& table, size_t numElements, double testPercentage)
+int findTest(HashTable& table, UserInput input)
 {
     using Key = typename HashTable::key_type;
 
-    std::random_device rd;
-    UniqueRandomGenerator<Key> generator(rd());
-    std::vector<Key> keys;
+    uint seed = 0;
+    if(input.seed == 0)
+    {
+        std::random_device rd;
+        seed = rd();   
+    }
+    else
+    {
+        seed = input.seed;
+    }
 
-    std::cout << "Inserting " << numElements << " elements...\n";
+    UniqueRandomGenerator<Key> generator(seed);
+
+    std::vector<Key> keys;
+    size_t numElements = static_cast<size_t>(static_cast<double>(input.tableSize) * input.loadFactor) + 1;
+
+    std::cout << "Inserting " << numElements << " elements with seed " << seed << "...\n";
     Progress progress{numElements};
 
     for(size_t i = 0 ; i < numElements ; i++)
@@ -109,8 +121,8 @@ int findTest(HashTable& table, size_t numElements, double testPercentage)
     progress.finish();
 
     shuffle(keys);
-    size_t posTestElemets = static_cast<size_t>(static_cast<double>(numElements) * testPercentage);
-    size_t negTestElemets = static_cast<size_t>(static_cast<double>(numElements) * (1.0 - testPercentage));
+    size_t posTestElemets = static_cast<size_t>(static_cast<double>(numElements) * input.testPercentage);
+    size_t negTestElemets = static_cast<size_t>(static_cast<double>(numElements) * (1.0 - input.testPercentage));
     
     std::cout << "Testing find() with " << posTestElemets << " positive elements...\n";
     progress = Progress{posTestElemets};

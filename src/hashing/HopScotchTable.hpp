@@ -13,13 +13,11 @@
 
 enum EntryState {EMPTY, OCCUPIED};
 
-template<typename Key, size_t NeighborhoodSize>
+template<typename Key>
 requires std::equality_comparable<Key>
 struct EntryBase
 {
     Key key;
-    EntryState state = EntryState::EMPTY;
-    std::bitset<NeighborhoodSize> neighborhood;
 };
 
 template<typename Value>
@@ -30,9 +28,18 @@ struct EntryValueLayer
 
 template<> struct EntryValueLayer<void> {};
 
+template<typename Key, typename Value>
+requires std::equality_comparable<Key>
+struct Entry : EntryBase<Key>, EntryValueLayer<Value> {};
+
 template<typename Key, typename Value, size_t NeighborhoodSize>
 requires std::equality_comparable<Key>
-struct Entry : EntryBase<Key, NeighborhoodSize>, EntryValueLayer<Value> {};
+struct Bucket
+{
+    Entry<Key, Value> entry;
+    EntryState state = EntryState::EMPTY;
+    std::bitset<NeighborhoodSize> neighborhood;
+};
 
 template<
     typename Key,
@@ -48,10 +55,11 @@ class HopScotchTable
 {
     private:
 
-        using Entry = ::Entry<Key, Value, NeighborhoodSize>;
+        using Entry = ::Entry<Key, Value>;
+        using Bucket = ::Bucket<Key, Value, NeighborhoodSize>;
         using LinearProbe = LinearProbing<1>;
 
-        Entry* array;
+        Bucket* array;
         size_t capacity = 0;
         size_t size  = 0;
         Hash hash;
@@ -59,10 +67,10 @@ class HopScotchTable
 
         void rehash(size_t newCapacity)
         {
-            Entry* temp = array;
+            Bucket* temp = array;
             size_t oldCapacity = capacity;
             capacity = newCapacity;
-            array = new Entry[capacity];
+            array = new Bucket[capacity];
 
             for(size_t i = 0 ; i < oldCapacity; i++)
             {
@@ -84,6 +92,7 @@ class HopScotchTable
 
         size_t insert(const Entry& entry)
         {
+            //If table is full resize or throw
             if constexpr (std::is_same_v<ResizePolicy, NoResize>)
             {
                 if(size == capacity) throw std::runtime_error("Hash table is full");
@@ -99,6 +108,16 @@ class HopScotchTable
             size_t hashValue = hash(entry.key);
             size_t home = hash(entry.key) % capacity;
 
+            //If entry is already contained in the table return its index.
+            for (size_t offset = 0; offset < NeighborhoodSize; offset++)
+            {
+                if (!array[home].neighborhood.test(offset)) continue;
+                size_t current = (home + offset) % capacity;
+                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == entry.key) return current;
+            }
+
+
+            //if neighborhood of bucket is full resize or throw
             while(array[home].neighborhood.all())
             {
                 if constexpr(std::is_same_v<ResizePolicy,  NoResize>)
@@ -115,6 +134,7 @@ class HopScotchTable
             size_t freePos = home;
             size_t i = 0;
             
+            //compute first free spot and its distance after home bucket
             while(array[freePos].state != EntryState::EMPTY)
             {
                 freePos = linearProbe(hashValue, i, capacity);
@@ -123,6 +143,7 @@ class HopScotchTable
 
             size_t distance = (freePos + capacity - home) % capacity;
 
+            //swap entries so that the empty spot moves closer to the original home bucket
             while(distance >= NeighborhoodSize)
             {
                 bool moved = false;
@@ -134,7 +155,7 @@ class HopScotchTable
                 {
                     size_t search = (freePos + capacity - i) % capacity;
                     
-                    searchHome = hash(array[search].key) % capacity;
+                    searchHome = hash(array[search].entry.key) % capacity;
                     searchHomeDist = (search + capacity - searchHome) % capacity;
                     searchHomeFreeDist = (freePos + capacity - searchHome) % capacity;
 
@@ -142,19 +163,19 @@ class HopScotchTable
                     {
                         array[searchHome].neighborhood.set(searchHomeDist, false);
                         array[searchHome].neighborhood.set(searchHomeFreeDist, true);
-                        std::swap(array[freePos].key, array[search].key);
-                        std::swap(array[freePos].state, array[search].state);
-                        if constexpr (!std::is_same_v<Value, void>)
-                        {
-                            std::swap(array[freePos].value, array[search].value);
-                        }
+                        std::swap(array[freePos].entry, array[search].entry);
+
+                        array[freePos].state = EntryState::OCCUPIED;
+                        array[search].state = EntryState::EMPTY;
+
                         freePos = search;
                         distance = (freePos - home) % capacity;
                         moved = true;
                         break;
                     }
                 }
-                //Search was unsucessfull
+
+                //No such sequence of swaps exists. Resize or throw.
                 if(!moved)
                 {
                     if constexpr (std::is_same_v<ResizePolicy, NoResize>)
@@ -169,13 +190,8 @@ class HopScotchTable
                 }
             }
 
-            array[freePos].key = entry.key;
+            array[freePos].entry = entry;
             array[freePos].state = EntryState::OCCUPIED;
-            if constexpr (!std::is_same_v<Value, void>)
-            {
-                array[freePos].value = entry.value;
-            }
-
             size = size + 1;
             array[home].neighborhood.set(distance, true);
             return freePos;
@@ -190,7 +206,7 @@ class HopScotchTable
         {
             if(NeighborhoodSize > capacity) throw std::runtime_error("capacity must be at least as big as neighborhood size");
             this->capacity = capacity;
-            this->array = new Entry[capacity];
+            this->array = new Bucket[capacity];
         }
 
         ~HopScotchTable()
@@ -203,22 +219,34 @@ class HopScotchTable
 
         size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
         {
-            Entry entry {key, EntryState::OCCUPIED};
+            Entry entry {key};
             return insert(entry);
         }
 
         template<typename V = Value>
         size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
         {
-            Entry entry;
-            entry.key = key;
-            entry.state = EntryState::OCCUPIED;
-            entry.value = value;
+            Entry entry {key, value};
             return insert(entry);
         }
 
         std::optional<Value> find(const Key& key) const requires (!std::is_same_v<Value, void>)
         {
+            size_t home = hash(key) % capacity;
+            auto mask = array[home].neighborhood;
+
+            for (size_t offset = 0; offset < NeighborhoodSize; offset++)
+            {
+                if (!mask.test(offset)) continue;
+            
+                size_t current = (home + offset) % capacity;
+
+                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == key)
+                {
+                    return array[current].entry.value;
+                }
+            }
+
             return std::nullopt;
         }
 
@@ -226,17 +254,14 @@ class HopScotchTable
         {
             size_t home = hash(key) % capacity;
             auto mask = array[home].neighborhood;
-            size_t offset = 0;
 
             for (size_t offset = 0; offset < NeighborhoodSize; offset++)
             {
                 if (!mask.test(offset)) continue;
             
-                mask.reset(offset);
-
                 size_t current = (home + offset) % capacity;
 
-                if( array[current].state == EntryState::OCCUPIED && array[current].key == key)
+                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == key)
                 {
                     return true;
                 }
@@ -247,6 +272,33 @@ class HopScotchTable
 
         size_t remove(const Key& key)
         {
+            size_t home = hash(key) % capacity;
+            auto mask = array[home].neighborhood;
+
+            for (size_t offset = 0; offset < NeighborhoodSize; offset++)
+            {
+                if (!mask.test(offset)) continue;
+
+                size_t current = (home + offset) % capacity;
+
+                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == key)
+                {
+                    array[current].state = EntryState::EMPTY;
+                    array[home].neighborhood.reset(offset);
+                    size--;
+
+                    if constexpr(std::is_same_v<ResizePolicy, NoResize>)
+                    {
+                        if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                        {
+                            rehash(ResizePolicy::decrease(capacity));
+                        }
+                    }
+
+                    return current;
+                }
+            }
+
             return static_cast<size_t>(-1);
         }       
 };
