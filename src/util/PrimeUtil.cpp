@@ -1,5 +1,6 @@
-#include "PrimeUtil.hpp"
 #include <iostream>
+
+#include "util/PrimeUtil.hpp"
 
 bool isPrime(size_t n)
 {

@@ -1,5 +1,5 @@
 #include <iostream>
-#include "PrimeUtil.hpp"
+#include "util/PrimeUtil.hpp"
 
 int main(int argc, char** argv)
 {

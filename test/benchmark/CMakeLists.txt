@@ -1,5 +1,5 @@
 add_executable(RandomIntGeneratorTest RandomGeneratorTest.cpp)
-target_include_directories(RandomIntGeneratorTest PRIVATE ${CMAKE_SOURCE_DIR}/src/benchmark/generator)
+target_include_directories(RandomIntGeneratorTest PRIVATE ${CMAKE_SOURCE_DIR}/include)
 
 add_executable(UniqueRandomIntGeneratorTest UniqueRandomGeneratorTest.cpp)
-target_include_directories(UniqueRandomIntGeneratorTest PRIVATE ${CMAKE_SOURCE_DIR}/src/benchmark/generator)
+target_include_directories(UniqueRandomIntGeneratorTest PRIVATE ${CMAKE_SOURCE_DIR}/include)

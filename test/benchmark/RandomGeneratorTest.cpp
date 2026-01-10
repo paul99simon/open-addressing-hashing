@@ -1,5 +1,5 @@
 #include <iostream>
-#include "RandomGenerator.hpp"
+#include "util/RandomGenerator.hpp"
 
 int main(int argc, char** argv)
 {
