@@ -7,30 +7,20 @@
 #include "concepts/ProbingPolicyConcept.hpp"
 #include "concepts/ResizePolicyConcept.hpp"
 
+#include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
 #include "probingPolicies/ProbingPolicies.hpp"
 #include "resizePolicies/NoResize.hpp"
 
-enum EntryState {EMPTY, OCCUPIED, DELETED};
-
-template<typename Key>
-struct EntryBase
-{
-    Key key;
-    EntryState state = EntryState::EMPTY;
-    size_t probeCount = 0;
-};
-
-template<typename Value>
-struct EntryValueLayer
-{
-    Value value;
-};
-
-template<> struct EntryValueLayer<void>{};
+enum BucketState {EMPTY, OCCUPIED, DELETED};
 
 template<typename Key, typename Value>
-struct Entry : EntryBase<Key>, EntryValueLayer<Value> {};
+struct Bucket
+{
+    Entry<Key, Value> entry;
+    size_t probeCount = 0;
+    BucketState state = BucketState::EMPTY;
+};
 
 template<
     typename Key,
@@ -46,28 +36,28 @@ requires
 class RobinHoodTable
 {
     private:
-
         using Entry = ::Entry<Key, Value>;
+        using Bucket = ::Bucket<Key, Value>;
         using HashFunction = HashFamily::hash_type;
 
-        Entry* array;
-        size_t capacity = 0;
-        size_t size = 0;
-
+        Bucket* array;
         HashFamily family;
         HashFunction hashFunction;
         ProbingPolicy probe;
 
+        size_t capacity = 0;
+        size_t size = 0;
+
         void reHash(size_t newCapacity)
         {
-            Entry* temp = array;
+            Bucket* temp = array;
             size_t oldCapacity = capacity;
             capacity = newCapacity;
-            array = new Entry[capacity];
+            array = new Bucket[capacity];
 
             for(size_t i = 0 ; i < oldCapacity;i ++)
             {
-                if(temp[i].state == EntryState::OCCUPIED)
+                if(temp[i].state == BucketState::OCCUPIED)
                 {
                     if constexpr (std::is_void_v<Value>)
                     {
@@ -83,7 +73,7 @@ class RobinHoodTable
             delete[] temp;
         }
 
-        size_t insert(Entry entry)
+        size_t insert(const Entry& entry)
         {
             if constexpr (std::is_same_v<ResizePolicy, NoResize>)
             {
@@ -97,46 +87,46 @@ class RobinHoodTable
                 }
             }
             
+            Entry movingEntry = entry;
+            size_t hash = hashFunction(movingEntry.key);
+
             size_t location = 0;
-            
-            int i = 0;
+            size_t i = 0;
+
+
             while(i < capacity)
             {
-                location = probe(hashFunction(entry.key), i, capacity);
-                Entry current = array[location];
+                location = probe(hash, i, capacity);
+                Bucket& currentBucket = array[location];
                 
-                if(current.state == OCCUPIED)
+                if(currentBucket.state == OCCUPIED)
                 {
-                    if(current.key == entry.key) return location;
-                    if(current.probeCount < i)
+                    if(currentBucket.entry.key == movingEntry.key) return location;
+                    if(currentBucket.probeCount < i)
                     {   
-                        entry.probeCount = i;
-                        array[location] = entry;
-                        entry = current;
-                        i = entry.probeCount + 1;
+                        std::swap(currentBucket.probeCount, i);
+                        std::swap(currentBucket.entry, movingEntry);
+                        hash = hashFunction(movingEntry.key);
                     }
-                    else
-                    {
-                        i++;
-                        continue;
-                    }
+                    i++;
                 }
                 else
                 {
-                    entry.probeCount = i;
-                    array[location] = entry;
-                    break;
+                    currentBucket.entry = movingEntry;
+                    currentBucket.state = BucketState::OCCUPIED;
+                    currentBucket.probeCount = i;
+                    size++;
+                    return location;
                 }
             }
-            if(i == capacity) throw std::runtime_error("Probing failed to find empty slot");
-            size++;
-            return location;
+            throw std::runtime_error("Probing failed to find empty slot");
         }
 
     public:
 
         using key_type = Key;
         using value_type = Value;
+        using entry_type = Entry;
 
         ~RobinHoodTable()
         {
@@ -146,7 +136,7 @@ class RobinHoodTable
         RobinHoodTable(size_t capacity)
         {
             this->capacity = capacity;
-            this->array = new Entry[capacity];
+            this->array = new Bucket[capacity];
             this->family = HashFamily{};
             this->hashFunction = family.constructFunction();
         }
@@ -157,14 +147,14 @@ class RobinHoodTable
 
         size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
         {
-            Entry entry {key, EntryState::OCCUPIED};
+            Entry entry {key};
             return insert(entry);
         }
 
         template<typename V = Value>
         size_t insert(const Key& key, const V& value) requires (!std::is_same_v<Value, void>)
         {
-           Entry entry {key, EntryState::OCCUPIED, 0, value};
+           Entry entry {key, value};
            return insert(entry); 
         }
 
@@ -175,10 +165,10 @@ class RobinHoodTable
             for(int i = 0 ; i < capacity ; i++)
             {
                 location = probe(hashFunction(key), i, capacity);
-                EntryState state = array[location].state;
-                if(state == EntryState::DELETED) continue; 
-                if(state == EntryState::EMPTY) break;
-                if(array[location].key == key) return true;
+                BucketState state = array[location].state;
+                if(state == BucketState::DELETED) continue; 
+                if(state == BucketState::EMPTY) break;
+                if(array[location].entry.key == key) return true;
                 if(array[location].probeCount < i) break;
             }
             
@@ -193,14 +183,14 @@ class RobinHoodTable
             {
                 location = probe(hashFunction(key), i, capacity);
                 
-                EntryState state = array[location].state;
+                BucketState state = array[location].state;
 
-                if(state == EntryState::DELETED) continue;
-                if(state == EntryState::EMPTY) break;
+                if(state == BucketState::DELETED) continue;
+                if(state == BucketState::EMPTY) break;
                 
-                if(array[location].key == key)
+                if(array[location].entry.key == key)
                 {
-                    array[location].state = EntryState::DELETED;
+                    array[location].state = BucketState::DELETED;
                     size--;
 
                     if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
@@ -224,13 +214,13 @@ class RobinHoodTable
             {
                 location = probe(hashFunction(key), i, capacity);
                 
-                EntryState state = array[location].state;
-                if(state == EntryState::DELETED) continue;
-                if(state == EntryState::EMPTY) break;
+                BucketState state = array[location].state;
+                if(state == BucketState::DELETED) continue;
+                if(state == BucketState::EMPTY) break;
                 
-                if(array[location].key == key)
+                if(array[location].entry.key == key)
                 {
-                    return array[location].value;
+                    return array[location].entry.value;
                 }
                 if(array[location].probeCount  < i)
                 {

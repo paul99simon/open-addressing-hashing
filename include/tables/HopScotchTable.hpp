@@ -8,37 +8,19 @@
 #include "concepts/HashFamilyConcept.hpp"
 #include "concepts/ResizePolicyConcept.hpp"
 
+#include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
 #include "probingPolicies/ProbingPolicies.hpp"
 #include "resizePolicies/NoResize.hpp"
 
-enum EntryState {EMPTY, OCCUPIED};
-
-template<typename Key>
-requires std::equality_comparable<Key>
-struct EntryBase
-{
-    Key key;
-};
-
-template<typename Value>
-struct EntryValueLayer
-{
-    Value value;
-};
-
-template<> struct EntryValueLayer<void> {};
-
-template<typename Key, typename Value>
-requires std::equality_comparable<Key>
-struct Entry : EntryBase<Key>, EntryValueLayer<Value> {};
+enum BucketState {EMPTY, OCCUPIED};
 
 template<typename Key, typename Value, size_t NeighborhoodSize>
 requires std::equality_comparable<Key>
 struct Bucket
 {
     Entry<Key, Value> entry;
-    EntryState state = EntryState::EMPTY;
+    BucketState state = BucketState::EMPTY;
     std::bitset<NeighborhoodSize> neighborhood;
 };
 
@@ -77,7 +59,7 @@ class HopScotchTable
 
             for(size_t i = 0 ; i < oldCapacity; i++)
             {
-                if(temp[i].state == EntryState::OCCUPIED)
+                if(temp[i].state == BucketState::OCCUPIED)
                 {
                     if constexpr (std::is_void_v<Value>)
                     {
@@ -116,7 +98,7 @@ class HopScotchTable
             {
                 if (!array[home].neighborhood.test(offset)) continue;
                 size_t current = (home + offset) % capacity;
-                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == entry.key) return current;
+                if( array[current].state == BucketState::OCCUPIED && array[current].entry.key == entry.key) return current;
             }
 
 
@@ -138,7 +120,7 @@ class HopScotchTable
             size_t i = 0;
             
             //compute first free spot and its distance after home bucket
-            while(array[freePos].state != EntryState::EMPTY)
+            while(array[freePos].state != BucketState::EMPTY)
             {
                 freePos = linearProbe(hashValue, i, capacity);
                 i = i + 1;
@@ -168,8 +150,8 @@ class HopScotchTable
                         array[searchHome].neighborhood.set(searchHomeFreeDist, true);
                         std::swap(array[freePos].entry, array[search].entry);
 
-                        array[freePos].state = EntryState::OCCUPIED;
-                        array[search].state = EntryState::EMPTY;
+                        array[freePos].state = BucketState::OCCUPIED;
+                        array[search].state = BucketState::EMPTY;
 
                         freePos = search;
                         distance = (freePos - home) % capacity;
@@ -194,7 +176,7 @@ class HopScotchTable
             }
 
             array[freePos].entry = entry;
-            array[freePos].state = EntryState::OCCUPIED;
+            array[freePos].state = BucketState::OCCUPIED;
             size = size + 1;
             array[home].neighborhood.set(distance, true);
             return freePos;
@@ -204,6 +186,7 @@ class HopScotchTable
 
         using key_type = Key;
         using value_type = Value;
+        using entry_type = Entry;
 
         HopScotchTable(size_t capacity)
         {
@@ -246,7 +229,7 @@ class HopScotchTable
             
                 size_t current = (home + offset) % capacity;
 
-                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == key)
+                if( array[current].state == BucketState::OCCUPIED && array[current].entry.key == key)
                 {
                     return array[current].entry.value;
                 }
@@ -266,7 +249,7 @@ class HopScotchTable
             
                 size_t current = (home + offset) % capacity;
 
-                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == key)
+                if( array[current].state == BucketState::OCCUPIED && array[current].entry.key == key)
                 {
                     return true;
                 }
@@ -286,9 +269,9 @@ class HopScotchTable
 
                 size_t current = (home + offset) % capacity;
 
-                if( array[current].state == EntryState::OCCUPIED && array[current].entry.key == key)
+                if( array[current].state == BucketState::OCCUPIED && array[current].entry.key == key)
                 {
-                    array[current].state = EntryState::EMPTY;
+                    array[current].state = BucketState::EMPTY;
                     array[home].neighborhood.reset(offset);
                     size--;
 

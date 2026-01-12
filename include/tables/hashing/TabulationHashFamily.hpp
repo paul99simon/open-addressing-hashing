@@ -80,7 +80,7 @@ struct TabulationHashFamily
        
         for(int i = 0; i < N ; i++)
         {
-            result[i] = construct(seeds[i]);
+            result[i] = constructFunction(seeds[i]);
         }
 
         return result;

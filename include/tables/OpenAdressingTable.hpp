@@ -9,40 +9,20 @@
 #include "concepts/ProbingPolicyConcept.hpp"
 #include "concepts/ResizePolicyConcept.hpp"
 
+#include "entry/Entry.hpp"
 #include "tables/hashing/StdHashFamily.hpp"
 #include "probingPolicies/ProbingPolicies.hpp"
 #include "resizePolicies/NoResize.hpp"
 #include "benchmark/analyzer/AnalysisResult.hpp"
 
-enum EntryState {EMPTY, OCCUPIED, DELETED};
+enum BucketState {EMPTY, OCCUPIED, DELETED};
     
-template<typename Key>
-requires std::equality_comparable<Key>
-struct EntryBase
+template<typename Key, typename Value>
+struct Bucket
 {
-    Key key;
-    EntryState state = EntryState::EMPTY;
+    Entry<Key, Value> entry;
+    BucketState state = BucketState::EMPTY;
 };
-
-template<typename Value>
-struct EntryValueLayer
-{
-    Value value;
-};
-
-template<> struct EntryValueLayer<void> {};
-
-template<bool Analyzable>
-struct EntryAnalyzableLayer 
-{
-    size_t probes = 0;
-};
-
-template<> struct EntryAnalyzableLayer<false> {};
-
-template<typename Key, typename Value, bool Analyzable>
-requires std::equality_comparable<Key>
-struct Entry : EntryBase<Key>, EntryValueLayer<Value>, EntryAnalyzableLayer<Analyzable>{};
 
 template<
     typename Key,
@@ -60,10 +40,11 @@ class OpenAdressingTable
 {
     private:
 
-        using Entry = ::Entry<Key, Value, Analyzable>;
+        using Entry = ::Entry<Key, Value>;
+        using Bucket = ::Bucket<Key, Value>;
         using HashFunction = HashFamily::hash_type;
 
-        Entry* array;
+        Bucket* array;
         std::size_t size = 0;
         std::size_t capacity = 0;
         HashFamily family;
@@ -72,14 +53,14 @@ class OpenAdressingTable
 
         void reHash(size_t newCapacity)
         {
-            Entry* temp = array;
+            Bucket* temp = array;
             size_t oldCapacity = capacity;
             capacity = newCapacity;
-            array = new Entry[capacity];
+            array = new Bucket[capacity];
 
             for(size_t i = 0 ; i < oldCapacity;i ++)
             {
-                if(temp[i].state == EntryState::OCCUPIED)
+                if(temp[i].state == BucketState::OCCUPIED)
                 {
                     if constexpr (std::is_void_v<Value>)
                     {
@@ -95,7 +76,7 @@ class OpenAdressingTable
             delete[] temp;
         }
 
-        size_t insert(Entry entry)
+        size_t insert(const Entry& entry)
         {
             if constexpr (std::is_same_v<ResizePolicy, NoResize>)
             {
@@ -109,41 +90,42 @@ class OpenAdressingTable
                 }
             }
             
+            size_t hash = hashFunction(entry.key);
             size_t location = 0;
-            
-            int i = 0;
+            size_t i = 0;
+
             while(i < capacity)
             {
-                location = probe(hashFunction(entry.key), i, capacity);
-                EntryState state = array[location].state;
+                location = probe(hash, i, capacity);
+                Bucket& currentBucket = array[location];
                 
-                if(state == OCCUPIED)
+                if(currentBucket.state == OCCUPIED)
                 {
-                    if(array[location].key == entry.key) return location;
-                    i++;
-                    continue;
+                    if(currentBucket.entry.key == entry.key) return location;
                 }
                 else
                 {
-                    array[location] = entry;
-                    break;
+                    currentBucket.entry = entry;
+                    currentBucket.state = BucketState::OCCUPIED;
+                    size++;
+                    return location;
                 }
+                i++;
             }
-            if(i == capacity) throw std::runtime_error("Probing failed to find empty slot");
-            size++;
-            return location;
+            throw std::runtime_error("Probing failed to find empty slot");
         }
 
     public:
 
         using key_type = Key;
         using value_type = Value;
+        using entry_type = Entry;
 
         OpenAdressingTable(std::size_t capacity)
         {
             this->capacity = capacity;
             this->size = 0;
-            this->array = new Entry[capacity];
+            this->array = new Bucket[capacity];
             this->family = HashFamily{};
             this->hashFunction = family.constructFunction();
         }
@@ -160,13 +142,13 @@ class OpenAdressingTable
         template<typename V = Value>
         size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
         {
-            Entry entry {key, EntryState::OCCUPIED, value};
+            Entry entry {key, value};
             return insert(entry);
         }
 
         size_t insert(const Key& key) requires std::is_same_v<Value, void>
         {
-            Entry entry {key, EntryState::OCCUPIED};
+            Entry entry {key};
             return insert(entry);   
         }
         
@@ -177,12 +159,11 @@ class OpenAdressingTable
             for(int i = 0 ; i < capacity ; i++)
             {
                 location = probe(hashFunction(key), i, capacity);
-                EntryState state = array[location].state;
-                if(state == EntryState::DELETED) continue; 
-                if(state == EntryState::EMPTY) break;
-                if(array[location].key == key) return true;
+                BucketState state = array[location].state;
+                if(state == BucketState::DELETED) continue; 
+                if(state == BucketState::EMPTY) break;
+                if(array[location].entry.key == key) return true;
             }
-            
             return false;
         }
 
@@ -194,14 +175,14 @@ class OpenAdressingTable
             {
                 location = probe(hashFunction(key), i, capacity);
                 
-                EntryState state = array[location].state;
+                BucketState state = array[location].state;
 
-                if(state == EntryState::DELETED) continue;
-                if(state == EntryState::EMPTY) break;
+                if(state == BucketState::DELETED) continue;
+                if(state == BucketState::EMPTY) break;
                 
-                if(array[location].key == key)
+                if(array[location].entry.key == key)
                 {
-                    array[location].state = EntryState::DELETED;
+                    array[location].state = BucketState::DELETED;
                     size--;
 
                     if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
@@ -225,16 +206,15 @@ class OpenAdressingTable
             {
                 location = probe(hashFunction(key), i, capacity);
                 
-                EntryState state = array[location].state;
-                if(state == EntryState::DELETED) continue;
-                if(state == EntryState::EMPTY) break;
+                BucketState state = array[location].state;
+                if(state == BucketState::DELETED) continue;
+                if(state == BucketState::EMPTY) break;
                 
-                if(array[location].key == key)
+                if(array[location].entry.key == key)
                 {
-                    return array[location].value;
+                    return array[location].entry.value;
                 }
             }
-            
             return std::nullopt;
         }
 

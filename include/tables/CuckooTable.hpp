@@ -3,24 +3,284 @@
 #include <cstddef>
 #include <optional>
 #include <algorithm>
+#include <random>
 
-#include "concepts/FamilyConcept.hpp"
+#include <iostream>
+
+#include "concepts/HashFamilyConcept.hpp"
 #include "concepts/HashFunctionConcept.hpp"
+#include "concepts/CuckooInsertStrategyConcept.hpp"
 #include "concepts/ResizePolicyConcept.hpp"
 
+#include "entry/Entry.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "insertStrategies/CuckooRandomWalkInsert.hpp"
 #include "resizePolicies/NoResize.hpp"
+
+enum class InsertStrategy
+{
+    BreadthFirstSearch,
+    RandomWalk
+};
+
+enum BucketState {EMPTY, OCCUPIED};
+
+template<typename Key, typename Value>
+requires std::equality_comparable<Key>
+struct Bucket
+{
+    Entry<Key, Value> entry;
+    BucketState state = BucketState::EMPTY;
+};
 
 template<
     typename Key,
     typename Value = void,
-    size_t   NumHashFunctions = 2,
-    typename HashFamily = std::hash<Key>,
+    size_t   d = 2,
+    typename HashFamily = TabulationHashFamily<Key, d>,
+    typename InsertStrategy = CuckooRandomWalkInsert,
     typename ResizePolicy = NoResize>
 requires
     std::equality_comparable<Key> &&
-    HashFunctionConcept<HashFamily, Key> &&
+    HashFamilyConcept<HashFamily, Key> &&
+    HashFunctionConcept<typename HashFamily::hash_type, Key> &&
     ResizePolicyConcept<ResizePolicy>
 class CuckooTable
 {
+    private:
+        
+        using Entry  = ::Entry<Key, Value>;
+        using Bucket = ::Bucket<Key, Value>;
+        using HashFunction = HashFamily::hash_type;
 
+        Bucket* array;
+        
+        HashFamily family;
+        std::array<HashFunction, d> hashFunctions;
+        std::array<size_t, d> start_indices;
+        std::array<size_t, d> end_indices;
+
+        InsertStrategy insertStrategy;
+
+        std::mt19937 engine;
+        std::uniform_int_distribution<int> distribution;
+
+        size_t capacity = 0;
+        size_t size = 0;
+
+        void rehash()
+        {
+
+        }
+
+        size_t insert(const Entry& entry)
+        {
+            return InsertStrategy::template insert<CuckooTable>(Access(*this), entry);
+        }
+
+
+        void computeIndices()
+        {
+            size_t baseSize = capacity / d;
+            size_t rest = capacity % d;
+
+            //std::cout << "d: " << d << "\n";
+            //std::cout << "capacity: " << capacity << "\n";
+            //std::cout << "baseSize: " << baseSize << "\n";
+            //std::cout << "rest: " << rest << "\n";
+
+            for(size_t i = 0; i < d; i++)
+            {
+                size_t currentSize = baseSize;
+                if(rest > 0)
+                {
+                    currentSize++;
+                    rest--;
+                }
+
+                start_indices[i] = i == 0 ? 0 : end_indices[i-1];
+                end_indices[i] = i == (d - 1) ? capacity : start_indices[i] + currentSize;
+            }
+
+            /*std::cout << "start_indices: ";
+
+            for(size_t i = 0; i < d; i++)
+            {
+                std::cout << start_indices[i] << " ";
+            }
+            std::cout << "\n";
+            
+            std::cout << "end_indices: ";
+
+            for(size_t i = 0; i < d; i++)
+            {
+                std::cout << end_indices[i] << " ";
+            }
+            std::cout << "\n";
+
+            std::cout << "sizes:";
+
+            for(size_t i = 0; i < d; i++)
+            {
+                std::cout << end_indices[i] - start_indices[i] << " ";
+            }
+            std::cout << "\n";
+            */
+        }
+
+
+    public:
+
+        using key_type = Key;
+        using value_type = Value;    
+        using entry_type = Entry;
+        
+        class Access
+        {
+            private:
+
+            friend class CuckooTable;
+            CuckooTable& table;
+                
+            explicit Access(CuckooTable& table) : table(table)
+            {
+                
+            }
+
+            public:
+
+                std::array<HashFunction, d> getHashFunctions()
+                {
+                    return table.hashFunctions;
+                }
+
+                size_t placeEntry(size_t k, size_t i, Entry& entry)
+                {
+                    size_t location = table.start_indices[i] + k;
+                    table.array[location].state = BucketState::OCCUPIED;
+                    table.array[location].entry = entry;
+                    return location;
+                }
+
+                size_t getTableSize(size_t i)
+                {
+                    return table.end_indices[i] - table.tart_indices[i];
+                }
+
+        };
+        
+        ~CuckooTable()
+        {
+            delete[] array;
+        }
+
+        CuckooTable(size_t capacity, size_t seed = 0) : engine(seed) 
+        {
+            this->capacity = capacity;
+            this->size = 0;
+            this->array = new Bucket[capacity];
+            if(seed == 0)
+            {
+                std::random_device rd;
+                seed = rd();
+            }
+            this->distribution = std::uniform_int_distribution<int>{0,d};
+            this->family = HashFamily{};
+            std::array<unsigned int, d> seeds{};
+            this->hashFunctions = family.constructFunctions(seeds);
+            computeIndices();
+        }
+
+        CuckooTable(size_t capacity, std::array<unsigned int, d> seeds, unsigned int seed = 0)
+        requires std::is_same_v<ResizePolicy, NoResize>
+        {
+            this->capacity = capacity;
+            this->size = 0;
+            this->array = new Bucket[capacity];
+            if(seed == 0)
+            {
+                std::random_device rd;
+                seed = rd();
+            }
+            this->engine = std::mt19937{seed};
+            this->distribution = std::uniform_int_distribution<int>{0,d};
+            this->family = HashFamily{};
+            this->hashFunctions = family.constructFunctions(seeds);
+            computeIndices();
+        }
+
+        size_t getCapacity(){return capacity;}
+
+        size_t getSize(){return size;}
+
+        size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
+        {
+            Entry entry{key};
+            return insert(entry);
+        }
+
+        template<typename V = Value>
+        size_t insert(const Key& key, const V& value) requires (! std::is_same_v<Value, void>)
+        {
+            Entry entry{key, value};
+            return insert(entry);
+        }
+
+        bool contains(const Key& key) const
+        {
+            size_t location = 0;
+
+            for(size_t i = 0; i < d; i++)
+            {
+                size_t tableSize = end_indices[i] - start_indices[i];
+                location = start_indices[i] + (hashFunctions[i](key) % tableSize);
+                Bucket& currentBucket = array[location];
+                if(currentBucket.state == BucketState::OCCUPIED)
+                {
+                    if(currentBucket.entry.key == key) return true;
+                }
+            }
+            
+            return false;
+        }
+
+        std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
+        {
+            size_t location = 0;
+
+            for(size_t i = 0; i < d; i++)
+            {
+                size_t tableSize = end_indices[i] - start_indices[i];
+                location = start_indices[i] + (hashFunctions[i](key) % tableSize);
+                Bucket& currentBucket = array[location];
+                if(currentBucket.state == BucketState::OCCUPIED)
+                {
+                    if(currentBucket.entry.key == key) return currentBucket.entry.value;
+                }
+            }
+            
+            return std::nullopt;
+        }
+
+        size_t remove(const Key& key)
+        {
+            size_t location = 0;
+
+            for(size_t i = 0; i < d; i++)
+            {
+                size_t tableSize = end_indices[i] - start_indices[i];
+                location = start_indices[i] + (hashFunctions[i](key) % tableSize);
+                Bucket& currentBucket = array[location];
+                if(currentBucket.state == BucketState::OCCUPIED)
+                {
+                    if(currentBucket.entry.key == key)
+                    {
+                        currentBucket.state = BucketState::EMPTY;
+                        return location;
+                    }
+                }
+            }
+            
+            return static_cast<size_t>(-1);
+        }
 };
