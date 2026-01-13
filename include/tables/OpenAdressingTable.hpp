@@ -51,45 +51,40 @@ class OpenAdressingTable
         HashFunction hashFunction;
         ProbingPolicy probe;
 
-        void reHash(size_t newCapacity)
+        void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
             Bucket* temp = array;
-            size_t oldCapacity = capacity;
-            capacity = newCapacity;
-            array = new Bucket[capacity];
+            bool failed = false;
 
-            for(size_t i = 0 ; i < oldCapacity;i ++)
+            while(true)
             {
-                if(temp[i].state == BucketState::OCCUPIED)
+                failed = false;
+                size_t oldCapacity = capacity;
+                capacity = newCapacity;
+                array = new Bucket[capacity];
+
+                for(size_t i = 0 ; i < oldCapacity;i ++)
                 {
-                    if constexpr (std::is_void_v<Value>)
+                    if(temp[i].state == BucketState::OCCUPIED)
                     {
-                        insert(temp[i].key);
-                    }
-                    else
-                    {
-                        insert(temp[i].key, temp[i].value);
+                        size_t location = core_insert(temp[i].key);
+                        if(location == static_cast<size_t>(-1))
+                        {
+                            newCapacity = ResizePolicy::increase(capacity);
+                            failed = true;
+                            delete[] array;
+                            break;
+                        }
                     }
                 }
-            }
 
+                if(!failed) break;
+            }
             delete[] temp;
         }
 
-        size_t insert(const Entry& entry)
+        size_t core_insert(const Entry& entry)
         {
-            if constexpr (std::is_same_v<ResizePolicy, NoResize>)
-            {
-                if(size == capacity) throw std::runtime_error("HashFamily table is full");
-            }
-            else
-            {
-                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
-                {
-                    reHash(ResizePolicy::increase(capacity));
-                }
-            }
-            
             size_t hash = hashFunction(entry.key);
             size_t location = 0;
             size_t i = 0;
@@ -101,7 +96,11 @@ class OpenAdressingTable
                 
                 if(currentBucket.state == OCCUPIED)
                 {
-                    if(currentBucket.entry.key == entry.key) return location;
+                    if(currentBucket.entry.key == entry.key)
+                    {
+                        currentBucket.entry = entry;
+                        return location;
+                    }
                 }
                 else
                 {
@@ -112,7 +111,19 @@ class OpenAdressingTable
                 }
                 i++;
             }
-            throw std::runtime_error("Probing failed to find empty slot");
+            return static_cast<size_t>(-1);
+        }
+
+        size_t insert(const Entry& entry)
+        {
+            if constexpr (! std::is_same_v<ResizePolicy, NoResize>)
+            {
+                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+                {
+                    reHash(ResizePolicy::increase(capacity));
+                }
+            }
+            return core_insert(entry);
         }
 
     public:
@@ -169,6 +180,14 @@ class OpenAdressingTable
 
         size_t remove(const Key& key)
         {
+            if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
+            {
+                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                {
+                    reHash(ResizePolicy::decrease(capacity));
+                }
+            }
+
             size_t location;
             
             for(int i = 0 ; i < capacity ; i++)
@@ -184,18 +203,9 @@ class OpenAdressingTable
                 {
                     array[location].state = BucketState::DELETED;
                     size--;
-
-                    if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
-                    {
-                        if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
-                        {
-                            reHash(ResizePolicy::decrease(capacity));
-                        }
-                    }
                     return location;
                 }                
             }
-
             return static_cast<size_t>(-1);
         }
 

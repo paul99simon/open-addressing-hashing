@@ -6,9 +6,10 @@
 #include "tables/probingPolicies/ProbingPolicies.hpp"
 #include "tables/resizePolicies/NoResize.hpp"
 
-using InsertionStrategy = CuckooRandomWalkInsert<42>;
-using HashFamily = TabulationHashFamily<int, 4>;
-using HashTable = CuckooTable<int, void, 4, HashFamily, InsertionStrategy , NoResize>;
+static constexpr size_t Arity = 4;
+using HashFamily = TabulationHashFamily<int, Arity>;
+using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;
+using HashTable  = CuckooTable<int, void, Arity,  HashFamily, InsertStrategy, NoResize>;
 
 int main(int argc, char** argv)
 {

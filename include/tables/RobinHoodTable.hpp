@@ -48,51 +48,43 @@ class RobinHoodTable
         size_t capacity = 0;
         size_t size = 0;
 
-        void reHash(size_t newCapacity)
+        void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
             Bucket* temp = array;
-            size_t oldCapacity = capacity;
-            capacity = newCapacity;
-            array = new Bucket[capacity];
+            bool failed = false;
 
-            for(size_t i = 0 ; i < oldCapacity;i ++)
+            while(true)
             {
-                if(temp[i].state == BucketState::OCCUPIED)
+                failed = false;
+                size_t oldCapacity = capacity;
+                capacity = newCapacity;
+                array = new Bucket[capacity];
+
+                for(size_t i = 0 ; i < oldCapacity;i ++)
                 {
-                    if constexpr (std::is_void_v<Value>)
+                    if(temp[i].state == BucketState::OCCUPIED)
                     {
-                        insert(temp[i].key);
+                        size_t location = core_insert(temp[i].key);
+                        if(location == static_cast<size_t>(-1))
+                        {
+                            newCapacity = ResizePolicy::increase(capacity);
+                            failed = true;
+                            delete[] array;
+                            break;
+                        }
                     }
-                    else
-                    {
-                        insert(temp[i].key, temp[i].value);
-                    }    
                 }
+                if(!failed) break;
             }
 
             delete[] temp;
         }
 
-        size_t insert(const Entry& entry)
+        size_t core_insert(Entry& entry)
         {
-            if constexpr (std::is_same_v<ResizePolicy, NoResize>)
-            {
-                if(size == capacity) throw std::runtime_error("HashFamily table is full");
-            }
-            else
-            {
-                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
-                {
-                    reHash(ResizePolicy::increase(capacity));
-                }
-            }
-            
-            Entry movingEntry = entry;
-            size_t hash = hashFunction(movingEntry.key);
-
+            size_t hash = hashFunction(entry.key);
             size_t location = 0;
             size_t i = 0;
-
 
             while(i < capacity)
             {
@@ -101,25 +93,41 @@ class RobinHoodTable
                 
                 if(currentBucket.state == OCCUPIED)
                 {
-                    if(currentBucket.entry.key == movingEntry.key) return location;
+                    if(currentBucket.entry.key == entry.key)
+                    {
+                        currentBucket.entry = entry;
+                        return location;
+                    }
                     if(currentBucket.probeCount < i)
                     {   
                         std::swap(currentBucket.probeCount, i);
-                        std::swap(currentBucket.entry, movingEntry);
-                        hash = hashFunction(movingEntry.key);
+                        std::swap(currentBucket.entry, entry);
+                        hash = hashFunction(entry.key);
                     }
                     i++;
                 }
                 else
                 {
-                    currentBucket.entry = movingEntry;
+                    currentBucket.entry = entry;
                     currentBucket.state = BucketState::OCCUPIED;
                     currentBucket.probeCount = i;
                     size++;
                     return location;
                 }
             }
-            throw std::runtime_error("Probing failed to find empty slot");
+            return static_cast<size_t>(-1);
+        }
+
+        size_t insert(Entry& entry)
+        {
+            if constexpr (! std::is_same_v<ResizePolicy, NoResize>)
+            {
+                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+                {
+                    reHash(ResizePolicy::increase(capacity));
+                }
+            }
+            return core_insert(entry);
         }
 
     public:
@@ -161,15 +169,16 @@ class RobinHoodTable
         bool contains(const Key& key) const
         {
             size_t location = 0;
+            size_t hash = hashFunction(key);
             
             for(int i = 0 ; i < capacity ; i++)
             {
-                location = probe(hashFunction(key), i, capacity);
-                BucketState state = array[location].state;
-                if(state == BucketState::DELETED) continue; 
-                if(state == BucketState::EMPTY) break;
-                if(array[location].entry.key == key) return true;
-                if(array[location].probeCount < i) break;
+                location = probe(hash, i, capacity);
+                Bucket& bucket = array[location];
+                if(bucket.state == BucketState::DELETED) continue; 
+                if(bucket.state == BucketState::EMPTY) break;
+                if(bucket.entry.key == key) return true;
+                if(bucket.probeCount < i) break;
             }
             
             return false;
@@ -177,29 +186,29 @@ class RobinHoodTable
 
         size_t remove(const Key& key)
         {
+            if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
+            {
+                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                {
+                    reHash(ResizePolicy::decrease(capacity));
+                }
+            }
+
             size_t location;
-            
+            size_t hash = hashFunction(key);
+
             for(int i = 0 ; i < capacity ; i++)
             {
-                location = probe(hashFunction(key), i, capacity);
-                
-                BucketState state = array[location].state;
+                location = probe(hash, i, capacity);
+                Bucket& bucket = array[location];
 
-                if(state == BucketState::DELETED) continue;
-                if(state == BucketState::EMPTY) break;
+                if(bucket.state == BucketState::DELETED) continue;
+                if(bucket.state == BucketState::EMPTY) break;
                 
-                if(array[location].entry.key == key)
+                if(bucket.entry.key == key)
                 {
-                    array[location].state = BucketState::DELETED;
+                    bucket.state = BucketState::DELETED;
                     size--;
-
-                    if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
-                    {
-                        if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
-                        {
-                            reHash(ResizePolicy::decrease(capacity));
-                        }
-                    }
                     return location;
                 }                
             }
@@ -210,24 +219,25 @@ class RobinHoodTable
         std::optional<Value> find(const Key& key) const requires (!std::is_same_v<Value, void>)
         {
             size_t location = 0;
+            size_t hash = hashFunction(key);
+
             for(int i = 0 ; i < capacity ; i++)
             {
-                location = probe(hashFunction(key), i, capacity);
+                location = probe(hash, i, capacity);
+                Bucket& bucket = array[location];
+
+                if(bucket.state == BucketState::DELETED) continue;
+                if(bucket.state == BucketState::EMPTY) break;
                 
-                BucketState state = array[location].state;
-                if(state == BucketState::DELETED) continue;
-                if(state == BucketState::EMPTY) break;
-                
-                if(array[location].entry.key == key)
+                if(bucket.entry.key == key)
                 {
-                    return array[location].entry.value;
+                    return bucket.entry.value;
                 }
-                if(array[location].probeCount  < i)
+                if(bucket.probeCount  < i)
                 {
                     return std::nullopt;
                 }
             }
-            
             return std::nullopt;
         }
 };

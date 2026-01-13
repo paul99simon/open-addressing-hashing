@@ -86,13 +86,10 @@ int insertTest(HashTable& table, UserInput input)
     {
         Key key = static_cast<Key>(generator.nextKey());
 
-        try
+        size_t location = table.insert(key);
+        if(location == static_cast<size_t>(-1))
         {
-            table.insert(key);
-        }
-        catch(const std::runtime_error& e)
-        {
-            std::cout << "Insertion failed at element " << i << ": " << e.what() << "\n";
+            std::cout << "Insertion failed at element " << i << "\n";
             return -1;
         }
         progress.update(i + 1);

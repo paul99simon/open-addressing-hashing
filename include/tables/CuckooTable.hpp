@@ -32,7 +32,7 @@ template<
     typename Value = void,
     size_t   d = 2,
     typename HashFamily = TabulationHashFamily<Key, d>,
-    typename InsertStrategy = CuckooRandomWalkInsert<>,
+    typename InsertStrategy = CuckooRandomWalkInsert<d>,
     typename ResizePolicy = NoResize>
 requires
     std::equality_comparable<Key> &&
@@ -56,32 +56,83 @@ class CuckooTable
 
         InsertStrategy insertStrategy;
 
-
-
         size_t capacity = 0;
         size_t size = 0;
 
-        void rehash()
+        void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
+            Bucket* temp = array;
+            Access access(*this);
+            bool failed = false;
+            
+            while(true)
+            {
+                failed = false;
+                size_t oldCapacity = capacity;
+                capacity = newCapacity;
+                array = new Bucket[capacity];
+                computeIndices();
+                hashFunctions = family.constructFunctions(std::array<unsigned int, d>{});
 
+                for(size_t i = 0 ; i < oldCapacity; i++)
+                {
+                    if(temp[i].state == BucketState::OCCUPIED)
+                    {
+                        size_t location = InsertStrategy::insert(access, temp[i].entry);
+                        if(location == static_cast<size_t>(-1))
+                        {
+                            newCapacity = ResizePolicy::increase(capacity);
+                            delete[] array;
+                            failed = true;
+                            break;
+                        }
+                    }
+                }
+                if(!failed) break;
+            }
+
+            delete[] temp;
         }
 
         size_t insert(Entry& entry)
         {
-            Access access(*this);
-            return InsertStrategy::insert(access, entry);
-        }
+            if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
+            {
+                ResizeNeeds resizeNeed = ResizePolicy::needsResize(size, capacity);
 
+                if(resizeNeed == ResizeNeeds::INCREASE)
+                {
+                    reHash(ResizePolicy::increase(capacity));   
+                }
+            }
+
+            Access access(*this);
+            
+            while (true)
+            {
+                size_t location = InsertStrategy::insert(access, entry);
+
+                if (location != static_cast<size_t>(-1))
+                {
+                    size++;
+                    return location;
+                }
+
+                if constexpr (std::is_same_v<ResizePolicy, NoResize>)
+                {
+                    throw std::runtime_error("insertion of entry failed");
+                }
+                else
+                {
+                    reHash(ResizePolicy::increase(capacity));
+                }
+            }
+        }
 
         void computeIndices()
         {
             size_t baseSize = capacity / d;
             size_t rest = capacity % d;
-
-            //std::cout << "d: " << d << "\n";
-            //std::cout << "capacity: " << capacity << "\n";
-            //std::cout << "baseSize: " << baseSize << "\n";
-            //std::cout << "rest: " << rest << "\n";
 
             for(size_t i = 0; i < d; i++)
             {
@@ -95,33 +146,7 @@ class CuckooTable
                 start_indices[i] = i == 0 ? 0 : end_indices[i-1];
                 end_indices[i] = i == (d - 1) ? capacity : start_indices[i] + currentSize;
             }
-
-            /*std::cout << "start_indices: ";
-
-            for(size_t i = 0; i < d; i++)
-            {
-                std::cout << start_indices[i] << " ";
-            }
-            std::cout << "\n";
-            
-            std::cout << "end_indices: ";
-
-            for(size_t i = 0; i < d; i++)
-            {
-                std::cout << end_indices[i] << " ";
-            }
-            std::cout << "\n";
-
-            std::cout << "sizes:";
-
-            for(size_t i = 0; i < d; i++)
-            {
-                std::cout << end_indices[i] - start_indices[i] << " ";
-            }
-            std::cout << "\n";
-            */
         }
-
 
     public:
 
@@ -139,11 +164,9 @@ class CuckooTable
             explicit Access(CuckooTable& table) : table(table) {}
 
             public:
-
                 static constexpr size_t arity = d;
                 using entry_type = CuckooTable::entry_type;
                 using hashFunction_type = CuckooTable::HashFunction;
-                using resizePolicy_type = ResizePolicy;
 
                 std::array<HashFunction, d> getHashFunctions()
                 {
@@ -170,26 +193,10 @@ class CuckooTable
                     return location;
                 }
 
-                size_t getCapacity()
-                {
-                    return table.capacity;
-                }
-
-                size_t getSize()
-                {
-                    return table.size;
-                }
-
                 size_t getTableSize(size_t i)
                 {
                     return table.end_indices[i] - table.start_indices[i];
                 }
-
-                void reHash()
-                {
-
-                }
-
         };
 
         static_assert(CuckooInsertStrategyConcept<InsertStrategy, Access>);
@@ -222,9 +229,15 @@ class CuckooTable
             computeIndices();
         }
 
-        size_t getCapacity(){return capacity;}
+        size_t getCapacity()
+        {
+            return capacity;
+        }
 
-        size_t getSize(){return size;}
+        size_t getSize()
+        {
+            return size;
+        }
 
         size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
         {
@@ -253,7 +266,6 @@ class CuckooTable
                     if(currentBucket.entry.key == key) return true;
                 }
             }
-            
             return false;
         }
 
@@ -271,12 +283,21 @@ class CuckooTable
                     if(currentBucket.entry.key == key) return currentBucket.entry.value;
                 }
             }
-            
             return std::nullopt;
         }
 
         size_t remove(const Key& key)
         {
+            if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
+            {
+                ResizeNeeds resizeNeed = ResizePolicy::needsResize(size, capacity);
+
+                if(resizeNeed == ResizeNeeds::DECREASE)
+                {
+                    reHash(ResizePolicy::decrease(capacity));   
+                }
+            }
+
             size_t location = 0;
 
             for(size_t i = 0; i < d; i++)
@@ -293,7 +314,6 @@ class CuckooTable
                     }
                 }
             }
-            
             return static_cast<size_t>(-1);
         }
 };
