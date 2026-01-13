@@ -7,7 +7,7 @@
 
 
 using HashFamily = TabulationHashFamily<int, 4>;
-using InsertStragey = CuckooRandomWalkInsert;
+using InsertStrategy = CuckooRandomWalkInsert<>;
 using HashTable  = CuckooTable<int, void, 4,  HashFamily, InsertStrategy, NoResize>;
 
 int main(int argc, char** argv)

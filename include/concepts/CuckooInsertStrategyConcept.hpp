@@ -3,12 +3,16 @@
 #include <concepts>
 #include <cstddef>
 
-template<typename Strategy, typename Table>
+#include "CuckooAccessConcept.hpp"
+
+template<typename Strategy, typename AccessType>
 concept CuckooInsertStrategyConcept =
-requires (
-    typename Table::Access access,
-    typename Table::entry_type& entry
-)
+    CuckooAccessConcept<AccessType> &&
+    requires (
+        Strategy& strategy,
+        AccessType& access,
+        typename AccessType::entry_type& entry
+    )
 {
-    {Strategy::insert(access, entry)} -> std::same_as<size_t>;
+    {Strategy:: template insert(access, entry)} -> std::same_as<size_t>;
 };

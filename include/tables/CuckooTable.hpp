@@ -17,12 +17,6 @@
 #include "insertStrategies/CuckooRandomWalkInsert.hpp"
 #include "resizePolicies/NoResize.hpp"
 
-enum class InsertStrategy
-{
-    BreadthFirstSearch,
-    RandomWalk
-};
-
 enum BucketState {EMPTY, OCCUPIED};
 
 template<typename Key, typename Value>
@@ -38,7 +32,7 @@ template<
     typename Value = void,
     size_t   d = 2,
     typename HashFamily = TabulationHashFamily<Key, d>,
-    typename InsertStrategy = CuckooRandomWalkInsert,
+    typename InsertStrategy = CuckooRandomWalkInsert<>,
     typename ResizePolicy = NoResize>
 requires
     std::equality_comparable<Key> &&
@@ -62,8 +56,7 @@ class CuckooTable
 
         InsertStrategy insertStrategy;
 
-        std::mt19937 engine;
-        std::uniform_int_distribution<int> distribution;
+
 
         size_t capacity = 0;
         size_t size = 0;
@@ -73,9 +66,10 @@ class CuckooTable
 
         }
 
-        size_t insert(const Entry& entry)
+        size_t insert(Entry& entry)
         {
-            return InsertStrategy::template insert<CuckooTable>(Access(*this), entry);
+            Access access(*this);
+            return InsertStrategy::insert(access, entry);
         }
 
 
@@ -142,16 +136,30 @@ class CuckooTable
             friend class CuckooTable;
             CuckooTable& table;
                 
-            explicit Access(CuckooTable& table) : table(table)
-            {
-                
-            }
+            explicit Access(CuckooTable& table) : table(table) {}
 
             public:
+
+                static constexpr size_t arity = d;
+                using entry_type = CuckooTable::entry_type;
+                using hashFunction_type = CuckooTable::HashFunction;
+                using resizePolicy_type = ResizePolicy;
 
                 std::array<HashFunction, d> getHashFunctions()
                 {
                     return table.hashFunctions;
+                }
+
+                bool isEmpty(size_t i, size_t k)
+                {
+                    size_t location = table.start_indices[i] + k;
+                    return table.array[location].state == BucketState::EMPTY;
+                }
+
+                Entry* getEntry(size_t i, size_t k)
+                {
+                    size_t location = table.start_indices[i] + k;
+                    return table.array[location].state == BucketState::EMPTY ? nullptr : &table.array[location].entry;
                 }
 
                 size_t placeEntry(size_t k, size_t i, Entry& entry)
@@ -162,48 +170,53 @@ class CuckooTable
                     return location;
                 }
 
+                size_t getCapacity()
+                {
+                    return table.capacity;
+                }
+
+                size_t getSize()
+                {
+                    return table.size;
+                }
+
                 size_t getTableSize(size_t i)
                 {
-                    return table.end_indices[i] - table.tart_indices[i];
+                    return table.end_indices[i] - table.start_indices[i];
+                }
+
+                void reHash()
+                {
+
                 }
 
         };
+
+        static_assert(CuckooInsertStrategyConcept<InsertStrategy, Access>);
+
         
         ~CuckooTable()
         {
             delete[] array;
         }
 
-        CuckooTable(size_t capacity, size_t seed = 0) : engine(seed) 
+        CuckooTable(size_t capacity) 
         {
             this->capacity = capacity;
             this->size = 0;
             this->array = new Bucket[capacity];
-            if(seed == 0)
-            {
-                std::random_device rd;
-                seed = rd();
-            }
-            this->distribution = std::uniform_int_distribution<int>{0,d};
             this->family = HashFamily{};
             std::array<unsigned int, d> seeds{};
             this->hashFunctions = family.constructFunctions(seeds);
             computeIndices();
         }
 
-        CuckooTable(size_t capacity, std::array<unsigned int, d> seeds, unsigned int seed = 0)
+        CuckooTable(size_t capacity, std::array<unsigned int, d> seeds)
         requires std::is_same_v<ResizePolicy, NoResize>
         {
             this->capacity = capacity;
             this->size = 0;
             this->array = new Bucket[capacity];
-            if(seed == 0)
-            {
-                std::random_device rd;
-                seed = rd();
-            }
-            this->engine = std::mt19937{seed};
-            this->distribution = std::uniform_int_distribution<int>{0,d};
             this->family = HashFamily{};
             this->hashFunctions = family.constructFunctions(seeds);
             computeIndices();
