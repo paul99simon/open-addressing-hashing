@@ -162,7 +162,7 @@ class CuckooTable
                     return table.array[location].state == BucketState::EMPTY ? nullptr : &table.array[location].entry;
                 }
 
-                size_t placeEntry(size_t k, size_t i, Entry& entry)
+                size_t placeEntry(size_t i, size_t k, Entry& entry)
                 {
                     size_t location = table.start_indices[i] + k;
                     table.array[location].state = BucketState::OCCUPIED;

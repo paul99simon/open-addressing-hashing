@@ -8,21 +8,15 @@
 template<unsigned int Seed = 0, size_t MaxTries = 500>
 struct CuckooRandomWalkInsert
 {
+    private:
+        static thread_local std::mt19937 engine;
+
+    public:
+
     template<typename AccessType>
     requires CuckooAccessConcept<AccessType>
     static size_t insert(AccessType& access, typename AccessType::entry_type& entry)
     {
-        static thread_local std::mt19937 engine;       
-
-        if constexpr (Seed == 0)
-        {
-            static thread_local std::random_device rd;
-            engine = std::mt19937{rd()};
-        }
-        else
-        {
-            engine = std::mt19937{Seed};
-        }
 
         std::uniform_int_distribution<int> distribution {0, AccessType::arity - 1};
         std::array<typename AccessType::hashFunction_type, AccessType::arity> hashFunctions = access.getHashFunctions();
@@ -69,3 +63,11 @@ struct CuckooRandomWalkInsert
         }
     }
 };
+
+template<unsigned int Seed, size_t MaxTries>
+thread_local std::mt19937 CuckooRandomWalkInsert<Seed, MaxTries>::engine = []{
+    if constexpr (Seed == 0)
+        return std::mt19937{std::random_device{}()};
+    else
+        return std::mt19937{Seed};
+}();

@@ -136,3 +136,31 @@ set_tests_properties(randomFindHopScotchHashingTestP_9657    PROPERTIES LABELS "
 set_tests_properties(randomFindHopScotchHashingTestP_78666   PROPERTIES LABELS "hopscotch;find;unit")
 set_tests_properties(randomFindHopScotchHashingTestP_665025  PROPERTIES LABELS "hopscotch;find;stress")
 set_tests_properties(randomFindHopScotchHashingTestP_5762684 PROPERTIES LABELS "hopscotch;find;stress")
+
+
+add_executable(randomFindCuckooHashingTest CuckooHashingFindTest.cpp)
+target_include_directories(randomFindCuckooHashingTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(randomFindCuckooHashingTest 
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME randomFindCuckooHashingTestP_29      COMMAND randomFindCuckooHashingTest -n 101       -l 0.7 -p 0.5 -s 42) 
+add_test(NAME randomFindCuckooHashingTestP_179     COMMAND randomFindCuckooHashingTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomFindCuckooHashingTestP_1254    COMMAND randomFindCuckooHashingTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomFindCuckooHashingTestP_9657    COMMAND randomFindCuckooHashingTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomFindCuckooHashingTestP_78666   COMMAND randomFindCuckooHashingTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomFindCuckooHashingTestP_665025  COMMAND randomFindCuckooHashingTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomFindCuckooHashingTestP_5762684 COMMAND randomFindCuckooHashingTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(randomFindCuckooHashingTestP_29      PROPERTIES LABELS "cuckoo;find;unit")
+set_tests_properties(randomFindCuckooHashingTestP_179     PROPERTIES LABELS "cuckoo;find;unit")
+set_tests_properties(randomFindCuckooHashingTestP_1254    PROPERTIES LABELS "cuckoo;find;unit")
+set_tests_properties(randomFindCuckooHashingTestP_9657    PROPERTIES LABELS "cuckoo;find;unit")
+set_tests_properties(randomFindCuckooHashingTestP_78666   PROPERTIES LABELS "cuckoo;find;unit")
+set_tests_properties(randomFindCuckooHashingTestP_665025  PROPERTIES LABELS "cuckoo;find;stress")
+set_tests_properties(randomFindCuckooHashingTestP_5762684 PROPERTIES LABELS "cuckoo;find;stress")

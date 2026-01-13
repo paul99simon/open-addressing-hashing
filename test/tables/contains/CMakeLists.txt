@@ -135,3 +135,31 @@ set_tests_properties(randomContainsHopScotchHashingTestP_9657    PROPERTIES LABE
 set_tests_properties(randomContainsHopScotchHashingTestP_78666   PROPERTIES LABELS "hopscotch;contains;unit")
 set_tests_properties(randomContainsHopScotchHashingTestP_665025  PROPERTIES LABELS "hopscotch;contains;stress")
 set_tests_properties(randomContainsHopScotchHashingTestP_5762684 PROPERTIES LABELS "hopscotch;contains;stress")
+
+
+add_executable(randomContainsCuckooHashingTest CuckooHashingContainsTest.cpp)
+target_include_directories(randomContainsCuckooHashingTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(randomContainsCuckooHashingTest 
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME randomContainsCuckooHashingTestP_29      COMMAND randomContainsCuckooHashingTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsCuckooHashingTestP_179     COMMAND randomContainsCuckooHashingTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsCuckooHashingTestP_1254    COMMAND randomContainsCuckooHashingTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsCuckooHashingTestP_9657    COMMAND randomContainsCuckooHashingTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsCuckooHashingTestP_78666   COMMAND randomContainsCuckooHashingTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsCuckooHashingTestP_665025  COMMAND randomContainsCuckooHashingTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomContainsCuckooHashingTestP_5762684 COMMAND randomContainsCuckooHashingTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(randomContainsCuckooHashingTestP_29      PROPERTIES LABELS "cuckoo;contains;unit")
+set_tests_properties(randomContainsCuckooHashingTestP_179     PROPERTIES LABELS "cuckoo;contains;unit")
+set_tests_properties(randomContainsCuckooHashingTestP_1254    PROPERTIES LABELS "cuckoo;contains;unit")
+set_tests_properties(randomContainsCuckooHashingTestP_9657    PROPERTIES LABELS "cuckoo;contains;unit")
+set_tests_properties(randomContainsCuckooHashingTestP_78666   PROPERTIES LABELS "cuckoo;contains;unit")
+set_tests_properties(randomContainsCuckooHashingTestP_665025  PROPERTIES LABELS "cuckoo;contains;stress")
+set_tests_properties(randomContainsCuckooHashingTestP_5762684 PROPERTIES LABELS "cuckoo;contains;stress")

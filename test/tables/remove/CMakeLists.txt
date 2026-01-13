@@ -136,3 +136,32 @@ set_tests_properties(randomRemoveHopScotchHashingTestP_9657    PROPERTIES LABELS
 set_tests_properties(randomRemoveHopScotchHashingTestP_78666   PROPERTIES LABELS "hopscotch;remove;unit")
 set_tests_properties(randomRemoveHopScotchHashingTestP_665025  PROPERTIES LABELS "hopscotch;remove;stress")
 set_tests_properties(randomRemoveHopScotchHashingTestP_5762684 PROPERTIES LABELS "hopscotch;remove;stress")
+
+
+add_executable(randomRemoveCuckooHashingTest CuckooHashingRemoveTest.cpp)
+
+target_include_directories(randomRemoveCuckooHashingTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(randomRemoveCuckooHashingTest
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME randomRemoveCuckooHashingTestP_29      COMMAND randomRemoveCuckooHashingTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomRemoveCuckooHashingTestP_179     COMMAND randomRemoveCuckooHashingTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomRemoveCuckooHashingTestP_1254    COMMAND randomRemoveCuckooHashingTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomRemoveCuckooHashingTestP_9657    COMMAND randomRemoveCuckooHashingTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomRemoveCuckooHashingTestP_78666   COMMAND randomRemoveCuckooHashingTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomRemoveCuckooHashingTestP_665025  COMMAND randomRemoveCuckooHashingTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME randomRemoveCuckooHashingTestP_5762684 COMMAND randomRemoveCuckooHashingTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(randomRemoveCuckooHashingTestP_29      PROPERTIES LABELS "cuckoo;remove;unit")
+set_tests_properties(randomRemoveCuckooHashingTestP_179     PROPERTIES LABELS "cuckoo;remove;unit")
+set_tests_properties(randomRemoveCuckooHashingTestP_1254    PROPERTIES LABELS "cuckoo;remove;unit")
+set_tests_properties(randomRemoveCuckooHashingTestP_9657    PROPERTIES LABELS "cuckoo;remove;unit")
+set_tests_properties(randomRemoveCuckooHashingTestP_78666   PROPERTIES LABELS "cuckoo;remove;unit")
+set_tests_properties(randomRemoveCuckooHashingTestP_665025  PROPERTIES LABELS "cuckoo;remove;stress")
+set_tests_properties(randomRemoveCuckooHashingTestP_5762684 PROPERTIES LABELS "cuckoo;remove;stress")
