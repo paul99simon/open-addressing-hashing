@@ -53,12 +53,12 @@ class HopScotchTable
         void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
             Bucket* temp = array;
-            bool failed = false;
+            size_t oldCapacity = capacity;
+            bool done = false;
 
-            while(true)
+            while(!done)
             {
-                failed = false;
-                size_t oldCapacity = capacity;
+                done = true;
                 capacity = newCapacity;
                 array = new Bucket[capacity];
 
@@ -70,13 +70,12 @@ class HopScotchTable
                         if(location == static_cast<size_t>(-1))
                         {
                             newCapacity = ResizePolicy::increase(capacity);
-                            failed = true;
+                            done = false;
                             delete[] array;
                             break;
                         }
                     }
                 }
-                if(!failed) break;
             }
 
             delete[] temp;
@@ -168,7 +167,7 @@ class HopScotchTable
             {
                 if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
                 {
-                    reHash(ResizePolicy::increase(size, capacity));
+                    reHash(ResizePolicy::increase(capacity));
                 }
             }
 
@@ -178,7 +177,7 @@ class HopScotchTable
             {
                 while(location == static_cast<size_t>(-1))
                 {
-                    reHash(ResizePolicy::increase(size, capacity));
+                    reHash(ResizePolicy::increase(capacity));
                     location = core_insert(entry);
                 }
             }
@@ -192,7 +191,7 @@ class HopScotchTable
         using value_type = Value;
         using entry_type = Entry;
 
-        HopScotchTable(size_t capacity)
+        HopScotchTable(size_t capacity = 100)
         {
             if(NeighborhoodSize > capacity) throw std::runtime_error("capacity must be at least as big as neighborhood size");
             this->capacity = capacity;

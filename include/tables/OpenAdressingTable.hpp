@@ -54,12 +54,13 @@ class OpenAdressingTable
         void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
             Bucket* temp = array;
-            bool failed = false;
+            size_t oldCapacity = capacity;
+            
+            bool done = false;
 
-            while(true)
+            while(!done)
             {
-                failed = false;
-                size_t oldCapacity = capacity;
+                done = true;
                 capacity = newCapacity;
                 array = new Bucket[capacity];
 
@@ -67,18 +68,16 @@ class OpenAdressingTable
                 {
                     if(temp[i].state == BucketState::OCCUPIED)
                     {
-                        size_t location = core_insert(temp[i].key);
+                        size_t location = core_insert(temp[i].entry);
                         if(location == static_cast<size_t>(-1))
                         {
                             newCapacity = ResizePolicy::increase(capacity);
-                            failed = true;
+                            done = false;
                             delete[] array;
                             break;
                         }
                     }
                 }
-
-                if(!failed) break;
             }
             delete[] temp;
         }
@@ -132,7 +131,7 @@ class OpenAdressingTable
         using value_type = Value;
         using entry_type = Entry;
 
-        OpenAdressingTable(std::size_t capacity)
+        OpenAdressingTable(std::size_t capacity = 101)
         {
             this->capacity = capacity;
             this->size = 0;

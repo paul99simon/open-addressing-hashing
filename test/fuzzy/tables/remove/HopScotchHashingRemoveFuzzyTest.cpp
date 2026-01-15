@@ -1,0 +1,19 @@
+#include "RemoveFuzzyTest.hpp"
+
+#include "tables/HopScotchTable.hpp"
+#include "tables/hashing/TabulationHashFamily.hpp"
+#include "tables/probingPolicies/ProbingPolicies.hpp"
+#include "tables/resizePolicies/DoubleAtHalfAtPrime.hpp"
+
+using HashFamily = TabulationHashFamily<int>;
+using DoubleHashing = PrimeDoubleProbing<7>;
+using ResizePolicy = DoubleAtHalfAtPrime<20,80>;
+using HashTable = HopScotchTable<int, void, 32, HashFamily, ResizePolicy>;
+
+int main(int argc, char** argv)
+{
+    auto userInput = handleUserInput(argc, argv);
+    if(!userInput) return 1;
+    HashTable table = HashTable();
+    return removeTest<HashTable>(table, userInput.value());
+}

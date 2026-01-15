@@ -62,13 +62,13 @@ class CuckooTable
         void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
             Bucket* temp = array;
+            size_t oldCapacity = capacity;
             Access access(*this);
-            bool failed = false;
+            bool done = false;
             
-            while(true)
+            while(!done)
             {
-                failed = false;
-                size_t oldCapacity = capacity;
+                done = true;
                 capacity = newCapacity;
                 array = new Bucket[capacity];
                 computeIndices();
@@ -83,12 +83,11 @@ class CuckooTable
                         {
                             newCapacity = ResizePolicy::increase(capacity);
                             delete[] array;
-                            failed = true;
+                            done = false;
                             break;
                         }
                     }
                 }
-                if(!failed) break;
             }
 
             delete[] temp;
@@ -106,6 +105,20 @@ class CuckooTable
                 }
             }
 
+            //check for duplicates and update
+            for(int i = 0; i < d; i++)
+            {
+                size_t hash = hashFunctions[i](entry.key);
+                size_t tableSize = end_indices[i] - start_indices[i];
+                size_t location = start_indices[i] + (hash % tableSize);
+
+                if(array[location].entry.key == entry.key)
+                {
+                    array[location].entry = entry;
+                    return location;
+                }
+            }
+
             Access access(*this);
             
             while (true)
@@ -120,7 +133,7 @@ class CuckooTable
 
                 if constexpr (std::is_same_v<ResizePolicy, NoResize>)
                 {
-                    throw std::runtime_error("insertion of entry failed");
+                    return static_cast<size_t>(-1);
                 }
                 else
                 {
@@ -207,7 +220,8 @@ class CuckooTable
             delete[] array;
         }
 
-        CuckooTable(size_t capacity) 
+        /*
+        CuckooTable(size_t capacity = 120) 
         {
             this->capacity = capacity;
             this->size = 0;
@@ -216,10 +230,9 @@ class CuckooTable
             std::array<unsigned int, d> seeds{};
             this->hashFunctions = family.constructFunctions(seeds);
             computeIndices();
-        }
+        }*/
 
-        CuckooTable(size_t capacity, std::array<unsigned int, d> seeds)
-        requires std::is_same_v<ResizePolicy, NoResize>
+        CuckooTable(size_t capacity = 120, std::array<unsigned int, d> seeds = std::array<unsigned int, d>{})
         {
             this->capacity = capacity;
             this->size = 0;
@@ -310,6 +323,7 @@ class CuckooTable
                     if(currentBucket.entry.key == key)
                     {
                         currentBucket.state = BucketState::EMPTY;
+                        size--;
                         return location;
                     }
                 }

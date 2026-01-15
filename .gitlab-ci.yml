@@ -28,7 +28,8 @@ test:
     - apt-get install -y cmake
   script:
     - cd build
-    - ctest --output-on-failure --label-regex unit
+    - ctest -V -L "unit" -L "small"
+    - ctest -V -L "fuzzy" -L "small"
 
 secret_detection:
   stage: security

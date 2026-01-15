@@ -26,8 +26,15 @@ class RandomGenerator
 
         virtual ~RandomGenerator() = default;
 
-        RandomGenerator(unsigned int seed = 42) : engine(seed)
+        RandomGenerator(unsigned int seed = 0)
         {
+            if(seed = 0)
+            {
+                seed = std::random_device{}();
+            }
+
+            engine = std::mt19937(seed);
+
             distribution = DistributionType(
                 std::numeric_limits<T>::min(),
                 std::numeric_limits<T>::max()

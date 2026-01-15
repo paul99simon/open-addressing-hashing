@@ -1,0 +1,167 @@
+add_executable(linearHashingRemoveFuzzyTest LinearHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(linearHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(linearHashingRemoveFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME linearHashingRemoveFuzzyTestP_29      COMMAND linearHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME linearHashingRemoveFuzzyTestP_179     COMMAND linearHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME linearHashingRemoveFuzzyTestP_1254    COMMAND linearHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME linearHashingRemoveFuzzyTestP_9657    COMMAND linearHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME linearHashingRemoveFuzzyTestP_78666   COMMAND linearHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME linearHashingRemoveFuzzyTestP_665025  COMMAND linearHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME linearHashingRemoveFuzzyTestP_5762684 COMMAND linearHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(linearHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "linear;remove;fuzzy;small")
+set_tests_properties(linearHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "linear;remove;fuzzy;small")
+set_tests_properties(linearHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "linear;remove;fuzzy;small")
+set_tests_properties(linearHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "linear;remove;fuzzy;small")
+set_tests_properties(linearHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "linear;remove;fuzzy;small")
+set_tests_properties(linearHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "linear;remove;fuzzy;stress")
+set_tests_properties(linearHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "linear;remove;fuzzy;stress")
+
+add_executable(quadraticHashingRemoveFuzzyTest QuadraticHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(quadraticHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(quadraticHashingRemoveFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME quadraticHashingRemoveFuzzyTestP_29      COMMAND quadraticHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME quadraticHashingRemoveFuzzyTestP_179     COMMAND quadraticHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME quadraticHashingRemoveFuzzyTestP_1254    COMMAND quadraticHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME quadraticHashingRemoveFuzzyTestP_9657    COMMAND quadraticHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME quadraticHashingRemoveFuzzyTestP_78666   COMMAND quadraticHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME quadraticHashingRemoveFuzzyTestP_665025  COMMAND quadraticHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME quadraticHashingRemoveFuzzyTestP_5762684 COMMAND quadraticHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(quadraticHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "quadratic;remove;fuzzy;small")
+set_tests_properties(quadraticHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "quadratic;remove;fuzzy;small")
+set_tests_properties(quadraticHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "quadratic;remove;fuzzy;small")
+set_tests_properties(quadraticHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "quadratic;remove;fuzzy;small")
+set_tests_properties(quadraticHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "quadratic;remove;fuzzy;small")
+set_tests_properties(quadraticHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "quadratic;remove;fuzzy;stress")
+set_tests_properties(quadraticHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "quadratic;remove;fuzzy;stress")
+
+
+add_executable(doubleHashingRemoveFuzzyTest DoubleHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(doubleHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(doubleHashingRemoveFuzzyTest 
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME doubleHashingRemoveFuzzyTestP_29      COMMAND doubleHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME doubleHashingRemoveFuzzyTestP_179     COMMAND doubleHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME doubleHashingRemoveFuzzyTestP_1254    COMMAND doubleHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME doubleHashingRemoveFuzzyTestP_9657    COMMAND doubleHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME doubleHashingRemoveFuzzyTestP_78666   COMMAND doubleHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME doubleHashingRemoveFuzzyTestP_665025  COMMAND doubleHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME doubleHashingRemoveFuzzyTestP_5762684 COMMAND doubleHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(doubleHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "double;remove;fuzzy;small")
+set_tests_properties(doubleHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "double;remove;fuzzy;small")
+set_tests_properties(doubleHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "double;remove;fuzzy;small")
+set_tests_properties(doubleHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "double;remove;fuzzy;small")
+set_tests_properties(doubleHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "double;remove;fuzzy;small")
+set_tests_properties(doubleHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "double;remove;fuzzy;stress")
+set_tests_properties(doubleHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "double;remove;fuzzy;stress")
+
+add_executable(robinHoodHashingRemoveFuzzyTest RobinHoodHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(robinHoodHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(robinHoodHashingRemoveFuzzyTest 
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME robinHoodHashingRemoveFuzzyTestP_29      COMMAND robinHoodHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME robinHoodHashingRemoveFuzzyTestP_179     COMMAND robinHoodHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME robinHoodHashingRemoveFuzzyTestP_1254    COMMAND robinHoodHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME robinHoodHashingRemoveFuzzyTestP_9657    COMMAND robinHoodHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME robinHoodHashingRemoveFuzzyTestP_78666   COMMAND robinHoodHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME robinHoodHashingRemoveFuzzyTestP_665025  COMMAND robinHoodHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME robinHoodHashingRemoveFuzzyTestP_5762684 COMMAND robinHoodHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(robinHoodHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "robinhood;remove;fuzzy;small")
+set_tests_properties(robinHoodHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "robinhood;remove;fuzzy;small")
+set_tests_properties(robinHoodHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "robinhood;remove;fuzzy;small")
+set_tests_properties(robinHoodHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "robinhood;remove;fuzzy;small")
+set_tests_properties(robinHoodHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "robinhood;remove;fuzzy;small")
+set_tests_properties(robinHoodHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "robinhood;remove;fuzzy;stress")
+set_tests_properties(robinHoodHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "robinhood;remove;fuzzy;stress")
+
+add_executable(hopScotchHashingRemoveFuzzyTest HopScotchHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(hopScotchHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(hopScotchHashingRemoveFuzzyTest 
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME hopScotchHashingRemoveFuzzyTestP_29      COMMAND hopScotchHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME hopScotchHashingRemoveFuzzyTestP_179     COMMAND hopScotchHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME hopScotchHashingRemoveFuzzyTestP_1254    COMMAND hopScotchHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME hopScotchHashingRemoveFuzzyTestP_9657    COMMAND hopScotchHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME hopScotchHashingRemoveFuzzyTestP_78666   COMMAND hopScotchHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME hopScotchHashingRemoveFuzzyTestP_665025  COMMAND hopScotchHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME hopScotchHashingRemoveFuzzyTestP_5762684 COMMAND hopScotchHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(hopScotchHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "hopscotch;remove;fuzzy;small")
+set_tests_properties(hopScotchHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "hopscotch;remove;fuzzy;small")
+set_tests_properties(hopScotchHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "hopscotch;remove;fuzzy;small")
+set_tests_properties(hopScotchHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "hopscotch;remove;fuzzy;small")
+set_tests_properties(hopScotchHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "hopscotch;remove;fuzzy;small")
+set_tests_properties(hopScotchHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "hopscotch;remove;fuzzy;stress")
+set_tests_properties(hopScotchHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "hopscotch;remove;fuzzy;stress")
+
+
+add_executable(cuckooHashingRemoveFuzzyTest CuckooHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(cuckooHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(cuckooHashingRemoveFuzzyTest
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME cuckooHashingRemoveFuzzyTestP_29      COMMAND cuckooHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME cuckooHashingRemoveFuzzyTestP_179     COMMAND cuckooHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME cuckooHashingRemoveFuzzyTestP_1254    COMMAND cuckooHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME cuckooHashingRemoveFuzzyTestP_9657    COMMAND cuckooHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME cuckooHashingRemoveFuzzyTestP_78666   COMMAND cuckooHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME cuckooHashingRemoveFuzzyTestP_665025  COMMAND cuckooHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME cuckooHashingRemoveFuzzyTestP_5762684 COMMAND cuckooHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(cuckooHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "cuckoo;remove;fuzzy;small")
+set_tests_properties(cuckooHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "cuckoo;remove;fuzzy;small")
+set_tests_properties(cuckooHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "cuckoo;remove;fuzzy;small")
+set_tests_properties(cuckooHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "cuckoo;remove;fuzzy;small")
+set_tests_properties(cuckooHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "cuckoo;remove;fuzzy;small")
+set_tests_properties(cuckooHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "cuckoo;remove;fuzzy;stress")
+set_tests_properties(cuckooHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "cuckoo;remove;fuzzy;stress")

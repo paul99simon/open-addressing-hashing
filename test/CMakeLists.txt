@@ -1,2 +1,2 @@
-add_subdirectory(benchmark)
-add_subdirectory(tables)
+add_subdirectory(unit)
+add_subdirectory(fuzzy)
