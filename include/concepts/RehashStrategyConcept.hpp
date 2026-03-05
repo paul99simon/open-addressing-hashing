@@ -1,0 +1,18 @@
+#pragma once
+
+#include <concepts>
+#include <cstddef>
+
+#include "RehashAccessConcept.hpp"
+
+template<typename Strategy, typename AccessType>
+concept RehashStrategyConcept =
+    RehashAccessConcept<AccessType> &&
+    requires (
+        Strategy& strategy,
+        AccessType& access,
+        size_t newCapacity
+    )
+{
+    {Strategy:: template rehash(access, newCapacity)} -> std::same_as<void>;
+};

@@ -48,11 +48,10 @@ class RobinHoodTable
         size_t capacity = 0;
         size_t size = 0;
 
-        void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        void reHash_intern(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
             Bucket* temp = array;
             size_t oldCapacity = capacity;
-            
             bool done = false;
 
             while(!done)
@@ -65,7 +64,7 @@ class RobinHoodTable
                 {
                     if(temp[i].state == BucketState::OCCUPIED)
                     {
-                        size_t location = core_insert(temp[i].entry);
+                        size_t location = insert_internal(temp[i].entry);
                         if(location == static_cast<size_t>(-1))
                         {
                             newCapacity = ResizePolicy::increase(capacity);
@@ -80,7 +79,7 @@ class RobinHoodTable
             delete[] temp;
         }
 
-        size_t core_insert(Entry& entry)
+        size_t insert_internal(Entry& entry)
         {
             size_t hash = hashFunction(entry.key);
             size_t location = 0;
@@ -124,10 +123,10 @@ class RobinHoodTable
             {
                 if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
                 {
-                    reHash(ResizePolicy::increase(capacity));
+                    reHash_intern(ResizePolicy::increase(capacity));
                 }
             }
-            return core_insert(entry);
+            return insert_internal(entry);
         }
 
     public:
@@ -190,7 +189,7 @@ class RobinHoodTable
             {
                 if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
                 {
-                    reHash(ResizePolicy::decrease(capacity));
+                    reHash_intern(ResizePolicy::decrease(capacity));
                 }
             }
 

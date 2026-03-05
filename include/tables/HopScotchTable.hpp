@@ -50,13 +50,14 @@ class HopScotchTable
         HashFunction hashFunction;
         LinearProbe linearProbe;
 
-        void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        //TODO: Move Rehash to a central file because of identical implementation
+        void reHash_intern(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
             Bucket* temp = array;
             size_t oldCapacity = capacity;
             bool done = false;
 
-            while(!done)
+            while(!done)/*replace with Predicate style condition*/
             {
                 done = true;
                 capacity = newCapacity;
@@ -66,7 +67,7 @@ class HopScotchTable
                 {
                     if(temp[i].state == BucketState::OCCUPIED)
                     {
-                        size_t location = core_insert(temp[i].entry);
+                        size_t location = insert_internal(temp[i].entry);
                         if(location == static_cast<size_t>(-1))
                         {
                             newCapacity = ResizePolicy::increase(capacity);
@@ -81,7 +82,7 @@ class HopScotchTable
             delete[] temp;
         }
 
-        size_t core_insert(const Entry& entry)
+        size_t insert_internal(const Entry& entry)
         {
             size_t hash = hashFunction(entry.key);
             size_t home = hash % capacity;
@@ -167,18 +168,18 @@ class HopScotchTable
             {
                 if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
                 {
-                    reHash(ResizePolicy::increase(capacity));
+                    reHash_intern(ResizePolicy::increase(capacity));
                 }
             }
 
-            size_t location = core_insert(entry);
+            size_t location = insert_internal(entry);
 
             if constexpr (! std::is_same_v<ResizePolicy, NoResize>)
             {
                 while(location == static_cast<size_t>(-1))
                 {
-                    reHash(ResizePolicy::increase(capacity));
-                    location = core_insert(entry);
+                    reHash_intern(ResizePolicy::increase(capacity));
+                    location = insert_internal(entry);
                 }
             }
 
@@ -267,7 +268,7 @@ class HopScotchTable
             {
                 if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
                 {
-                    reHash(ResizePolicy::decrease(capacity));
+                    reHash_intern(ResizePolicy::decrease(capacity));
                 }
             }
 

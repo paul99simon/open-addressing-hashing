@@ -3,7 +3,7 @@
 #include <concepts>
 #include <cstddef>
 
-#include "CuckooAccessConcept.hpp"
+#include "CuckooInsertAccessConcept.hpp"
 
 template<typename Strategy, typename AccessType>
 concept CuckooInsertStrategyConcept =

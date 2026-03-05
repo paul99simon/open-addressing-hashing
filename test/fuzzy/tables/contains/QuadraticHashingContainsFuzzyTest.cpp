@@ -7,7 +7,7 @@
 
 using HashFamily = TabulationHashFamily<int>;
 using Probe = QuadraticProbing<0, 1>;
-using ResizePolicy = DoubleAtHalfAtPrime<20,80>;
+using ResizePolicy = DoubleAtHalfAtPrime<120,20,80>;
 using HashTable = OpenAdressingTable<int, void, HashFamily, Probe, ResizePolicy>;
 
 int main(int argc, char** argv)

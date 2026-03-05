@@ -9,7 +9,7 @@
 static constexpr size_t Arity = 4;
 using HashFamily = TabulationHashFamily<int, Arity>;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;
-using ResizePolicy = DoubleAtHalfAtPrime<20,80>;
+using ResizePolicy = DoubleAtHalfAtPrime<120,20,80>;
 using HashTable  = CuckooTable<int, int, Arity,  HashFamily, InsertStrategy, ResizePolicy>;
 
 int main(int argc, char** argv)

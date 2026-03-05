@@ -7,7 +7,7 @@
 
 using HashFamily = TabulationHashFamily<int>;
 using DoubleHashing = PrimeDoubleProbing<7>;
-using ResizePolicy = DoubleAtHalfAtPrime<20,80>;
+using ResizePolicy = DoubleAtHalfAtPrime<120,20,80>;
 using HashTable = HopScotchTable<int, void, 32, HashFamily, ResizePolicy>;
 
 int main(int argc, char** argv)

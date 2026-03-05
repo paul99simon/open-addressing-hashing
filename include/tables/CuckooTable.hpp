@@ -10,12 +10,14 @@
 #include "concepts/HashFamilyConcept.hpp"
 #include "concepts/HashFunctionConcept.hpp"
 #include "concepts/CuckooInsertStrategyConcept.hpp"
+#include "concepts/RehashStrategyConcept.hpp"
 #include "concepts/ResizePolicyConcept.hpp"
 
 #include "entry/Entry.hpp"
 #include "hashing/TabulationHashFamily.hpp"
 #include "insertStrategies/CuckooRandomWalkInsert.hpp"
 #include "resizePolicies/NoResize.hpp"
+#include "rehashStrategies/LinearScanRehashStrategy.hpp"
 
 enum BucketState {EMPTY, OCCUPIED};
 
@@ -30,9 +32,9 @@ struct Bucket
 template<
     typename Key,
     typename Value = void,
-    size_t   d = 2,
-    typename HashFamily = TabulationHashFamily<Key, d>,
-    typename InsertStrategy = CuckooRandomWalkInsert<d>,
+    size_t   Arity = 2,
+    typename HashFamily = TabulationHashFamily<Key, Arity>,
+    typename InsertStrategy = CuckooRandomWalkInsert<Arity>,
     typename ResizePolicy = NoResize>
 requires
     std::equality_comparable<Key> &&
@@ -46,108 +48,87 @@ class CuckooTable
         using Entry  = ::Entry<Key, Value>;
         using Bucket = ::Bucket<Key, Value>;
         using HashFunction = HashFamily::hash_type;
+        using RehashStrategy = LinearScanRehashStrategy;
 
         Bucket* array;
         
         HashFamily family;
-        std::array<HashFunction, d> hashFunctions;
-        std::array<size_t, d> start_indices;
-        std::array<size_t, d> end_indices;
+        std::array<HashFunction, Arity> hashFunctions;
+        std::array<size_t, Arity> start_indices;
+        std::array<size_t, Arity> end_indices;
 
         InsertStrategy insertStrategy;
 
         size_t capacity = 0;
         size_t size = 0;
 
-        void reHash(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        void reHash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
-            Bucket* temp = array;
-            size_t oldCapacity = capacity;
-            Access access(*this);
-            bool done = false;
-            
-            while(!done)
-            {
-                done = true;
-                capacity = newCapacity;
-                array = new Bucket[capacity];
-                computeIndices();
-                hashFunctions = family.constructFunctions(std::array<unsigned int, d>{});
-
-                for(size_t i = 0 ; i < oldCapacity; i++)
-                {
-                    if(temp[i].state == BucketState::OCCUPIED)
-                    {
-                        size_t location = InsertStrategy::insert(access, temp[i].entry);
-                        if(location == static_cast<size_t>(-1))
-                        {
-                            newCapacity = ResizePolicy::increase(capacity);
-                            delete[] array;
-                            done = false;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            delete[] temp;
+            RehashAccess access(*this);
+            RehashStrategy::rehash(access, newCapacity);
         }
 
-        size_t insert(Entry& entry)
+        size_t contains_internal(const Key& key) const
         {
+            for(size_t i = 0; i < Arity; i++)
+            {
+                size_t hash = hashFunctions[i](key);
+                size_t tableSize = end_indices[i] - start_indices[i];
+                if(tableSize == 0) continue;
+
+                size_t candidate = start_indices[i] + (hash % tableSize);
+
+                if(array[candidate].state != BucketState::OCCUPIED) continue;
+                if(array[candidate].entry.key == key) return candidate;
+            }
+            return static_cast<size_t>(-1);
+        }
+
+        size_t insert_internal(Entry& entry)
+        {
+            InsertAccess access(*this);
+            return InsertStrategy::insert(access, entry);
+        }
+
+        size_t insert_common(Entry& entry)
+        {
+            size_t index = insert_internal(entry);
+
+            if(index != static_cast<size_t>(-1))
+            {
+                size++;
+            }
+
+            if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
+            {
+                while(index == static_cast<size_t>(-1))
+                {
+                    reHash_internal(ResizePolicy::increase(capacity));   
+                    index = insert_internal(entry);
+                }
+                size++;
+            }
+
             if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
             {
                 ResizeNeeds resizeNeed = ResizePolicy::needsResize(size, capacity);
 
                 if(resizeNeed == ResizeNeeds::INCREASE)
                 {
-                    reHash(ResizePolicy::increase(capacity));   
+                    reHash_internal(ResizePolicy::increase(capacity));  
+                    index = contains_internal(entry.key); 
                 }
             }
 
-            //check for duplicates and update
-            for(int i = 0; i < d; i++)
-            {
-                size_t hash = hashFunctions[i](entry.key);
-                size_t tableSize = end_indices[i] - start_indices[i];
-                size_t location = start_indices[i] + (hash % tableSize);
-
-                if(array[location].entry.key == entry.key)
-                {
-                    array[location].entry = entry;
-                    return location;
-                }
-            }
-
-            Access access(*this);
-            
-            while (true)
-            {
-                size_t location = InsertStrategy::insert(access, entry);
-
-                if (location != static_cast<size_t>(-1))
-                {
-                    size++;
-                    return location;
-                }
-
-                if constexpr (std::is_same_v<ResizePolicy, NoResize>)
-                {
-                    return static_cast<size_t>(-1);
-                }
-                else
-                {
-                    reHash(ResizePolicy::increase(capacity));
-                }
-            }
+            return index;
         }
 
         void computeIndices()
         {
-            size_t baseSize = capacity / d;
-            size_t rest = capacity % d;
+            size_t baseSize = capacity / Arity;
+            size_t rest = capacity % Arity;
 
-            for(size_t i = 0; i < d; i++)
+            for(size_t i = 0; i < Arity; i++)
             {
                 size_t currentSize = baseSize;
                 if(rest > 0)
@@ -157,7 +138,7 @@ class CuckooTable
                 }
 
                 start_indices[i] = i == 0 ? 0 : end_indices[i-1];
-                end_indices[i] = i == (d - 1) ? capacity : start_indices[i] + currentSize;
+                end_indices[i] = i == (Arity - 1) ? capacity : start_indices[i] + currentSize;
             }
         }
 
@@ -167,21 +148,60 @@ class CuckooTable
         using value_type = Value;    
         using entry_type = Entry;
         
-        class Access
+        class RehashAccess
+        {
+            private:
+                friend class CuckooTable;
+                CuckooTable& table;
+                explicit RehashAccess(CuckooTable& table) : table(table) {}
+        
+            public:
+
+                using bucket_type = CuckooTable::Bucket;
+                using bucketState = BucketState;
+                using entry_type = CuckooTable::entry_type;
+                using resize_policy = ResizePolicy;
+                
+                size_t insert(Entry& entry)
+                {
+                    return table.insert_internal(entry);
+                }
+
+                size_t getCapacity()
+                {
+                    return table.capacity;
+                }
+
+                Bucket* getArray() const
+                {
+                    return table.array;
+                }
+
+                void replaceArray(Bucket* array, size_t capacity)
+                {
+                    table.capacity = capacity;
+                    table.array = array;
+                    table.hashFunctions = table.family.constructFunctions(std::array<uint, Arity>{});
+                    table.computeIndices();
+                }
+        };
+
+        static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
+
+        class InsertAccess
         {
             private:
 
-            friend class CuckooTable;
-            CuckooTable& table;
-                
-            explicit Access(CuckooTable& table) : table(table) {}
+                friend class CuckooTable;
+                CuckooTable& table;
+                explicit InsertAccess(CuckooTable& table) : table(table) {}
 
             public:
-                static constexpr size_t arity = d;
+                static constexpr size_t arity = Arity;
                 using entry_type = CuckooTable::entry_type;
                 using hashFunction_type = CuckooTable::HashFunction;
 
-                std::array<HashFunction, d> getHashFunctions()
+                std::array<HashFunction, Arity> getHashFunctions()
                 {
                     return table.hashFunctions;
                 }
@@ -200,10 +220,10 @@ class CuckooTable
 
                 size_t placeEntry(size_t i, size_t k, Entry& entry)
                 {
-                    size_t location = table.start_indices[i] + k;
-                    table.array[location].state = BucketState::OCCUPIED;
-                    table.array[location].entry = entry;
-                    return location;
+                    size_t index = table.start_indices[i] + k;
+                    table.array[index].state = BucketState::OCCUPIED;
+                    table.array[index].entry = entry;
+                    return index;
                 }
 
                 size_t getTableSize(size_t i)
@@ -212,27 +232,14 @@ class CuckooTable
                 }
         };
 
-        static_assert(CuckooInsertStrategyConcept<InsertStrategy, Access>);
-
+        static_assert(CuckooInsertStrategyConcept<InsertStrategy, InsertAccess>);
         
         ~CuckooTable()
         {
             delete[] array;
         }
 
-        /*
-        CuckooTable(size_t capacity = 120) 
-        {
-            this->capacity = capacity;
-            this->size = 0;
-            this->array = new Bucket[capacity];
-            this->family = HashFamily{};
-            std::array<unsigned int, d> seeds{};
-            this->hashFunctions = family.constructFunctions(seeds);
-            computeIndices();
-        }*/
-
-        CuckooTable(size_t capacity = 120, std::array<unsigned int, d> seeds = std::array<unsigned int, d>{})
+        CuckooTable(size_t capacity = 120, std::array<unsigned int, Arity> seeds = std::array<unsigned int, Arity>{})
         {
             this->capacity = capacity;
             this->size = 0;
@@ -254,80 +261,63 @@ class CuckooTable
 
         size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
         {
+            size_t existing = contains_internal(key);
+            if(existing != static_cast<size_t>(-1))
+            {
+                return existing;
+            }
+            
             Entry entry{key};
-            return insert(entry);
+            return insert_common(entry);
         }
 
         template<typename V = Value>
         size_t insert(const Key& key, const V& value) requires (! std::is_same_v<Value, void>)
         {
+            size_t existing = contains_internal(key);
+            if(existing != static_cast<size_t>(-1))
+            {
+                array[existing].entry.value = value;
+                return existing;
+            }
+
             Entry entry{key, value};
-            return insert(entry);
+            return insert_common(entry);
         }
 
         bool contains(const Key& key) const
         {
-            size_t location = 0;
-
-            for(size_t i = 0; i < d; i++)
-            {
-                size_t tableSize = end_indices[i] - start_indices[i];
-                location = start_indices[i] + (hashFunctions[i](key) % tableSize);
-                Bucket& currentBucket = array[location];
-                if(currentBucket.state == BucketState::OCCUPIED)
-                {
-                    if(currentBucket.entry.key == key) return true;
-                }
-            }
-            return false;
+            return contains_internal(key) != static_cast<size_t>(-1);
         }
 
         std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
         {
-            size_t location = 0;
-
-            for(size_t i = 0; i < d; i++)
-            {
-                size_t tableSize = end_indices[i] - start_indices[i];
-                location = start_indices[i] + (hashFunctions[i](key) % tableSize);
-                Bucket& currentBucket = array[location];
-                if(currentBucket.state == BucketState::OCCUPIED)
-                {
-                    if(currentBucket.entry.key == key) return currentBucket.entry.value;
-                }
-            }
-            return std::nullopt;
+            size_t index = contains_internal(key);
+            return index == static_cast<size_t>(-1)
+                ? std::nullopt
+                : std::optional<Value>{array[index].entry.value};
         }
 
         size_t remove(const Key& key)
         {
-            if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
+            size_t index = contains_internal(key);
+
+            if(index != static_cast<size_t>(-1))
             {
-                ResizeNeeds resizeNeed = ResizePolicy::needsResize(size, capacity);
+                array[index].state = BucketState::EMPTY;
+                size--;
 
-                if(resizeNeed == ResizeNeeds::DECREASE)
+                if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
                 {
-                    reHash(ResizePolicy::decrease(capacity));   
-                }
-            }
+                    ResizeNeeds resizeNeed = ResizePolicy::needsResize(size, capacity);
 
-            size_t location = 0;
-
-            for(size_t i = 0; i < d; i++)
-            {
-                size_t tableSize = end_indices[i] - start_indices[i];
-                location = start_indices[i] + (hashFunctions[i](key) % tableSize);
-                Bucket& currentBucket = array[location];
-                if(currentBucket.state == BucketState::OCCUPIED)
-                {
-                    if(currentBucket.entry.key == key)
+                    if(resizeNeed == ResizeNeeds::DECREASE)
                     {
-                        currentBucket.state = BucketState::EMPTY;
-                        size--;
-                        return location;
+                        reHash_internal(ResizePolicy::decrease(capacity));   
                     }
                 }
             }
-            return static_cast<size_t>(-1);
+
+            return index;
         }
 };

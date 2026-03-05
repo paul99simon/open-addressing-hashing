@@ -6,7 +6,7 @@
 #include "tables/resizePolicies/DoubleAtHalfAtPrime.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
-using ResizePolicy = DoubleAtHalfAtPrime<20,80>;
+using ResizePolicy = DoubleAtHalfAtPrime<120,20,80>;
 using HashTable = HopScotchTable<int, int, 32, HashFamily, ResizePolicy>;
 
 int main(int argc, char** argv)

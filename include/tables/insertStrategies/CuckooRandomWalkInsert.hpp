@@ -3,8 +3,7 @@
 #include <cstddef>
 #include <random>
 
-#include "concepts/CuckooAccessConcept.hpp"
-#include "tables/resizePolicies/NoResize.hpp"
+#include "concepts/CuckooInsertAccessConcept.hpp"
 
 template<size_t Arity, unsigned int Seed = 0, size_t MaxTries = 500>
 struct CuckooRandomWalkInsert
