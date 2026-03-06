@@ -82,8 +82,8 @@ int removeTest(HashTable& table, UserInput input)
     {
         Key key = static_cast<Key>(generator.nextKey());
 
-        size_t location = table.insert(key);
-        if(location == static_cast<size_t>(-1))
+        size_t index = table.insert(key);
+        if(index == static_cast<size_t>(-1))
         {
             std::cout << "Insertion failed at element " << i << "\n";
             return -1;

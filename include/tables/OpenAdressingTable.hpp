@@ -1,17 +1,17 @@
 #pragma once
 
-#include <functional>
-#include <stdexcept>
+#include <cstddef>
 #include <optional>
-
 
 #include "concepts/HashFamilyConcept.hpp"
 #include "concepts/ProbingPolicyConcept.hpp"
+#include "concepts/RehashStrategyConcept.hpp"
 #include "concepts/ResizePolicyConcept.hpp"
 
 #include "entry/Entry.hpp"
 #include "tables/hashing/StdHashFamily.hpp"
 #include "probingPolicies/ProbingPolicies.hpp"
+#include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizePolicies/NoResize.hpp"
 #include "benchmark/analyzer/AnalysisResult.hpp"
 
@@ -43,6 +43,9 @@ class OpenAdressingTable
         using Entry = ::Entry<Key, Value>;
         using Bucket = ::Bucket<Key, Value>;
         using HashFunction = HashFamily::hash_type;
+        using RehashStrategy = LinearScanRehashStrategy;
+
+        static constexpr size_t npos = static_cast<size_t>(-1);
 
         Bucket* array;
         std::size_t size = 0;
@@ -51,77 +54,86 @@ class OpenAdressingTable
         HashFunction hashFunction;
         ProbingPolicy probe;
 
-        void reHash_intern(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+    public:
+        class RehashAccess; /*forward declaration*/
+    
+    private:
+        RehashAccess rehashAccess;
+
+        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
-            Bucket* temp = array;
-            size_t oldCapacity = capacity;
-            bool done = false;
+            RehashStrategy::rehash(rehashAccess, newCapacity);
+        }
 
-            while(!done)
+        size_t contains_internal(const Key& key) const
+        {
+            size_t hash = hashFunction(key);
+            size_t index = 0;
+            
+            for(int i = 0 ; i < capacity ; i++)
             {
-                done = true;
-                capacity = newCapacity;
-                array = new Bucket[capacity];
-
-                for(size_t i = 0 ; i < oldCapacity;i ++)
-                {
-                    if(temp[i].state == BucketState::OCCUPIED)
-                    {
-                        size_t location = insert_internal(temp[i].entry);
-                        if(location == static_cast<size_t>(-1))
-                        {
-                            newCapacity = ResizePolicy::increase(capacity);
-                            done = false;
-                            delete[] array;
-                            break;
-                        }
-                    }
-                }
+                index = probe(hash, i, capacity);
+                Bucket currentBucket = array[index];
+                if(currentBucket.state == BucketState::DELETED) continue; 
+                if(currentBucket.state == BucketState::EMPTY) break;
+                if(currentBucket.entry.key == key) return index;
             }
-            delete[] temp;
+            return npos;
         }
 
         size_t insert_internal(const Entry& entry)
         {
             size_t hash = hashFunction(entry.key);
-            size_t location = 0;
-            size_t i = 0;
+            size_t index = 0;
 
-            while(i < capacity)
+            for(size_t i = 0; i < capacity; i++)
             {
-                location = probe(hash, i, capacity);
-                Bucket& currentBucket = array[location];
+                index = probe(hash, i, capacity);
+                Bucket& currentBucket = array[index];
                 
                 if(currentBucket.state == OCCUPIED)
                 {
                     if(currentBucket.entry.key == entry.key)
                     {
                         currentBucket.entry = entry;
-                        return location;
+                        return index;
                     }
                 }
                 else
                 {
                     currentBucket.entry = entry;
                     currentBucket.state = BucketState::OCCUPIED;
-                    size++;
-                    return location;
+                    return index;
                 }
-                i++;
             }
-            return static_cast<size_t>(-1);
+            return npos;
         }
 
-        size_t insert(const Entry& entry)
+        size_t insert_common(const Entry& entry) requires (std::is_same_v<ResizePolicy, NoResize>)
         {
-            if constexpr (! std::is_same_v<ResizePolicy, NoResize>)
+            size_t index = insert_internal(entry);
+            if(index != npos) size++;            
+            return index;
+        }
+        
+        size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        {
+            size_t index = insert_internal(entry);
+            
+            while(index == npos)
             {
-                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
-                {
-                    reHash_intern(ResizePolicy::increase(capacity));
-                }
+                rehash_internal(ResizePolicy::increase(capacity));
+                index = insert_internal(entry);
             }
-            return insert_internal(entry);
+            size++;
+
+            if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+            {
+                rehash_internal(ResizePolicy::increase(capacity));
+                index = contains_internal(entry.key);
+            }
+
+            return index;
         }
 
     public:
@@ -130,14 +142,52 @@ class OpenAdressingTable
         using value_type = Value;
         using entry_type = Entry;
 
-        OpenAdressingTable(std::size_t capacity = 101)
+        class RehashAccess
         {
-            this->capacity = capacity;
-            this->size = 0;
-            this->array = new Bucket[capacity];
-            this->family = HashFamily{};
-            this->hashFunction = family.constructFunction();
-        }
+            private:
+                friend class OpenAdressingTable;
+                OpenAdressingTable& table;
+                explicit RehashAccess(OpenAdressingTable& table) : table(table) {}
+        
+            public:
+                using bucket_type = OpenAdressingTable::Bucket;
+                using bucketState = BucketState;
+                using entry_type = OpenAdressingTable::entry_type;
+                using resize_policy = ResizePolicy;
+                
+                size_t insert(Entry& entry)
+                {
+                    return table.insert_internal(entry);
+                }
+
+                size_t getCapacity()
+                {
+                    return table.capacity;
+                }
+
+                Bucket* getArray() const
+                {
+                    return table.array;
+                }
+
+                void replaceArray(Bucket* array, size_t capacity)
+                {
+                    table.capacity = capacity;
+                    table.array = array;
+                    table.hashFunction = table.family.constructFunction();
+                }
+        };
+
+        static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
+
+        OpenAdressingTable(std::size_t capacity = 101) :
+            capacity(capacity),
+            size(0),
+            array(new Bucket[capacity]),
+            family(HashFamily{}),
+            hashFunction(family.constructFunction()),
+            rehashAccess(*this)
+        {}
 
         ~OpenAdressingTable()
         {
@@ -152,78 +202,50 @@ class OpenAdressingTable
         size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
         {
             Entry entry {key, value};
-            return insert(entry);
+            return insert_common(entry);
         }
 
         size_t insert(const Key& key) requires std::is_same_v<Value, void>
         {
             Entry entry {key};
-            return insert(entry);   
+            return insert_common(entry);   
         }
         
         bool contains(const Key& key) const
         {
-            size_t location = 0;
-            
-            for(int i = 0 ; i < capacity ; i++)
-            {
-                location = probe(hashFunction(key), i, capacity);
-                BucketState state = array[location].state;
-                if(state == BucketState::DELETED) continue; 
-                if(state == BucketState::EMPTY) break;
-                if(array[location].entry.key == key) return true;
-            }
-            return false;
+            return contains_internal(key) != npos;
         }
 
-        size_t remove(const Key& key)
+        size_t remove(const Key& key) requires (std::is_same_v<ResizePolicy, NoResize>)
         {
-            if constexpr(!std::is_same_v<ResizePolicy, NoResize>)
+            size_t index = contains_internal(key);
+            if(index != npos)
             {
-                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
-                {
-                    reHash_intern(ResizePolicy::decrease(capacity));
-                }
+                array[index].state = BucketState::DELETED;
+                size--;
             }
-
-            size_t location;
-            
-            for(int i = 0 ; i < capacity ; i++)
-            {
-                location = probe(hashFunction(key), i, capacity);
-                
-                BucketState state = array[location].state;
-
-                if(state == BucketState::DELETED) continue;
-                if(state == BucketState::EMPTY) break;
-                
-                if(array[location].entry.key == key)
-                {
-                    array[location].state = BucketState::DELETED;
-                    size--;
-                    return location;
-                }                
-            }
-            return static_cast<size_t>(-1);
+            return index;
         }
 
-        std::optional<Value> find(const Key& key) const requires (!std::is_same_v<Value, void>)
+        size_t remove(const Key& key) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
-            size_t location = 0;
-            for(int i = 0 ; i < capacity ; i++)
+            size_t index = contains_internal(key);
+            if(index != npos)
             {
-                location = probe(hashFunction(key), i, capacity);
-                
-                BucketState state = array[location].state;
-                if(state == BucketState::DELETED) continue;
-                if(state == BucketState::EMPTY) break;
-                
-                if(array[location].entry.key == key)
+                array[index].state = BucketState::DELETED;
+                size--;
+                if(ResizePolicy::needsResize(size, capacity) == DECREASE)
                 {
-                    return array[location].entry.value;
+                    rehash_internal(ResizePolicy::decrease(capacity));
                 }
             }
-            return std::nullopt;
+            return index;
+        }
+
+        std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
+        {
+            size_t index = contains_internal(key);
+            return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
         }
 
         AnalysisResult getResult() const requires (Analyzable)
