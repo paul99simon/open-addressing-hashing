@@ -1,16 +1,30 @@
 #pragma once
 
-
 #include <cstddef>
 #include "concepts/RehashAccessConcept.hpp"
 #include "concepts/ResizePolicyConcept.hpp"
 
 struct LinearScanRehashStrategy
 {
-
     private:
 
+        static constexpr size_t npos = static_cast<size_t>(-1);
+        
+        template<typename Access>
+        requires RehashAccessConcept<Access>
+        static size_t tryRehash(Access& access, Access::bucket_type* old, size_t oldCapacity)
+        {
+            using Resizepolicy = Access::resize_policy;
+            using BucketState = Access::bucketState;
 
+            for(size_t i = 0 ; i < oldCapacity; i++)
+            {
+                if(old[i].state != BucketState::OCCUPIED) continue;
+                size_t index = access.insert(old[i].entry);
+                if(index == npos) return Resizepolicy::increase(access.getCapacity());
+            }
+            return 0;
+        }
 
     public:
 
@@ -19,36 +33,18 @@ struct LinearScanRehashStrategy
         static void rehash(Access& access, size_t newCapacity)
         {
             using Bucket = Access::bucket_type;
-            using BucketState = Access::bucketState;
-            using Resizepolicy = Access::resize_policy;
 
             Bucket* old = access.getArray();
             const size_t oldCapacity = access.getCapacity();
             
-            Bucket* next = nullptr;
+            Bucket* next = new Bucket[newCapacity];
+            access.replaceArray(next, newCapacity);
             
-            bool done = false;
-            
-            while(!done)
+            while((newCapacity = tryRehash(access, old, oldCapacity)) != 0)
             {
-                done = true;
+                delete[] next;
                 next = new Bucket[newCapacity];
                 access.replaceArray(next, newCapacity);
-
-                for(size_t i = 0 ; i < oldCapacity; i++)
-                {
-                    if(old[i].state != BucketState::OCCUPIED) continue;
-
-                    size_t index = access.insert(old[i].entry);
-                    
-                    if(index == static_cast<size_t>(-1))
-                    {
-                        newCapacity = Resizepolicy::increase(newCapacity);
-                        delete[] next;
-                        done = false;
-                        break;
-                    }
-                }
             }
             delete[] old;
         }

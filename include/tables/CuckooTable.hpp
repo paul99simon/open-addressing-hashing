@@ -2,10 +2,6 @@
 
 #include <cstddef>
 #include <optional>
-#include <algorithm>
-#include <random>
-
-#include <iostream>
 
 #include "concepts/HashFamilyConcept.hpp"
 #include "concepts/HashFunctionConcept.hpp"
@@ -16,8 +12,8 @@
 #include "entry/Entry.hpp"
 #include "hashing/TabulationHashFamily.hpp"
 #include "insertStrategies/CuckooRandomWalkInsert.hpp"
-#include "resizePolicies/NoResize.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
+#include "resizePolicies/NoResize.hpp"
 
 enum BucketState {EMPTY, OCCUPIED};
 
@@ -50,6 +46,8 @@ class CuckooTable
         using HashFunction = HashFamily::hash_type;
         using RehashStrategy = LinearScanRehashStrategy;
 
+        static constexpr size_t npos = static_cast<size_t>(-1);
+
         Bucket* array;
         
         HashFamily family;
@@ -61,11 +59,18 @@ class CuckooTable
 
         size_t capacity = 0;
         size_t size = 0;
+    
+    public:
+        class RehashAccess; /*forward declared*/
+        class InsertAccess; /*forward declared*/
+    
+    private:
+        RehashAccess rehashAccess;
+        InsertAccess insertAccess;
 
-        void reHash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
         {
-            RehashAccess access(*this);
-            RehashStrategy::rehash(access, newCapacity);
+            RehashStrategy::rehash(rehashAccess, newCapacity);
         }
 
         size_t contains_internal(const Key& key) const
@@ -81,45 +86,37 @@ class CuckooTable
                 if(array[candidate].state != BucketState::OCCUPIED) continue;
                 if(array[candidate].entry.key == key) return candidate;
             }
-            return static_cast<size_t>(-1);
+            return npos;
         }
 
         size_t insert_internal(Entry& entry)
         {
-            InsertAccess access(*this);
-            return InsertStrategy::insert(access, entry);
+            return InsertStrategy::insert(insertAccess, entry);
         }
 
-        size_t insert_common(Entry& entry)
+        size_t insert_common(Entry& entry) requires ( std::is_same_v<ResizePolicy, NoResize>)
         {
             size_t index = insert_internal(entry);
+            if(index != npos) size++;
+            return index;
+        }
 
-            if(index != static_cast<size_t>(-1))
+        size_t insert_common(Entry& entry) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        {
+            size_t index = insert_internal(entry);
+            
+            while(index == npos)
             {
-                size++;
+                rehash_internal(ResizePolicy::increase(capacity));   
+                index = insert_internal(entry);
             }
+            size++;
 
-            if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
+            if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
             {
-                while(index == static_cast<size_t>(-1))
-                {
-                    reHash_internal(ResizePolicy::increase(capacity));   
-                    index = insert_internal(entry);
-                }
-                size++;
+                rehash_internal(ResizePolicy::increase(capacity));  
+                index = contains_internal(entry.key); 
             }
-
-            if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
-            {
-                ResizeNeeds resizeNeed = ResizePolicy::needsResize(size, capacity);
-
-                if(resizeNeed == ResizeNeeds::INCREASE)
-                {
-                    reHash_internal(ResizePolicy::increase(capacity));  
-                    index = contains_internal(entry.key); 
-                }
-            }
-
             return index;
         }
 
@@ -201,21 +198,21 @@ class CuckooTable
                 using entry_type = CuckooTable::entry_type;
                 using hashFunction_type = CuckooTable::HashFunction;
 
-                std::array<HashFunction, Arity> getHashFunctions()
+                std::array<HashFunction, Arity>& getHashFunctions() const
                 {
                     return table.hashFunctions;
                 }
 
-                bool isEmpty(size_t i, size_t k)
+                bool isEmpty(size_t i, size_t k) const
                 {
-                    size_t location = table.start_indices[i] + k;
-                    return table.array[location].state == BucketState::EMPTY;
+                    size_t index = table.start_indices[i] + k;
+                    return table.array[index].state == BucketState::EMPTY;
                 }
 
                 Entry* getEntry(size_t i, size_t k)
                 {
-                    size_t location = table.start_indices[i] + k;
-                    return table.array[location].state == BucketState::EMPTY ? nullptr : &table.array[location].entry;
+                    size_t index = table.start_indices[i] + k;
+                    return table.array[index].state == BucketState::EMPTY ? nullptr : &table.array[index].entry;
                 }
 
                 size_t placeEntry(size_t i, size_t k, Entry& entry)
@@ -226,7 +223,7 @@ class CuckooTable
                     return index;
                 }
 
-                size_t getTableSize(size_t i)
+                size_t getTableSize(size_t i) const
                 {
                     return table.end_indices[i] - table.start_indices[i];
                 }
@@ -239,34 +236,26 @@ class CuckooTable
             delete[] array;
         }
 
-        CuckooTable(size_t capacity = 120, std::array<unsigned int, Arity> seeds = std::array<unsigned int, Arity>{})
+        CuckooTable(size_t capacity = 120, std::array<unsigned int, Arity> seeds = std::array<unsigned int, Arity>{}) :
+            capacity(capacity),
+            size(0),
+            array(new Bucket[capacity]),
+            family(HashFamily{}),
+            hashFunctions(family.constructFunctions(seeds)),
+            rehashAccess(*this),
+            insertAccess(*this)
         {
-            this->capacity = capacity;
-            this->size = 0;
-            this->array = new Bucket[capacity];
-            this->family = HashFamily{};
-            this->hashFunctions = family.constructFunctions(seeds);
             computeIndices();
         }
 
-        size_t getCapacity()
-        {
-            return capacity;
-        }
+        size_t getCapacity() {return capacity;}
 
-        size_t getSize()
-        {
-            return size;
-        }
+        size_t getSize() {return size;}
 
         size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
         {
-            size_t existing = contains_internal(key);
-            if(existing != static_cast<size_t>(-1))
-            {
-                return existing;
-            }
-            
+            size_t index = contains_internal(key);
+            if(index != npos) return index;
             Entry entry{key};
             return insert_common(entry);
         }
@@ -274,11 +263,11 @@ class CuckooTable
         template<typename V = Value>
         size_t insert(const Key& key, const V& value) requires (! std::is_same_v<Value, void>)
         {
-            size_t existing = contains_internal(key);
-            if(existing != static_cast<size_t>(-1))
+            size_t index = contains_internal(key);
+            if(index != npos)
             {
-                array[existing].entry.value = value;
-                return existing;
+                array[index].entry.value = value;
+                return index;
             }
 
             Entry entry{key, value};
@@ -287,37 +276,40 @@ class CuckooTable
 
         bool contains(const Key& key) const
         {
-            return contains_internal(key) != static_cast<size_t>(-1);
+            return contains_internal(key) != npos;
         }
 
         std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
         {
             size_t index = contains_internal(key);
-            return index == static_cast<size_t>(-1)
+            return index == npos
                 ? std::nullopt
                 : std::optional<Value>{array[index].entry.value};
         }
 
-        size_t remove(const Key& key)
+        size_t remove(const Key& key) requires ( std::is_same_v<ResizePolicy, NoResize>)
         {
             size_t index = contains_internal(key);
-
-            if(index != static_cast<size_t>(-1))
+            if(index != npos)
             {
                 array[index].state = BucketState::EMPTY;
                 size--;
+            }
+            return index;
+        }
 
-                if constexpr(! std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        {
+            size_t index = contains_internal(key);
+            if(index != npos)
+            {
+                array[index].state = BucketState::EMPTY;
+                size--;
+                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
                 {
-                    ResizeNeeds resizeNeed = ResizePolicy::needsResize(size, capacity);
-
-                    if(resizeNeed == ResizeNeeds::DECREASE)
-                    {
-                        reHash_internal(ResizePolicy::decrease(capacity));   
-                    }
+                    rehash_internal(ResizePolicy::decrease(capacity));   
                 }
             }
-
             return index;
         }
 };
