@@ -15,6 +15,7 @@
 #include "probingPolicies/ProbingPolicies.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizePolicies/NoResize.hpp"
+#include "util/Neighborhood.hpp"
 
 enum BucketState {EMPTY, OCCUPIED};
 
@@ -24,13 +25,13 @@ struct Bucket
 {
     Entry<Key, Value> entry;
     BucketState state = BucketState::EMPTY;
-    std::bitset<NeighborhoodSize> neighborhood;
+    Neighborhood<NeighborhoodSize> neighborhood;
 };
 
 template<
     typename Key,
     typename Value = void,
-    size_t NeighborhoodSize = 32,
+    size_t NeighborhoodSize = 64,
     typename HashFamily = StdHashFamily<Key>,
     typename ResizePolicy = NoResize>
 requires
@@ -72,18 +73,73 @@ class HopScotchTable
             size_t home = hashFunction(key) % capacity;
             auto mask = array[home].neighborhood;
 
-            for (size_t offset = 0; offset < NeighborhoodSize; offset++)
+            while(mask.any())
             {
-                if (!mask.test(offset)) continue;
-            
-                size_t index = (home + offset) % capacity;
+                size_t offset = mask.count_lz();
+                mask.reset(offset);
+                size_t candidate = (home + offset) % capacity;
 
-                if( array[index].state == BucketState::OCCUPIED && array[index].entry.key == key)
+                if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
                 {
-                    return index;
+                    return candidate;
                 }
+
             }
             return npos;
+        }
+
+        size_t first_free_after_home(size_t home)
+        {
+            if(size == capacity) return npos;
+            size_t free = home;
+            while(array[free].state != BucketState::EMPTY)
+            {
+                free = (free+1) % capacity;
+            }
+            return free;
+        }
+
+        size_t distance(size_t a, size_t b) {return (b + capacity - a) % capacity;}
+
+        size_t move_toward(size_t target, size_t destination)
+        {
+            size_t dest_target_dist = distance(destination, target);
+            bool swapped = true;
+
+            while(dest_target_dist >= NeighborhoodSize)
+            {
+                if(!swapped) return npos;
+                swapped = false;
+
+                size_t candidate = 0;
+                size_t home = 0;
+                size_t home_candidate_dist = 0;
+                size_t home_target_dist = 0;
+
+                for (size_t i = NeighborhoodSize-1; i > 0; i--)
+                {
+                    candidate = distance(i, target);
+                    home = hashFunction(array[candidate].entry.key) % capacity;
+                    home_candidate_dist = distance(home, candidate);
+                    home_target_dist = distance(home, target);
+                    
+                    Bucket& homeBucket = array[home];
+
+                    if(home_target_dist < NeighborhoodSize)
+                    {
+                        homeBucket.neighborhood.reset(home_candidate_dist);
+                        homeBucket.neighborhood.set(home_target_dist);
+                        std::swap(array[target].entry, array[candidate].entry);
+                        std::swap(array[target].state, array[candidate].state);
+
+                        target = candidate;
+                        dest_target_dist = distance(destination, target);
+                        swapped = true;
+                        break;
+                    }
+                }
+            }
+            return target;
         }
 
         size_t insert_internal(const Entry& entry)
@@ -92,76 +148,25 @@ class HopScotchTable
             size_t home = hash % capacity;
             Bucket& homeBucket = array[home];
 
-            //If entry is already contained in the table return its index.
-            for (size_t offset = 0; offset < NeighborhoodSize; offset++)
+            size_t index = contains_internal(entry.key);
+            if(index != npos)
             {
-                if (! homeBucket.neighborhood.test(offset)) continue;
-
-                size_t testIndex = (home + offset) % capacity;
-                Bucket& testBucket = array[testIndex];
-                if( testBucket.state == BucketState::OCCUPIED && testBucket.entry.key == entry.key)
-                {
-                    testBucket.entry = entry;
-                    return testIndex;
-                } 
+                array[index].entry = entry;
+                return index;
             }
             
-            //No insertion possible
             if(homeBucket.neighborhood.all()) return npos;
 
-            size_t freePos = home;
+            size_t free = first_free_after_home(home);
+            if(free == npos) return npos;
+
+            free = move_toward(free, home);
+            if(free == npos) return npos;
             
-            //compute first free spot and its distance after home bucket
-            while(array[freePos].state != BucketState::EMPTY)
-            {
-                freePos = (freePos+1) % capacity;
-            }
-
-            size_t distance = (freePos + capacity - home) % capacity;
-
-            //swaping seqeuence
-            while(distance >= NeighborhoodSize)
-            {
-                //initialization of variables
-                bool moved = false;
-                size_t searchIndex = 0;
-                size_t searchHome = 0;
-                size_t searchHomeOffset = 0;
-                size_t searchHomeFreeDist = 0;
-
-                for (size_t i = NeighborhoodSize -1; i > 0; i--)
-                {
-                    searchIndex = (freePos + capacity - i) % capacity;
-                    searchHome = hashFunction(array[searchIndex].entry.key) % capacity;
-                    searchHomeOffset = (searchIndex + capacity - searchHome) % capacity;
-                    searchHomeFreeDist = (freePos + capacity - searchHome) % capacity;
-                    
-                    Bucket& searchHomeBucket = array[searchHome];
-
-                    if(searchHomeFreeDist < NeighborhoodSize)
-                    {
-                        searchHomeBucket.neighborhood.set(searchHomeOffset, false);
-                        searchHomeBucket.neighborhood.set(searchHomeFreeDist, true);
-                        std::swap(array[freePos].entry, array[searchIndex].entry);
-                        std::swap(array[freePos].state, array[searchIndex].state);
-                        //array[freePos].state = BucketState::OCCUPIED;
-                        //array[searchIndex].state = BucketState::EMPTY;
-
-                        freePos = searchIndex;
-                        distance = (freePos - home) % capacity;
-                        moved = true;
-                        break;
-                    }
-                }
-
-                //No such sequence of swaps exists.
-                if(!moved) return npos;
-            }
-
-            array[freePos].entry = entry;
-            array[freePos].state = BucketState::OCCUPIED;
-            array[home].neighborhood.set(distance, true);
-            return freePos;
+            array[free].entry = entry;
+            array[free].state = BucketState::OCCUPIED;
+            homeBucket.neighborhood.set(distance(home, free));
+            return free;
         }
 
         size_t insert_common(const Entry& entry) requires ( std::is_same_v<ResizePolicy, NoResize>)
@@ -280,9 +285,10 @@ class HopScotchTable
             size_t home = hashFunction(key) % capacity;
             auto mask = array[home].neighborhood;
 
-            for (size_t offset = 0; offset < NeighborhoodSize; offset++)
+            while(mask.any())
             {
-                if (!mask.test(offset)) continue;
+                size_t offset = mask.count_lz();
+                mask.reset(offset);
 
                 size_t candidate = (home + offset) % capacity;
 
@@ -302,10 +308,11 @@ class HopScotchTable
             size_t home = hashFunction(key) % capacity;
             auto mask = array[home].neighborhood;
 
-            for (size_t offset = 0; offset < NeighborhoodSize; offset++)
+            while(mask.any())
             {
-                if (!mask.test(offset)) continue;
-
+                size_t offset = mask.count_lz();
+                mask.reset(offset);
+                
                 size_t candidate = (home + offset) % capacity;
 
                 if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
