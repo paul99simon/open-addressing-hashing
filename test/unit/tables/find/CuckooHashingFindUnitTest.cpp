@@ -1,10 +1,9 @@
 #include "FindUnitTest.hpp"
 
 #include "tables/CuckooTable.hpp"
-#include "tables/insertStrategies/CuckooRandomWalkInsert.hpp"
-#include "tables/hashing/TabulationHashFamily.hpp"
-#include "tables/probingPolicies/ProbingPolicies.hpp"
-#include "tables/resizePolicies/NoResize.hpp"
+#include "insertStrategies/CuckooRandomWalkInsert.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "resizeStrategies/NoResize.hpp"
 
 static constexpr size_t Arity = 4;
 using HashFamily = TabulationHashFamily<int, Arity>;

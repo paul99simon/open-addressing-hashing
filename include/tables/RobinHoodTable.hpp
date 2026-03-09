@@ -3,16 +3,16 @@
 #include <cstddef>
 #include <optional>
 
-#include "concepts/HashFamilyConcept.hpp"
-#include "concepts/ProbingPolicyConcept.hpp"
-#include "concepts/RehashStrategyConcept.hpp"
-#include "concepts/ResizePolicyConcept.hpp"
+#include "hashing/HashFamilyConcept.hpp"
+#include "probingStrategies/ProbingStrategyConcept.hpp"
+#include "rehashStrategies/RehashStrategyConcept.hpp"
+#include "resizeStrategies/ResizeStrategyConcept.hpp"
 
 #include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
-#include "probingPolicies/ProbingPolicies.hpp"
+#include "probingStrategies/LinearProbingStrategy.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
-#include "resizePolicies/NoResize.hpp"
+#include "resizeStrategies/NoResize.hpp"
 
 enum BucketState {EMPTY, OCCUPIED, DELETED};
 
@@ -28,13 +28,13 @@ template<
     typename Key,
     typename Value,
     typename HashFamily = StdHashFamily<Key>,
-    typename ProbingPolicy = LinearProbing<1>,
-    typename ResizePolicy = NoResize>
+    typename ProbingStrategy = LinearProbing<1>,
+    typename ResizeStrategy = NoResize>
 requires
     std::equality_comparable<Key> &&
     HashFamilyConcept<HashFamily, Key> &&
-    ProbingPolicyConcept<ProbingPolicy> &&
-    ResizePolicyConcept<ResizePolicy>
+    ProbingStrategyConcept<ProbingStrategy> &&
+    ResizeStrategyConcept<ResizeStrategy>
 class RobinHoodTable
 {
     private:
@@ -48,7 +48,7 @@ class RobinHoodTable
         Bucket* array;
         HashFamily family;
         HashFunction hashFunction;
-        ProbingPolicy probe;
+        ProbingStrategy probe;
 
         size_t capacity = 0;
         size_t size = 0;
@@ -59,7 +59,7 @@ class RobinHoodTable
     private:
         RehashAccess rehashAccess;
 
-        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             RehashStrategy::rehash(rehashAccess, newCapacity);
         }
@@ -118,28 +118,28 @@ class RobinHoodTable
             return npos;
         }
 
-        size_t insert_common(Entry& entry) requires (std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(Entry& entry) requires (std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             if(index != npos) size++;
             return index;
         }
         
-        size_t insert_common(Entry& entry) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             
             while(index == npos)
             {
-                rehash_internal(ResizePolicy::increase(capacity));
+                rehash_internal(ResizeStrategy::increase(capacity));
                 index = insert_internal(entry);
             }
 
             size++;
 
-            if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+            if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
             {
-                rehash_internal(ResizePolicy::increase(capacity));
+                rehash_internal(ResizeStrategy::increase(capacity));
                 index = contains_internal(entry.key);
             }
 
@@ -163,7 +163,7 @@ class RobinHoodTable
                 using bucket_type = RobinHoodTable::Bucket;
                 using bucketState = BucketState;
                 using entry_type = RobinHoodTable::entry_type;
-                using resize_policy = ResizePolicy;
+                using resize_strategy = ResizeStrategy;
                 
                 size_t insert(Entry& entry)
                 {
@@ -225,7 +225,7 @@ class RobinHoodTable
             return contains_internal(key) != npos;
         }
 
-        size_t remove(const Key& key) requires (std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires (std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = contains_internal(key);
             if(index != npos)
@@ -236,16 +236,16 @@ class RobinHoodTable
             return index;
         }
 
-        size_t remove(const Key& key) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = contains_internal(key);
             if(index != npos)
             {
                 array[index].state = BucketState::DELETED;
                 size--;
-                if(ResizePolicy::needsResize(size, capacity) == DECREASE)
+                if(ResizeStrategy::needsResize(size, capacity) == DECREASE)
                 {
-                    rehash_internal(ResizePolicy::decrease(capacity));
+                    rehash_internal(ResizeStrategy::decrease(capacity));
                 }
             }
             return index;

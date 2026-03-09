@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-#include "concepts/ResizePolicyConcept.hpp"
+#include "ResizeStrategyConcept.hpp"
 
 struct NoResize
 {

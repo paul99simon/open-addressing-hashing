@@ -3,16 +3,16 @@
 #include <cstddef>
 #include <optional>
 
-#include "concepts/HashFamilyConcept.hpp"
-#include "concepts/ProbingPolicyConcept.hpp"
-#include "concepts/RehashStrategyConcept.hpp"
-#include "concepts/ResizePolicyConcept.hpp"
+#include "hashing/HashFamilyConcept.hpp"
+#include "probingStrategies/ProbingStrategyConcept.hpp"
+#include "rehashStrategies/RehashStrategyConcept.hpp"
+#include "resizeStrategies/ResizeStrategyConcept.hpp"
 
 #include "entry/Entry.hpp"
-#include "tables/hashing/StdHashFamily.hpp"
-#include "probingPolicies/ProbingPolicies.hpp"
+#include "hashing/StdHashFamily.hpp"
+#include "probingStrategies/LinearProbingStrategy.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
-#include "resizePolicies/NoResize.hpp"
+#include "resizeStrategies/NoResize.hpp"
 #include "benchmark/analyzer/AnalysisResult.hpp"
 
 enum BucketState {EMPTY, OCCUPIED, DELETED};
@@ -28,14 +28,14 @@ template<
     typename Key,
     typename Value = void,
     typename HashFamily = StdHashFamily<Key>,
-    typename ProbingPolicy = LinearProbing<1>,
-    typename ResizePolicy = NoResize,
+    typename ProbingStrategy = LinearProbing<1>,
+    typename ResizeStrategy = NoResize,
     bool Analyzable = false>
 requires
     std::equality_comparable<Key> && 
     HashFamilyConcept<HashFamily, Key> &&        
-    ProbingPolicyConcept<ProbingPolicy> &&
-    ResizePolicyConcept<ResizePolicy>
+    ProbingStrategyConcept<ProbingStrategy> &&
+    ResizeStrategyConcept<ResizeStrategy>
 class OpenAdressingTable
 {
     private:
@@ -52,7 +52,7 @@ class OpenAdressingTable
         std::size_t capacity = 0;
         HashFamily family;
         HashFunction hashFunction;
-        ProbingPolicy probe;
+        ProbingStrategy probe;
 
     public:
         class RehashAccess; /*forward declaration*/
@@ -60,7 +60,7 @@ class OpenAdressingTable
     private:
         RehashAccess rehashAccess;
 
-        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             RehashStrategy::rehash(rehashAccess, newCapacity);
         }
@@ -109,27 +109,27 @@ class OpenAdressingTable
             return npos;
         }
 
-        size_t insert_common(const Entry& entry) requires (std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(const Entry& entry) requires (std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             if(index != npos) size++;            
             return index;
         }
         
-        size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             
             while(index == npos)
             {
-                rehash_internal(ResizePolicy::increase(capacity));
+                rehash_internal(ResizeStrategy::increase(capacity));
                 index = insert_internal(entry);
             }
             size++;
 
-            if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+            if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
             {
-                rehash_internal(ResizePolicy::increase(capacity));
+                rehash_internal(ResizeStrategy::increase(capacity));
                 index = contains_internal(entry.key);
             }
 
@@ -153,7 +153,7 @@ class OpenAdressingTable
                 using bucket_type = OpenAdressingTable::Bucket;
                 using bucketState = BucketState;
                 using entry_type = OpenAdressingTable::entry_type;
-                using resize_policy = ResizePolicy;
+                using resize_strategy = ResizeStrategy;
                 
                 size_t insert(Entry& entry)
                 {
@@ -216,7 +216,7 @@ class OpenAdressingTable
             return contains_internal(key) != npos;
         }
 
-        size_t remove(const Key& key) requires (std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires (std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = contains_internal(key);
             if(index != npos)
@@ -227,16 +227,16 @@ class OpenAdressingTable
             return index;
         }
 
-        size_t remove(const Key& key) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = contains_internal(key);
             if(index != npos)
             {
                 array[index].state = BucketState::DELETED;
                 size--;
-                if(ResizePolicy::needsResize(size, capacity) == DECREASE)
+                if(ResizeStrategy::needsResize(size, capacity) == DECREASE)
                 {
-                    rehash_internal(ResizePolicy::decrease(capacity));
+                    rehash_internal(ResizeStrategy::decrease(capacity));
                 }
             }
             return index;

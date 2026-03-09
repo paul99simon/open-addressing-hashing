@@ -12,7 +12,7 @@ concept RehashAccessConcept = requires (
     size_t capacity
 )
 {
-    typename AccessType::resize_policy;
+    typename AccessType::resize_strategy;
     typename AccessType::entry_type;
     typename AccessType::bucket_type;
     typename AccessType::bucketState;

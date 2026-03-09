@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <set>
 
-#include "concepts/SetConcept.hpp"
+#include "tables/SetConcept.hpp"
 
 #include "util/RandomGenerator.hpp"
 #include "util/Progress.hpp"

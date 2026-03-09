@@ -5,7 +5,7 @@
 #include <limits>
 #include <type_traits>
 
-#include "concepts/NumericConcept.hpp"
+#include "NumericConcept.hpp"
 
 template<typename T>
 requires Numeric<T>

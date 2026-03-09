@@ -7,7 +7,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "concepts/SetConcept.hpp"
+#include "tables/SetConcept.hpp"
 
 #include "util/UniqueRandomGenerator.hpp"
 #include "util/Progress.hpp"

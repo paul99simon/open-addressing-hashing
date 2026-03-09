@@ -7,7 +7,7 @@
 #include <set>
 #include <algorithm>
 
-#include "concepts/MapConcept.hpp"
+#include "tables/MapConcept.hpp"
 
 #include "util/RandomGenerator.hpp"
 #include "util/Progress.hpp"

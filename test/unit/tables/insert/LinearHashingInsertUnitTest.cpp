@@ -1,9 +1,9 @@
 #include "InsertUnitTest.hpp"
 
 #include "tables/OpenAdressingTable.hpp"
-#include "tables/hashing/TabulationHashFamily.hpp"
-#include "tables/probingPolicies/ProbingPolicies.hpp"
-#include "tables/resizePolicies/NoResize.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "probingStrategies/LinearProbingStrategy.hpp"
+#include "resizeStrategies/NoResize.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
 using Probe = LinearProbing<1>;

@@ -1,9 +1,8 @@
 #include "ContainsUnitTest.hpp"
 
 #include "tables/HopScotchTable.hpp"
-#include "tables/hashing/TabulationHashFamily.hpp"
-#include "tables/probingPolicies/ProbingPolicies.hpp"
-#include "tables/resizePolicies/NoResize.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "resizeStrategies/NoResize.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
 using HashTable = HopScotchTable<int, void, 64, HashFamily,  NoResize>;

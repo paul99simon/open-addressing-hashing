@@ -2,9 +2,9 @@
 
 
 #include "tables/OpenAdressingTable.hpp"
-#include "tables/hashing/TabulationHashFamily.hpp"
-#include "tables/probingPolicies/ProbingPolicies.hpp"
-#include "tables/resizePolicies/NoResize.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "probingStrategies/DoubleProbingStrategy.hpp"
+#include "resizeStrategies/NoResize.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
 using Probe = PrimeDoubleProbing<7>;

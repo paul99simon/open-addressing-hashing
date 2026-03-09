@@ -1,14 +1,14 @@
 #include "FindFuzzyTest.hpp"
 
 #include "tables/OpenAdressingTable.hpp"
-#include "tables/hashing/TabulationHashFamily.hpp"
-#include "tables/probingPolicies/ProbingPolicies.hpp"
-#include "tables/resizePolicies/DoubleAtHalfAtPrime.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "probingStrategies/LinearProbingStrategy.hpp"
+#include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
 using Probe = LinearProbing<1>;
-using ResizePolicy = DoubleAtHalfAtPrime<120,20,80>;
-using HashTable = OpenAdressingTable<int, int, HashFamily, Probe, ResizePolicy>;
+using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
+using HashTable = OpenAdressingTable<int, int, HashFamily, Probe, ResizeStrategy>;
 
 int main(int argc, char** argv)
 {

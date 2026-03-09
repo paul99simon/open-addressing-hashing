@@ -1,7 +1,7 @@
 #pragma once
 
 #include <algorithm>
-#include "concepts/ResizePolicyConcept.hpp"
+#include "ResizeStrategyConcept.hpp"
 
 template<size_t MIN_CAPACITY, size_t Half = 20, size_t Double = 70>
 struct DoubleAtHalfAtPrime

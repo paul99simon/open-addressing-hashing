@@ -1,24 +1,7 @@
-#pragma once 
-#include <functional>
-#include <cstddef>
+#pragma once
 
-template <int c1 = 1>
-struct LinearProbing
-{
-    size_t operator()(size_t h, size_t i, size_t size) const
-    {
-        return (h + c1 * i) % size;
-    }
-};
-    
-template <int c1 = 0, int c2 = 1>
-struct QuadraticProbing
-{
-    size_t operator()(size_t h, size_t i, size_t size) const
-    {
-        return (h + c1 * i + c2 * i * i) % size;
-    }
-};
+#include <cstddef>
+#include <cstdint>
 
 template<size_t H = 7>
 struct PrimeDoubleProbing

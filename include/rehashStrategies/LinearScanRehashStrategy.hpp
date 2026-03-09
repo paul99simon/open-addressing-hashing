@@ -1,8 +1,8 @@
 #pragma once
 
 #include <cstddef>
-#include "concepts/RehashAccessConcept.hpp"
-#include "concepts/ResizePolicyConcept.hpp"
+#include "RehashAccessConcept.hpp"
+#include "resizeStrategies/ResizeStrategyConcept.hpp"
 
 struct LinearScanRehashStrategy
 {
@@ -14,14 +14,14 @@ struct LinearScanRehashStrategy
         requires RehashAccessConcept<Access>
         static size_t tryRehash(Access& access, Access::bucket_type* old, size_t oldCapacity)
         {
-            using Resizepolicy = Access::resize_policy;
+            using Resizestrategy = Access::resize_strategy;
             using BucketState = Access::bucketState;
 
             for(size_t i = 0 ; i < oldCapacity; i++)
             {
                 if(old[i].state != BucketState::OCCUPIED) continue;
                 size_t index = access.insert(old[i].entry);
-                if(index == npos) return Resizepolicy::increase(access.getCapacity());
+                if(index == npos) return Resizestrategy::increase(access.getCapacity());
             }
             return 0;
         }

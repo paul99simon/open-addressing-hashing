@@ -7,7 +7,7 @@
 
 #include <iostream>
 
-#include "concepts/NumericConcept.hpp"
+#include "NumericConcept.hpp"
 #include "RandomGenerator.hpp"
 
 template<typename T>

@@ -1,14 +1,12 @@
 #include "RemoveFuzzyTest.hpp"
 
 #include "tables/HopScotchTable.hpp"
-#include "tables/hashing/TabulationHashFamily.hpp"
-#include "tables/probingPolicies/ProbingPolicies.hpp"
-#include "tables/resizePolicies/DoubleAtHalfAtPrime.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
-using DoubleHashing = PrimeDoubleProbing<7>;
-using ResizePolicy = DoubleAtHalfAtPrime<120,20,80>;
-using HashTable = HopScotchTable<int, void, 64, HashFamily, ResizePolicy>;
+using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
+using HashTable = HopScotchTable<int, void, 64, HashFamily, ResizeStrategy>;
 
 int main(int argc, char** argv)
 {

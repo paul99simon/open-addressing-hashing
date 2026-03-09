@@ -5,16 +5,15 @@
 #include <optional>
 #include <stdexcept>
 
-#include "concepts/HashFamilyConcept.hpp"
-#include "concepts/RehashStrategyConcept.hpp"
-#include "concepts/ResizePolicyConcept.hpp"
+#include "hashing/HashFamilyConcept.hpp"
+#include "rehashStrategies/RehashStrategyConcept.hpp"
+#include "resizeStrategies/ResizeStrategyConcept.hpp"
 
 
 #include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
-#include "probingPolicies/ProbingPolicies.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
-#include "resizePolicies/NoResize.hpp"
+#include "resizeStrategies/NoResize.hpp"
 #include "util/Neighborhood.hpp"
 
 enum BucketState {EMPTY, OCCUPIED};
@@ -33,18 +32,17 @@ template<
     typename Value = void,
     size_t NeighborhoodSize = 64,
     typename HashFamily = StdHashFamily<Key>,
-    typename ResizePolicy = NoResize>
+    typename ResizeStrategy = NoResize>
 requires
     std::equality_comparable<Key> &&
     HashFamilyConcept<HashFamily, Key> &&
-    ResizePolicyConcept<ResizePolicy>
+    ResizeStrategyConcept<ResizeStrategy>
 class HopScotchTable
 {
     private:
 
         using Entry = ::Entry<Key, Value>;
         using Bucket = ::Bucket<Key, Value, NeighborhoodSize>;
-        using LinearProbe = LinearProbing<1>;
         using HashFunction = HashFamily::hash_type;
         using RehashStrategy = LinearScanRehashStrategy;
 
@@ -55,7 +53,6 @@ class HopScotchTable
         size_t size  = 0;
         HashFamily family;
         HashFunction hashFunction;
-        LinearProbe linearProbe;
 
     public:
         class RehashAccess; /*forward declaration*/
@@ -63,7 +60,7 @@ class HopScotchTable
     private:
         RehashAccess rehashAccess;
 
-        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             RehashStrategy::rehash(rehashAccess, newCapacity);
         }
@@ -153,7 +150,7 @@ class HopScotchTable
             {
                 array[index].entry = entry;
                 return index;
-            }
+            }   
             
             if(homeBucket.neighborhood.all()) return npos;
 
@@ -169,26 +166,26 @@ class HopScotchTable
             return free;
         }
 
-        size_t insert_common(const Entry& entry) requires ( std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(const Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             if(index != npos) size++;
             return index;
         }
         
-        size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             while(index == npos)
             {
-                rehash_internal(ResizePolicy::increase(capacity));
+                rehash_internal(ResizeStrategy::increase(capacity));
                 index = insert_internal(entry);
             }
             size++;
 
-            if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+            if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
             {
-                rehash_internal(ResizePolicy::increase(capacity));
+                rehash_internal(ResizeStrategy::increase(capacity));
                 index = contains_internal(entry.key);
             }
             return index;
@@ -210,7 +207,7 @@ class HopScotchTable
                 using bucket_type = HopScotchTable::Bucket;
                 using bucketState = BucketState;
                 using entry_type = HopScotchTable::entry_type;
-                using resize_policy = ResizePolicy;
+                using resize_strategy = ResizeStrategy;
                 
                 size_t insert(Entry& entry)
                 {
@@ -280,7 +277,7 @@ class HopScotchTable
             return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
         }
 
-        size_t remove(const Key& key) requires ( std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t home = hashFunction(key) % capacity;
             auto mask = array[home].neighborhood;
@@ -303,7 +300,7 @@ class HopScotchTable
             return npos;
         }       
 
-        size_t remove(const Key& key) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t home = hashFunction(key) % capacity;
             auto mask = array[home].neighborhood;
@@ -321,9 +318,9 @@ class HopScotchTable
                     array[home].neighborhood.reset(offset);
                     size--;
 
-                    if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                    if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
                     {
-                        rehash_internal(ResizePolicy::decrease(capacity));
+                        rehash_internal(ResizeStrategy::decrease(capacity));
                     }
                     return candidate;
                 }

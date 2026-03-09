@@ -1,16 +1,16 @@
 #include "ContainsFuzzyTest.hpp"
 
 #include "tables/CuckooTable.hpp"
-#include "tables/hashing/TabulationHashFamily.hpp"
-#include "tables/insertStrategies/CuckooRandomWalkInsert.hpp"
-#include "tables/resizePolicies/DoubleAtHalfAtPrime.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "insertStrategies/CuckooRandomWalkInsert.hpp"
+#include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 
 static constexpr size_t Arity = 4;
 using HashFamily = TabulationHashFamily<int, Arity>;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;
-using ResizePolicy = DoubleAtHalfAtPrime<120,20,80>;
-using HashTable  = CuckooTable<int, void, Arity,  HashFamily, InsertStrategy, ResizePolicy>;
+using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
+using HashTable  = CuckooTable<int, void, Arity,  HashFamily, InsertStrategy, ResizeStrategy>;
 
 int main(int argc, char** argv)
 {

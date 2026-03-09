@@ -3,17 +3,17 @@
 #include <cstddef>
 #include <optional>
 
-#include "concepts/HashFamilyConcept.hpp"
-#include "concepts/HashFunctionConcept.hpp"
-#include "concepts/CuckooInsertStrategyConcept.hpp"
-#include "concepts/RehashStrategyConcept.hpp"
-#include "concepts/ResizePolicyConcept.hpp"
+#include "hashing/HashFamilyConcept.hpp"
+#include "hashing/HashFunctionConcept.hpp"
+#include "insertStrategies/CuckooInsertStrategyConcept.hpp"
+#include "rehashStrategies/RehashStrategyConcept.hpp"
+#include "resizeStrategies/ResizeStrategyConcept.hpp"
 
 #include "entry/Entry.hpp"
 #include "hashing/TabulationHashFamily.hpp"
 #include "insertStrategies/CuckooRandomWalkInsert.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
-#include "resizePolicies/NoResize.hpp"
+#include "resizeStrategies/NoResize.hpp"
 
 enum BucketState {EMPTY, OCCUPIED};
 
@@ -31,12 +31,12 @@ template<
     size_t   Arity = 2,
     typename HashFamily = TabulationHashFamily<Key, Arity>,
     typename InsertStrategy = CuckooRandomWalkInsert<Arity>,
-    typename ResizePolicy = NoResize>
+    typename ResizeStrategy = NoResize>
 requires
     std::equality_comparable<Key> &&
     HashFamilyConcept<HashFamily, Key> &&
     HashFunctionConcept<typename HashFamily::hash_type, Key> &&
-    ResizePolicyConcept<ResizePolicy>
+    ResizeStrategyConcept<ResizeStrategy>
 class CuckooTable
 {
     private:
@@ -68,7 +68,7 @@ class CuckooTable
         RehashAccess rehashAccess;
         InsertAccess insertAccess;
 
-        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             RehashStrategy::rehash(rehashAccess, newCapacity);
         }
@@ -94,27 +94,27 @@ class CuckooTable
             return InsertStrategy::insert(insertAccess, entry);
         }
 
-        size_t insert_common(Entry& entry) requires ( std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             if(index != npos) size++;
             return index;
         }
 
-        size_t insert_common(Entry& entry) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t insert_common(Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = insert_internal(entry);
             
             while(index == npos)
             {
-                rehash_internal(ResizePolicy::increase(capacity));   
+                rehash_internal(ResizeStrategy::increase(capacity));   
                 index = insert_internal(entry);
             }
             size++;
 
-            if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+            if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
             {
-                rehash_internal(ResizePolicy::increase(capacity));  
+                rehash_internal(ResizeStrategy::increase(capacity));  
                 index = contains_internal(entry.key); 
             }
             return index;
@@ -157,7 +157,7 @@ class CuckooTable
                 using bucket_type = CuckooTable::Bucket;
                 using bucketState = BucketState;
                 using entry_type = CuckooTable::entry_type;
-                using resize_policy = ResizePolicy;
+                using resize_strategy = ResizeStrategy;
                 
                 size_t insert(Entry& entry)
                 {
@@ -287,7 +287,7 @@ class CuckooTable
                 : std::optional<Value>{array[index].entry.value};
         }
 
-        size_t remove(const Key& key) requires ( std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = contains_internal(key);
             if(index != npos)
@@ -298,16 +298,16 @@ class CuckooTable
             return index;
         }
 
-        size_t remove(const Key& key) requires (! std::is_same_v<ResizePolicy, NoResize>)
+        size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             size_t index = contains_internal(key);
             if(index != npos)
             {
                 array[index].state = BucketState::EMPTY;
                 size--;
-                if(ResizePolicy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
                 {
-                    rehash_internal(ResizePolicy::decrease(capacity));   
+                    rehash_internal(ResizeStrategy::decrease(capacity));   
                 }
             }
             return index;

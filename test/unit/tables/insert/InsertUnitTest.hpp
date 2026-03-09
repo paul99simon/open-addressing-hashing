@@ -4,7 +4,7 @@
 #include <random>
 #include <optional>
 
-#include "concepts/SetConcept.hpp"
+#include "tables/SetConcept.hpp"
 
 #include "util/UniqueRandomGenerator.hpp"
 #include "util/Progress.hpp"

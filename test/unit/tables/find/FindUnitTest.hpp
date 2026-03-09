@@ -6,7 +6,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "concepts/MapConcept.hpp"
+#include "tables/MapConcept.hpp"
 
 #include "util/UniqueRandomGenerator.hpp"
 #include "util/Progress.hpp"
