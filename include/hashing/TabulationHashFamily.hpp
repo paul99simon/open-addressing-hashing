@@ -1,8 +1,8 @@
 #pragma once
 
-#include <array>
-#include <random>
 #include <cstddef>
+#include <random>
+#include <vector>
 
 template<typename Key>
 struct TabulationHashFunction
@@ -45,11 +45,10 @@ struct TabulationHashFunction
 };
 
 
-template<typename Key, size_t N = 1>
+template<typename Key>
 struct TabulationHashFamily
 {
     using hash_type = TabulationHashFunction<Key>;
-    static constexpr size_t num_hashes = N;
 
     hash_type constructFunction(uint seed = 0) const
     {
@@ -64,11 +63,13 @@ struct TabulationHashFamily
         }
     }
 
-    std::array<hash_type, N> constructFunctions(std::array<uint, N> seeds) const
+    std::vector<hash_type> constructFunctions(std::vector<uint> seeds) const
     {
         std::random_device rd;
 
-        for(size_t i = 0; i < N; i++)
+        size_t size = seeds.size();
+
+        for(size_t i = 0; i < size; i++)
         {
             if(seeds[i] == 0)
             {
@@ -76,9 +77,10 @@ struct TabulationHashFamily
             }
         }
 
-        std::array<hash_type, N> result;
+        std::vector<hash_type> result;
+        result.resize(size);
        
-        for(int i = 0; i < N ; i++)
+        for(int i = 0; i < size ; i++)
         {
             result[i] = constructFunction(seeds[i]);
         }

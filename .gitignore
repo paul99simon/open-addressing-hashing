@@ -20,3 +20,6 @@ Testing
 *.pdf
 *.run.xml
 *.synctex.gz
+
+#dropbox
+.dropboxignore

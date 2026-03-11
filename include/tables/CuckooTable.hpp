@@ -2,6 +2,8 @@
 
 #include <cstddef>
 #include <optional>
+#include <array>
+#include <vector>
 
 #include "hashing/HashFamilyConcept.hpp"
 #include "hashing/HashFunctionConcept.hpp"
@@ -29,7 +31,7 @@ template<
     typename Key,
     typename Value = void,
     size_t   Arity = 2,
-    typename HashFamily = TabulationHashFamily<Key, Arity>,
+    typename HashFamily = TabulationHashFamily<Key>,
     typename InsertStrategy = CuckooRandomWalkInsert<Arity>,
     typename ResizeStrategy = NoResize>
 requires
@@ -51,7 +53,7 @@ class CuckooTable
         Bucket* array;
         
         HashFamily family;
-        std::array<HashFunction, Arity> hashFunctions;
+        std::vector<HashFunction> hashFunctions;
         std::array<size_t, Arity> start_indices;
         std::array<size_t, Arity> end_indices;
 
@@ -178,7 +180,7 @@ class CuckooTable
                 {
                     table.capacity = capacity;
                     table.array = array;
-                    table.hashFunctions = table.family.constructFunctions(std::array<uint, Arity>{});
+                    table.hashFunctions = table.family.constructFunctions(std::vector<uint>(Arity,0));
                     table.computeIndices();
                 }
         };
@@ -198,7 +200,7 @@ class CuckooTable
                 using entry_type = CuckooTable::entry_type;
                 using hashFunction_type = CuckooTable::HashFunction;
 
-                std::array<HashFunction, Arity>& getHashFunctions() const
+                std::vector<HashFunction>& getHashFunctions() const
                 {
                     return table.hashFunctions;
                 }
@@ -236,7 +238,7 @@ class CuckooTable
             delete[] array;
         }
 
-        CuckooTable(size_t capacity = 120, std::array<unsigned int, Arity> seeds = std::array<unsigned int, Arity>{}) :
+        CuckooTable(size_t capacity = 120, std::vector<unsigned int> seeds = std::vector<unsigned int>(Arity, 0)) :
             capacity(capacity),
             size(0),
             array(new Bucket[capacity]),

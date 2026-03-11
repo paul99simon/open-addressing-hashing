@@ -1,0 +1,7 @@
+HashFamilyConcept.hpp:
+    - constructFunctions() now gets a vector instead of an array as parameter for the seeds
+    it also returns a vector instead of an array. This is neccessary due to the nature of elastic hashing that needs a dynamic number of hashfunctions.
+    - Because of this change futher change throughout the codebase was neccessary.
+
+ElasticTable.hpp:
+    - Started implementation.

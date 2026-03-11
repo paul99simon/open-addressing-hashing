@@ -6,7 +6,7 @@
 #include "resizeStrategies/NoResize.hpp"
 
 static constexpr size_t Arity = 4;
-using HashFamily = TabulationHashFamily<int, Arity>;
+using HashFamily = TabulationHashFamily<int>;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;
 using HashTable  = CuckooTable<int, int, Arity,  HashFamily, InsertStrategy, NoResize>;
 

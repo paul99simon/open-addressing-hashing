@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <random>
+#include <vector>
 
 #include "CuckooInsertAccessConcept.hpp"
 
@@ -30,10 +31,10 @@ struct CuckooRandomWalkInsert
         requires CuckooAccessConcept<AccessType> && (AccessType::arity == Arity)
         static size_t insert(AccessType& access, typename AccessType::entry_type& entry)
         {
-            auto hashFunctions = access.getHashFunctions();
+            std::vector<typename AccessType::hashFunction_type> hashFunctions = access.getHashFunctions();
 
             size_t tries = 0;
-            size_t randomIndex = 0;
+            size_t randomIndex = Arity;
             size_t lastUsedIndex = Arity;
 
             while(tries < MaxTries)

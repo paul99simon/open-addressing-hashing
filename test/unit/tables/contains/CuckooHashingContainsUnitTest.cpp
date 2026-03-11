@@ -7,7 +7,7 @@
 
 
 static constexpr size_t Arity = 4;
-using HashFamily = TabulationHashFamily<int, Arity>;
+using HashFamily = TabulationHashFamily<int>;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;
 using HashTable  = CuckooTable<int, void, Arity,  HashFamily, InsertStrategy, NoResize>;
 
