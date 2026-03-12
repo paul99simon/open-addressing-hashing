@@ -163,3 +163,30 @@ set_tests_properties(cuckooHashingContainsUnitTestP_9657    PROPERTIES LABELS "c
 set_tests_properties(cuckooHashingContainsUnitTestP_78666   PROPERTIES LABELS "cuckoo;contains;unit;small")
 set_tests_properties(cuckooHashingContainsUnitTestP_665025  PROPERTIES LABELS "cuckoo;contains;unit;stress")
 set_tests_properties(cuckooHashingContainsUnitTestP_5762684 PROPERTIES LABELS "cuckoo;contains;unit;stress")
+
+add_executable(elasticHashingContainsUnitTest ElasticHashingContainsUnitTest.cpp)
+target_include_directories(elasticHashingContainsUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+# Assuming your executable/library is named HashTableTest
+target_link_libraries(elasticHashingContainsUnitTest 
+    PRIVATE 
+        absl::hash
+)
+
+add_test(NAME elasticHashingContainsUnitTestP_29      COMMAND elasticHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingContainsUnitTestP_179     COMMAND elasticHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingContainsUnitTestP_1254    COMMAND elasticHashingContainsUnitTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingContainsUnitTestP_9657    COMMAND elasticHashingContainsUnitTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingContainsUnitTestP_78666   COMMAND elasticHashingContainsUnitTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingContainsUnitTestP_665025  COMMAND elasticHashingContainsUnitTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingContainsUnitTestP_5762684 COMMAND elasticHashingContainsUnitTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(elasticHashingContainsUnitTestP_29      PROPERTIES LABELS "elastic;contains;unit;small")
+set_tests_properties(elasticHashingContainsUnitTestP_179     PROPERTIES LABELS "elastic;contains;unit;small")
+set_tests_properties(elasticHashingContainsUnitTestP_1254    PROPERTIES LABELS "elastic;contains;unit;small")
+set_tests_properties(elasticHashingContainsUnitTestP_9657    PROPERTIES LABELS "elastic;contains;unit;small")
+set_tests_properties(elasticHashingContainsUnitTestP_78666   PROPERTIES LABELS "elastic;contains;unit;small")
+set_tests_properties(elasticHashingContainsUnitTestP_665025  PROPERTIES LABELS "elastic;contains;unit;stress")
+set_tests_properties(elasticHashingContainsUnitTestP_5762684 PROPERTIES LABELS "elastic;contains;unit;stress")

@@ -28,7 +28,7 @@ class RandomGenerator
 
         RandomGenerator(unsigned int seed = 0)
         {
-            if(seed = 0)
+            if(seed == 0)
             {
                 seed = std::random_device{}();
             }

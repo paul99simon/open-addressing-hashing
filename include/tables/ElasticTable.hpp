@@ -2,9 +2,13 @@
 
 #include <cstddef>
 #include <optional>
+#include <utility>
 #include <bit>
 
+#include <iostream>
+
 #include "hashing/HashFamilyConcept.hpp"
+#include "hashing/HashFunctionConcept.hpp"
 #include "probingStrategies/ProbingStrategyConcept.hpp"
 #include "rehashStrategies/RehashStrategyConcept.hpp"
 #include "resizeStrategies/ResizeStrategyConcept.hpp"
@@ -28,7 +32,7 @@ struct Bucket
 template <
     typename Key,
     typename Value = void,
-    double Delta = 0.25,
+    size_t DeltaPercent = 25,
     typename HashFamily = StdHashFamily<Key>,
     typename ProbingStrategy = LinearProbing<1>,
     typename ResizeStrategy = NoResize,
@@ -42,8 +46,9 @@ requires
 class ElasticTable
 {
     private:
-        using Entry = Entry<Key, Value>;
-        using Bucket = Bucket<Key, Value>;
+        using Entry = ::Entry<Key, Value>;
+        using Bucket = ::Bucket<Key, Value>;
+        using HashFunction = HashFamily::hash_type;
         using RehashStrategy = LinearScanRehashStrategy;
 
         static constexpr size_t npos = static_cast<size_t>(-1);
@@ -54,11 +59,12 @@ class ElasticTable
         size_t size = 0;
         size_t arrayCount = 0;
 
+        std::array<size_t, 64> array_sizes;
         std::array<size_t, 64> start_indices;
         std::array<size_t, 64> end_indices;
 
         HashFamily family;
-        std::array<HashFunction, 64> hashFunctions;
+        std::vector<HashFunction> hashFunctions;
     public:
         class RehashAccess; /*forward declaration*/
 
@@ -67,7 +73,7 @@ class ElasticTable
 
         void rehash_internal(size_t newCapacity) requires (std::is_same_v<ResizeStrategy, NoResize>)
         {
-            RehashStrategy::rehash(capacity);
+            RehashStrategy::rehash(rehashAccess, capacity);
         }
 
         size_t contains_internal(const Key& key) const
@@ -90,36 +96,52 @@ class ElasticTable
             return npos;
         }
 
-        std::array<size_t, 64> getArraySizes(size_t n)
+        void computeIndices(std::array<size_t, 64> sizes, size_t arrayCount)
+        {
+
+            for(size_t i = 0; i < arrayCount; i++)
+            {
+                start_indices[i] = i == 0 ? 0 : end_indices[i-1];
+                end_indices[i] = i == (arrayCount - 1) ? capacity : start_indices[i] + sizes[i];
+            }
+        }
+
+        static size_t ceil_log2(size_t n)
+        {
+            if(n == 0) return 0;
+            if(n == 1) return 1;
+
+            size_t log2_n = sizeof(size_t) * 8 - 1 - std::countl_zero(n);
+            if(! ((n & (n - 1)) == 0) )
+            {
+                log2_n++;
+            }
+
+            return log2_n;
+        }
+
+        static std::array<size_t, 64> getArraySizes(size_t capacity, size_t arrayCount)
         {
             std::array<size_t, 64> sizes{};
             
-            if(n == 0) return sizes;
-
-            size_t log2_n = sizeof(size_t) * 8 - 1 - std::countl_zero(n);
-            size_t value = n;
+            size_t value = capacity;
             size_t sum = 0;
             
-            for(int i = 0; i < log2_n; i++)
+            for(int i = 0; i < arrayCount; i++)
             {
                 value = value >> 1;
                 sum += value;
                 sizes[i] = value;
             }
 
-            size_t i = log2_n - 1;
-
-            while(sum != n)
+            for(size_t i = 0 ; i < arrayCount; i++)
             {
-                if(sum < n)
+                size_t index = arrayCount - i;
+                if(sum == capacity) break;
+                if(sum < capacity)
                 {
-                    sizes[i] = sizes[i] + 1;
-                    i--;
-                }
-                else
-                {
-                    sizes[i] = sizes[i] - 1;
-                    i--;
+                    sizes[index] = sizes[index] + 1;
+                    sum++;
                 }
             }
             return sizes;
@@ -168,10 +190,30 @@ class ElasticTable
 
         static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
 
-        ElasticTable(size_t capacity)
+        //TODO: move computation of array sizes to its own header file so that it can be used when creating the table for computing the number of seeds
+        ElasticTable(size_t capacity, std::vector<unsigned int> seeds) : 
+            capacity(capacity),
+            array(new Bucket[capacity]),
+            arrayCount(ceil_log2(capacity)),
+            array_sizes(getArraySizes(capacity, arrayCount)),
+            size(0),
+            family(HashFamily{}),
+            hashFunctions(family.constructFunctions(seeds)),
+            rehashAccess(*this)
         {
+            computeIndices(array_sizes, arrayCount);
 
+            for(size_t i = 0; i < arrayCount; i++)
+            {
+                std::cout << array_sizes[i] << " ";
+            }
+            std::cout << "\n";
         };
+
+        ~ElasticTable()
+        {
+            delete[] array;
+        }
 
         size_t getSize() const {return size;}
 
