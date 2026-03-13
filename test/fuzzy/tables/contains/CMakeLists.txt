@@ -163,3 +163,31 @@ set_tests_properties(cuckooHashingContainsFuzzyTestP_9657    PROPERTIES LABELS "
 set_tests_properties(cuckooHashingContainsFuzzyTestP_78666   PROPERTIES LABELS "cuckoo;contains;fuzzy;small")
 set_tests_properties(cuckooHashingContainsFuzzyTestP_665025  PROPERTIES LABELS "cuckoo;contains;fuzzy;stress")
 set_tests_properties(cuckooHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "cuckoo;contains;fuzzy;stress")
+
+
+add_executable(elasticHashingContainsFuzzyTest ElasticHashingContainsFuzzyTest.cpp)
+
+target_include_directories(elasticHashingContainsFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(elasticHashingContainsFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME elasticHashingContainsFuzzyTestP_29      COMMAND elasticHashingContainsFuzzyTest -n 101       -p 0.5)
+add_test(NAME elasticHashingContainsFuzzyTestP_179     COMMAND elasticHashingContainsFuzzyTest -n 1009      -p 0.5)
+add_test(NAME elasticHashingContainsFuzzyTestP_1254    COMMAND elasticHashingContainsFuzzyTest -n 10007     -p 0.5)
+add_test(NAME elasticHashingContainsFuzzyTestP_9657    COMMAND elasticHashingContainsFuzzyTest -n 100003    -p 0.5)
+add_test(NAME elasticHashingContainsFuzzyTestP_78666   COMMAND elasticHashingContainsFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME elasticHashingContainsFuzzyTestP_665025  COMMAND elasticHashingContainsFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME elasticHashingContainsFuzzyTestP_5762684 COMMAND elasticHashingContainsFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(elasticHashingContainsFuzzyTestP_29      PROPERTIES LABELS "elastic;contains;fuzzy;small")
+set_tests_properties(elasticHashingContainsFuzzyTestP_179     PROPERTIES LABELS "elastic;contains;fuzzy;small")
+set_tests_properties(elasticHashingContainsFuzzyTestP_1254    PROPERTIES LABELS "elastic;contains;fuzzy;small")
+set_tests_properties(elasticHashingContainsFuzzyTestP_9657    PROPERTIES LABELS "elastic;contains;fuzzy;small")
+set_tests_properties(elasticHashingContainsFuzzyTestP_78666   PROPERTIES LABELS "elastic;contains;fuzzy;small")
+set_tests_properties(elasticHashingContainsFuzzyTestP_665025  PROPERTIES LABELS "elastic;contains;fuzzy;stress")
+set_tests_properties(elasticHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "elastic;contains;fuzzy;stress")

@@ -168,3 +168,31 @@ set_tests_properties(cuckooHashingInsertUnitTestP_9657    PROPERTIES LABELS "cuc
 set_tests_properties(cuckooHashingInsertUnitTestP_78666   PROPERTIES LABELS "cuckoo;insert;unit;small")
 set_tests_properties(cuckooHashingInsertUnitTestP_665025  PROPERTIES LABELS "cuckoo;insert;unit;stress")
 set_tests_properties(cuckooHashingInsertUnitTestP_5762684 PROPERTIES LABELS "cuckoo;insert;unit;stress")
+
+
+add_executable(elasticHashingInsertUnitTest ElasticHashingInsertUnitTest.cpp)
+
+target_include_directories(elasticHashingInsertUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(elasticHashingInsertUnitTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME elasticHashingInsertUnitTestP_29      COMMAND elasticHashingInsertUnitTest -n 101       -l 0.7 -s 42)
+add_test(NAME elasticHashingInsertUnitTestP_179     COMMAND elasticHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
+add_test(NAME elasticHashingInsertUnitTestP_1254    COMMAND elasticHashingInsertUnitTest -n 10007     -l 0.7 -s 42)
+add_test(NAME elasticHashingInsertUnitTestP_9657    COMMAND elasticHashingInsertUnitTest -n 100003    -l 0.7 -s 42)
+add_test(NAME elasticHashingInsertUnitTestP_78666   COMMAND elasticHashingInsertUnitTest -n 1000003   -l 0.7 -s 42)
+add_test(NAME elasticHashingInsertUnitTestP_665025  COMMAND elasticHashingInsertUnitTest -n 10000019  -l 0.7 -s 42)
+add_test(NAME elasticHashingInsertUnitTestP_5762684 COMMAND elasticHashingInsertUnitTest -n 100000007 -l 0.7 -s 42)
+
+set_tests_properties(elasticHashingInsertUnitTestP_29      PROPERTIES LABELS "elastic;insert;unit;small")
+set_tests_properties(elasticHashingInsertUnitTestP_179     PROPERTIES LABELS "elastic;insert;unit;small")
+set_tests_properties(elasticHashingInsertUnitTestP_1254    PROPERTIES LABELS "elastic;insert;unit;small")
+set_tests_properties(elasticHashingInsertUnitTestP_9657    PROPERTIES LABELS "elastic;insert;unit;small")
+set_tests_properties(elasticHashingInsertUnitTestP_78666   PROPERTIES LABELS "elastic;insert;unit;small")
+set_tests_properties(elasticHashingInsertUnitTestP_665025  PROPERTIES LABELS "elastic;insert;unit;stress")
+set_tests_properties(elasticHashingInsertUnitTestP_5762684 PROPERTIES LABELS "elastic;insert;unit;stress")

@@ -166,3 +166,31 @@ set_tests_properties(cuckooHashingInsertFuzzyTestP_9657    PROPERTIES LABELS "cu
 set_tests_properties(cuckooHashingInsertFuzzyTestP_78666   PROPERTIES LABELS "cuckoo;insert;fuzzy;small")
 set_tests_properties(cuckooHashingInsertFuzzyTestP_665025  PROPERTIES LABELS "cuckoo;insert;fuzzy;stress")
 set_tests_properties(cuckooHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "cuckoo;insert;fuzzy;stress")
+
+
+add_executable(elasticHashingInsertFuzzyTest ElasticHashingInsertFuzzyTest.cpp)
+
+target_include_directories(elasticHashingInsertFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(elasticHashingInsertFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME elasticHashingInsertFuzzyTestP_29      COMMAND elasticHashingInsertFuzzyTest -n 101       )
+add_test(NAME elasticHashingInsertFuzzyTestP_179     COMMAND elasticHashingInsertFuzzyTest -n 1009      )
+add_test(NAME elasticHashingInsertFuzzyTestP_1254    COMMAND elasticHashingInsertFuzzyTest -n 10007     )
+add_test(NAME elasticHashingInsertFuzzyTestP_9657    COMMAND elasticHashingInsertFuzzyTest -n 100003    )
+add_test(NAME elasticHashingInsertFuzzyTestP_78666   COMMAND elasticHashingInsertFuzzyTest -n 1000003   )
+add_test(NAME elasticHashingInsertFuzzyTestP_665025  COMMAND elasticHashingInsertFuzzyTest -n 10000019  )
+add_test(NAME elasticHashingInsertFuzzyTestP_5762684 COMMAND elasticHashingInsertFuzzyTest -n 100000007 )
+
+set_tests_properties(elasticHashingInsertFuzzyTestP_29      PROPERTIES LABELS "elastic;insert;fuzzy;small")
+set_tests_properties(elasticHashingInsertFuzzyTestP_179     PROPERTIES LABELS "elastic;insert;fuzzy;small")
+set_tests_properties(elasticHashingInsertFuzzyTestP_1254    PROPERTIES LABELS "elastic;insert;fuzzy;small")
+set_tests_properties(elasticHashingInsertFuzzyTestP_9657    PROPERTIES LABELS "elastic;insert;fuzzy;small")
+set_tests_properties(elasticHashingInsertFuzzyTestP_78666   PROPERTIES LABELS "elastic;insert;fuzzy;small")
+set_tests_properties(elasticHashingInsertFuzzyTestP_665025  PROPERTIES LABELS "elastic;insert;fuzzy;stress")
+set_tests_properties(elasticHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "elastic;insert;fuzzy;stress")

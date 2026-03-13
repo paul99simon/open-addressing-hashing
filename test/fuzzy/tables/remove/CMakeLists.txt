@@ -165,3 +165,31 @@ set_tests_properties(cuckooHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "cu
 set_tests_properties(cuckooHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "cuckoo;remove;fuzzy;small")
 set_tests_properties(cuckooHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "cuckoo;remove;fuzzy;stress")
 set_tests_properties(cuckooHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "cuckoo;remove;fuzzy;stress")
+
+
+add_executable(elasticHashingRemoveFuzzyTest ElasticHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(elasticHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(elasticHashingRemoveFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME elasticHashingRemoveFuzzyTestP_29      COMMAND elasticHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME elasticHashingRemoveFuzzyTestP_179     COMMAND elasticHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME elasticHashingRemoveFuzzyTestP_1254    COMMAND elasticHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME elasticHashingRemoveFuzzyTestP_9657    COMMAND elasticHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME elasticHashingRemoveFuzzyTestP_78666   COMMAND elasticHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME elasticHashingRemoveFuzzyTestP_665025  COMMAND elasticHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME elasticHashingRemoveFuzzyTestP_5762684 COMMAND elasticHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(elasticHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "elastic;remove;fuzzy;small")
+set_tests_properties(elasticHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "elastic;remove;fuzzy;small")
+set_tests_properties(elasticHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "elastic;remove;fuzzy;small")
+set_tests_properties(elasticHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "elastic;remove;fuzzy;small")
+set_tests_properties(elasticHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "elastic;remove;fuzzy;small")
+set_tests_properties(elasticHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "elastic;remove;fuzzy;stress")
+set_tests_properties(elasticHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "elastic;remove;fuzzy;stress")

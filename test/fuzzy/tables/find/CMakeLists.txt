@@ -164,3 +164,31 @@ set_tests_properties(cuckooHashingFindFuzzyTestP_9657    PROPERTIES LABELS "cuck
 set_tests_properties(cuckooHashingFindFuzzyTestP_78666   PROPERTIES LABELS "cuckoo;find;fuzzy;small")
 set_tests_properties(cuckooHashingFindFuzzyTestP_665025  PROPERTIES LABELS "cuckoo;find;fuzzy;stress")
 set_tests_properties(cuckooHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "cuckoo;find;fuzzy;stress")
+
+
+add_executable(elasticHashingFindFuzzyTest ElasticHashingFindFuzzyTest.cpp)
+
+target_include_directories(elasticHashingFindFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(elasticHashingFindFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME elasticHashingFindFuzzyTestP_29      COMMAND elasticHashingFindFuzzyTest -n 101       -p 0.5)
+add_test(NAME elasticHashingFindFuzzyTestP_179     COMMAND elasticHashingFindFuzzyTest -n 1009      -p 0.5)
+add_test(NAME elasticHashingFindFuzzyTestP_1254    COMMAND elasticHashingFindFuzzyTest -n 10007     -p 0.5)
+add_test(NAME elasticHashingFindFuzzyTestP_9657    COMMAND elasticHashingFindFuzzyTest -n 100003    -p 0.5)
+add_test(NAME elasticHashingFindFuzzyTestP_78666   COMMAND elasticHashingFindFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME elasticHashingFindFuzzyTestP_665025  COMMAND elasticHashingFindFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME elasticHashingFindFuzzyTestP_5762684 COMMAND elasticHashingFindFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(elasticHashingFindFuzzyTestP_29      PROPERTIES LABELS "elastic;find;fuzzy;small")
+set_tests_properties(elasticHashingFindFuzzyTestP_179     PROPERTIES LABELS "elastic;find;fuzzy;small")
+set_tests_properties(elasticHashingFindFuzzyTestP_1254    PROPERTIES LABELS "elastic;find;fuzzy;small")
+set_tests_properties(elasticHashingFindFuzzyTestP_9657    PROPERTIES LABELS "elastic;find;fuzzy;small")
+set_tests_properties(elasticHashingFindFuzzyTestP_78666   PROPERTIES LABELS "elastic;find;fuzzy;small")
+set_tests_properties(elasticHashingFindFuzzyTestP_665025  PROPERTIES LABELS "elastic;find;fuzzy;stress")
+set_tests_properties(elasticHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "elastic;find;fuzzy;stress")

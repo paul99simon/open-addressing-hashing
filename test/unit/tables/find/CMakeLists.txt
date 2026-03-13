@@ -164,3 +164,31 @@ set_tests_properties(cuckooHashingFindUnitTestP_9657    PROPERTIES LABELS "cucko
 set_tests_properties(cuckooHashingFindUnitTestP_78666   PROPERTIES LABELS "cuckoo;find;unit;small")
 set_tests_properties(cuckooHashingFindUnitTestP_665025  PROPERTIES LABELS "cuckoo;find;unit;stress")
 set_tests_properties(cuckooHashingFindUnitTestP_5762684 PROPERTIES LABELS "cuckoo;find;unit;stress")
+
+
+add_executable(elasticHashingFindUnitTest ElasticHashingFindUnitTest.cpp)
+
+target_include_directories(elasticHashingFindUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(elasticHashingFindUnitTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME elasticHashingFindUnitTestP_29      COMMAND elasticHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingFindUnitTestP_179     COMMAND elasticHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingFindUnitTestP_1254    COMMAND elasticHashingFindUnitTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingFindUnitTestP_9657    COMMAND elasticHashingFindUnitTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingFindUnitTestP_78666   COMMAND elasticHashingFindUnitTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingFindUnitTestP_665025  COMMAND elasticHashingFindUnitTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingFindUnitTestP_5762684 COMMAND elasticHashingFindUnitTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(elasticHashingFindUnitTestP_29      PROPERTIES LABELS "elastic;find;unit;small")
+set_tests_properties(elasticHashingFindUnitTestP_179     PROPERTIES LABELS "elastic;find;unit;small")
+set_tests_properties(elasticHashingFindUnitTestP_1254    PROPERTIES LABELS "elastic;find;unit;small")
+set_tests_properties(elasticHashingFindUnitTestP_9657    PROPERTIES LABELS "elastic;find;unit;small")
+set_tests_properties(elasticHashingFindUnitTestP_78666   PROPERTIES LABELS "elastic;find;unit;small")
+set_tests_properties(elasticHashingFindUnitTestP_665025  PROPERTIES LABELS "elastic;find;unit;stress")
+set_tests_properties(elasticHashingFindUnitTestP_5762684 PROPERTIES LABELS "elastic;find;unit;stress")

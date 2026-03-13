@@ -168,3 +168,31 @@ set_tests_properties(cuckooHashingRemoveUnitTestP_9657    PROPERTIES LABELS "cuc
 set_tests_properties(cuckooHashingRemoveUnitTestP_78666   PROPERTIES LABELS "cuckoo;remove;unit;small")
 set_tests_properties(cuckooHashingRemoveUnitTestP_665025  PROPERTIES LABELS "cuckoo;remove;unit;stress")
 set_tests_properties(cuckooHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "cuckoo;remove;unit;stress")
+
+
+add_executable(elasticHashingRemoveUnitTest ElasticHashingRemoveUnitTest.cpp)
+
+target_include_directories(elasticHashingRemoveUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(elasticHashingRemoveUnitTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME elasticHashingRemoveUnitTestP_29      COMMAND elasticHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingRemoveUnitTestP_179     COMMAND elasticHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingRemoveUnitTestP_1254    COMMAND elasticHashingRemoveUnitTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingRemoveUnitTestP_9657    COMMAND elasticHashingRemoveUnitTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingRemoveUnitTestP_78666   COMMAND elasticHashingRemoveUnitTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingRemoveUnitTestP_665025  COMMAND elasticHashingRemoveUnitTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME elasticHashingRemoveUnitTestP_5762684 COMMAND elasticHashingRemoveUnitTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(elasticHashingRemoveUnitTestP_29      PROPERTIES LABELS "elastic;remove;unit;small")
+set_tests_properties(elasticHashingRemoveUnitTestP_179     PROPERTIES LABELS "elastic;remove;unit;small")
+set_tests_properties(elasticHashingRemoveUnitTestP_1254    PROPERTIES LABELS "elastic;remove;unit;small")
+set_tests_properties(elasticHashingRemoveUnitTestP_9657    PROPERTIES LABELS "elastic;remove;unit;small")
+set_tests_properties(elasticHashingRemoveUnitTestP_78666   PROPERTIES LABELS "elastic;remove;unit;small")
+set_tests_properties(elasticHashingRemoveUnitTestP_665025  PROPERTIES LABELS "elastic;remove;unit;stress")
+set_tests_properties(elasticHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "elastic;remove;unit;stress")
