@@ -4,9 +4,12 @@
 #include <optional>
 #include <utility>
 #include <bit>
+#include <vector>
 
 #include <iostream>
 
+#include "util/MathUtil.hpp"
+#include "util/Partitioning.hpp"
 #include "hashing/HashFamilyConcept.hpp"
 #include "hashing/HashFunctionConcept.hpp"
 #include "probingStrategies/ProbingStrategyConcept.hpp"
@@ -57,11 +60,11 @@ class ElasticTable
 
         size_t capacity = 0;
         size_t size = 0;
-        size_t arrayCount = 0;
+        size_t partitionsCount = 0;
 
-        std::array<size_t, 64> array_sizes;
-        std::array<size_t, 64> start_indices;
-        std::array<size_t, 64> end_indices;
+        std::vector<size_t> partition_sizes;
+        std::vector<size_t> start_indices;
+        std::vector<size_t> end_indices;
 
         HashFamily family;
         std::vector<HashFunction> hashFunctions;
@@ -94,57 +97,6 @@ class ElasticTable
         size_t insert_common(const Entry& entry) requires (std::is_same_v<ResizeStrategy, NoResize>)
         {
             return npos;
-        }
-
-        void computeIndices(std::array<size_t, 64> sizes, size_t arrayCount)
-        {
-
-            for(size_t i = 0; i < arrayCount; i++)
-            {
-                start_indices[i] = i == 0 ? 0 : end_indices[i-1];
-                end_indices[i] = i == (arrayCount - 1) ? capacity : start_indices[i] + sizes[i];
-            }
-        }
-
-        static size_t ceil_log2(size_t n)
-        {
-            if(n == 0) return 0;
-            if(n == 1) return 1;
-
-            size_t log2_n = sizeof(size_t) * 8 - 1 - std::countl_zero(n);
-            if(! ((n & (n - 1)) == 0) )
-            {
-                log2_n++;
-            }
-
-            return log2_n;
-        }
-
-        static std::array<size_t, 64> getArraySizes(size_t capacity, size_t arrayCount)
-        {
-            std::array<size_t, 64> sizes{};
-            
-            size_t value = capacity;
-            size_t sum = 0;
-            
-            for(int i = 0; i < arrayCount; i++)
-            {
-                value = value >> 1;
-                sum += value;
-                sizes[i] = value;
-            }
-
-            for(size_t i = 0 ; i < arrayCount; i++)
-            {
-                size_t index = arrayCount - i;
-                if(sum == capacity) break;
-                if(sum < capacity)
-                {
-                    sizes[index] = sizes[index] + 1;
-                    sum++;
-                }
-            }
-            return sizes;
         }
 
     public:
@@ -183,39 +135,73 @@ class ElasticTable
                 void replaceArray(Bucket* array, size_t capacity)
                 {
                     table.capacity = capacity;
+                    table.partitionsCount = MathUtil::ceil_log2(table.capacity);
+                    
+                    table.hashFunctions = table.family.constructFunctions(std::vector<unsigned int>(partitionsCount, 0));
+                    Partitioning::compute_halfing_partition_sizes(capacity, partitionsCount, partition_sizes);
+                    Partitioning::computePartitionBoundaries(partition_sizes, start_indices, end_indices);
                     table.array = array;
-                    table.hashFunctions = table.family.constructFunctions();
                 }
         };
 
         static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
 
-        //TODO: move computation of array sizes to its own header file so that it can be used when creating the table for computing the number of seeds
         ElasticTable(size_t capacity, std::vector<unsigned int> seeds) : 
             capacity(capacity),
             array(new Bucket[capacity]),
-            arrayCount(ceil_log2(capacity)),
-            array_sizes(getArraySizes(capacity, arrayCount)),
+            partitionsCount(MathUtil::ceil_log2(capacity)),
             size(0),
             family(HashFamily{}),
             hashFunctions(family.constructFunctions(seeds)),
             rehashAccess(*this)
         {
-            computeIndices(array_sizes, arrayCount);
+            partition_sizes.reserve(64);
+            start_indices.reserve(64);
+            end_indices.reserve(64);
 
-            for(size_t i = 0; i < arrayCount; i++)
-            {
-                std::cout << array_sizes[i] << " ";
-            }
-            std::cout << "\n";
-        };
-
-        ~ElasticTable()
-        {
-            delete[] array;
+            Partitioning::compute_halfing_partition_sizes(capacity, partitionsCount, partition_sizes);
+            Partitioning::computePartitionBoundaries(partition_sizes, start_indices, end_indices);
         }
+
+        ElasticTable() : ElasticTable(101, std::vector<unsigned int>(7,0)) {}
+
+        ~ElasticTable() {delete[] array;}
 
         size_t getSize() const {return size;}
 
         size_t getCapacity() const {return capacity;}
+
+        size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
+        {
+            Entry entry {key};
+            return insert_common(entry);
+        }
+
+        template<typename V = Value>
+        size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
+        {
+            Entry entry {key, value};
+            return insert_common(entry);
+        }
+
+        bool contains(const Key& key) const
+        {
+            return contains_internal(key) != npos;
+        }
+
+        std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
+        {
+            size_t index = contains_internal(key);
+            return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
+        }
+
+        size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
+        {
+            return npos;            
+        }       
+
+        size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
+        {
+            return npos;
+        } 
 };

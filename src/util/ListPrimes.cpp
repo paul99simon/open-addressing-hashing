@@ -1,5 +1,5 @@
 #include <iostream>
-#include "util/PrimeUtil.hpp"
+#include "util/MathUtil.hpp"
 
 int main(int argc, char** argv)
 {
@@ -16,7 +16,7 @@ int main(int argc, char** argv)
 
     while(prime < limit)
     {
-        prime = nextPrime(prime + 1);
+        prime = MathUtil::nextPrime(prime + 1);
         count++;
         std::cout << count << "," << prime << "\n";
     }

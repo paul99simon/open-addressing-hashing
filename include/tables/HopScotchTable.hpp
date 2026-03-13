@@ -234,7 +234,7 @@ class HopScotchTable
 
         static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
 
-        HopScotchTable(size_t capacity = 100) :
+        HopScotchTable(size_t capacity = 101) :
             family(HashFamily{}),
             hashFunction(family.constructFunction()),
             rehashAccess(*this)

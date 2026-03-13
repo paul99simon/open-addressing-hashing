@@ -1,3 +1,5 @@
+#include <vector>
+
 #include "FindUnitTest.hpp"
 
 #include "tables/CuckooTable.hpp"
@@ -15,6 +17,7 @@ int main(int argc, char** argv)
     auto userInput = handleUserInput(argc, argv);
     if(!userInput) return 1;
     size_t numElements = static_cast<size_t>(static_cast<double>(userInput->tableSize) * userInput->loadFactor) + 1;
-    HashTable table = HashTable{userInput->tableSize};
+    std::vector<unsigned int> seeds{ 42, 73, 127, 191 };
+    HashTable table = HashTable{userInput->tableSize, seeds};
     return findTest<HashTable>(table, userInput.value());
 }

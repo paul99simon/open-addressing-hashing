@@ -40,7 +40,7 @@ class UniqueRandomGenerator : public RandomGenerator<T>
 
     public:
 
-        UniqueRandomGenerator(unsigned int seed = 42) : RandomGenerator<T>(seed), max_unique_keys(calculate_range_size()) {}
+        UniqueRandomGenerator(unsigned int seed = 0) : RandomGenerator<T>(seed), max_unique_keys(calculate_range_size()) {}
     
         T nextKey() override
         {

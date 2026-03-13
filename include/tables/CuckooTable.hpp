@@ -2,9 +2,9 @@
 
 #include <cstddef>
 #include <optional>
-#include <array>
 #include <vector>
 
+#include "util/Partitioning.hpp"
 #include "hashing/HashFamilyConcept.hpp"
 #include "hashing/HashFunctionConcept.hpp"
 #include "insertStrategies/CuckooInsertStrategyConcept.hpp"
@@ -54,8 +54,9 @@ class CuckooTable
         
         HashFamily family;
         std::vector<HashFunction> hashFunctions;
-        std::array<size_t, Arity> start_indices;
-        std::array<size_t, Arity> end_indices;
+        std::vector<size_t> partition_sizes;
+        std::vector<size_t> start_indices;
+        std::vector<size_t> end_indices;
 
         InsertStrategy insertStrategy;
 
@@ -122,30 +123,12 @@ class CuckooTable
             return index;
         }
 
-        void computeIndices()
-        {
-            size_t baseSize = capacity / Arity;
-            size_t rest = capacity % Arity;
-
-            for(size_t i = 0; i < Arity; i++)
-            {
-                size_t currentSize = baseSize;
-                if(rest > 0)
-                {
-                    currentSize++;
-                    rest--;
-                }
-
-                start_indices[i] = i == 0 ? 0 : end_indices[i-1];
-                end_indices[i] = i == (Arity - 1) ? capacity : start_indices[i] + currentSize;
-            }
-        }
-
     public:
 
         using key_type = Key;
         using value_type = Value;    
         using entry_type = Entry;
+        static constexpr size_t arity = Arity;
         
         class RehashAccess
         {
@@ -181,7 +164,8 @@ class CuckooTable
                     table.capacity = capacity;
                     table.array = array;
                     table.hashFunctions = table.family.constructFunctions(std::vector<uint>(Arity,0));
-                    table.computeIndices();
+                    Partitioning::compute_equal_split_partitions(table.capacity, table.arity, table.partition_sizes);
+                    Partitioning::computePartitionBoundaries(table.partition_sizes, table.start_indices, table.end_indices);
                 }
         };
 
@@ -246,8 +230,13 @@ class CuckooTable
             hashFunctions(family.constructFunctions(seeds)),
             rehashAccess(*this),
             insertAccess(*this)
-        {
-            computeIndices();
+        {           
+            hashFunctions.reserve(Arity);
+            partition_sizes.reserve(Arity);
+            start_indices.reserve(Arity);
+            end_indices.reserve(Arity);
+            Partitioning::compute_equal_split_partitions(capacity, Arity, partition_sizes);
+            Partitioning::computePartitionBoundaries(partition_sizes, start_indices, end_indices);
         }
 
         size_t getCapacity() {return capacity;}
