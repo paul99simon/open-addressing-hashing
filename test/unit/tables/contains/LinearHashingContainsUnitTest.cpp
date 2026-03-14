@@ -6,7 +6,7 @@
 #include "resizeStrategies/NoResize.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
-using Probe = LinearProbing<1>;
+using Probe = LinearProbing;
 using HashTable = OpenAdressingTable<int, void, HashFamily, Probe, NoResize>;
 
 int main(int argc, char** argv)

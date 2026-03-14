@@ -54,7 +54,7 @@ class CuckooTable
         
         HashFamily family;
         std::vector<HashFunction> hashFunctions;
-        std::vector<size_t> partition_sizes;
+        std::vector<size_t> partition_capacities;
         std::vector<size_t> start_indices;
         std::vector<size_t> end_indices;
 
@@ -164,8 +164,8 @@ class CuckooTable
                     table.capacity = capacity;
                     table.array = array;
                     table.hashFunctions = table.family.constructFunctions(std::vector<uint>(Arity,0));
-                    Partitioning::compute_equal_split_partitions(table.capacity, table.arity, table.partition_sizes);
-                    Partitioning::computePartitionBoundaries(table.partition_sizes, table.start_indices, table.end_indices);
+                    Partitioning::compute_equal_split_partitions(table.capacity, table.arity, table.partition_capacities);
+                    Partitioning::computePartitionBoundaries(table.partition_capacities, table.start_indices, table.end_indices);
                 }
         };
 
@@ -232,11 +232,11 @@ class CuckooTable
             insertAccess(*this)
         {           
             hashFunctions.reserve(Arity);
-            partition_sizes.reserve(Arity);
+            partition_capacities.reserve(Arity);
             start_indices.reserve(Arity);
             end_indices.reserve(Arity);
-            Partitioning::compute_equal_split_partitions(capacity, Arity, partition_sizes);
-            Partitioning::computePartitionBoundaries(partition_sizes, start_indices, end_indices);
+            Partitioning::compute_equal_split_partitions(capacity, Arity, partition_capacities);
+            Partitioning::computePartitionBoundaries(partition_capacities, start_indices, end_indices);
         }
 
         size_t getCapacity() {return capacity;}

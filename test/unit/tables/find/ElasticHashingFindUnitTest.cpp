@@ -7,8 +7,7 @@
 #include "resizeStrategies/NoResize.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
-using Probe = PrimeDoubleProbing<7>;
-using HashTable = ElasticTable<int, int, 25, HashFamily, Probe, NoResize>;
+using HashTable = ElasticTable<int, int, 4,4, HashFamily, NoResize>;
 
 int main(int argc, char** argv)
 {

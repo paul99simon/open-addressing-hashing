@@ -18,7 +18,7 @@
 
 #include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
-#include "probingStrategies/LinearProbingStrategy.hpp"
+#include "probingStrategies/ElasticProbingStrategy.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
 #include "util/Neighborhood.hpp"
@@ -35,22 +35,21 @@ struct Bucket
 template <
     typename Key,
     typename Value = void,
-    size_t DeltaPercent = 25,
+    size_t DeltaInverse = 4,
+    size_t C = 4,
     typename HashFamily = StdHashFamily<Key>,
-    typename ProbingStrategy = LinearProbing<1>,
-    typename ResizeStrategy = NoResize,
-    bool Analyzable = false
+    typename ResizeStrategy = NoResize
 >
 requires
     std::equality_comparable<Key> &&
     HashFamilyConcept<HashFamily, Key> &&
-    ProbingStrategyConcept<ProbingStrategy> &&
     ResizeStrategyConcept<ResizeStrategy>
 class ElasticTable
 {
     private:
         using Entry = ::Entry<Key, Value>;
         using Bucket = ::Bucket<Key, Value>;
+        using ProbingStrategy = ElasticProbing;
         using HashFunction = HashFamily::hash_type;
         using RehashStrategy = LinearScanRehashStrategy;
 
@@ -61,42 +60,148 @@ class ElasticTable
         size_t capacity = 0;
         size_t size = 0;
         size_t partitionsCount = 0;
+        size_t currentPartition = 0;
 
+        std::vector<size_t> partition_capacities;
         std::vector<size_t> partition_sizes;
         std::vector<size_t> start_indices;
         std::vector<size_t> end_indices;
 
         HashFamily family;
         std::vector<HashFunction> hashFunctions;
+        ProbingStrategy probingStrategy;
     public:
         class RehashAccess; /*forward declaration*/
 
     private:
         RehashAccess rehashAccess;
 
-        void rehash_internal(size_t newCapacity) requires (std::is_same_v<ResizeStrategy, NoResize>)
+        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
             RehashStrategy::rehash(rehashAccess, capacity);
         }
 
         size_t contains_internal(const Key& key) const
         {
+            size_t index = npos;
+            size_t candidate = npos;
+            size_t hash = npos;
+            for(size_t i = 0; i < partitionsCount; i++)
+            {
+                hash = hashFunctions[i](key);
+
+                for(size_t j = 0; j < partition_capacities[i]; j++)
+                {
+                    candidate = probingStrategy(hash, i, j, start_indices, partition_capacities);
+                    
+                    if(array[candidate].state == BucketState::EMPTY) break;
+                    if(array[candidate].entry.key == key && array[candidate].state == BucketState::OCCUPIED)
+                    {
+                        return candidate;
+                    }
+                }
+            }
+
             return npos;
+        }
+
+        size_t place_entry(size_t hash_i, size_t i, size_t probeBound, const Entry& entry)
+        {
+            for(size_t j = 0; j < probeBound ; j++)
+            {
+                size_t index = probingStrategy(hash_i, i, j,start_indices, partition_capacities);
+                
+                if(array[index].state != BucketState::OCCUPIED)
+                {
+                    array[index].entry = entry;
+                    array[index].state = OCCUPIED;
+                    partition_sizes[i]++;
+                    size++;
+                    return index;
+                }
+            }
+            return npos;
+        }
+
+        void update_currentPartition()
+        {
+            size_t targetFill = (currentPartition == 0)
+                ? (partition_capacities[0] * 3 / 4)
+                : partition_capacities[currentPartition] - (partition_capacities[currentPartition] >> (DeltaInverse + 1));
+
+            if(partition_sizes[currentPartition] >= targetFill)
+            {
+                currentPartition++;
+            }
         }
 
         size_t insert_internal(const Entry& entry)
         {
-            return npos;
+            if(currentPartition == partitionsCount -1) return npos;
+
+            size_t index = contains_internal(entry.key);
+
+            if(index != npos)
+            {
+                array[index].entry = entry;
+                return index;
+            }
+           
+            size_t hash_1 = hashFunctions[currentPartition](entry.key);
+            
+            if(partition_sizes[0] < ((partition_capacities[0] * 3) / 4))
+            {
+                return place_entry(hash_1, 0, partition_capacities[0], entry);
+            }
+
+            size_t hash_2 = hashFunctions[currentPartition+1](entry.key);
+            
+            size_t epsilon_1 = partition_capacities[currentPartition] - partition_sizes[currentPartition]; 
+            size_t epsilon_2 = partition_capacities[currentPartition + 1] - partition_sizes[currentPartition + 1];
+
+            size_t threshold1 = partition_capacities[currentPartition] >> (DeltaInverse + 1);
+            size_t threshold2 = partition_capacities[currentPartition + 1] >> 2;
+
+            if( epsilon_1 > threshold1 && epsilon_2 > threshold2)
+            {
+                size_t probeBound = ElasticProbing::probeBound(C, epsilon_1, partition_capacities[currentPartition], DeltaInverse);
+                index = place_entry(hash_1, currentPartition, probeBound, entry);
+
+                if(index == npos)
+                {
+                    index = place_entry(hash_2, currentPartition + 1, partition_capacities[currentPartition + 1], entry);
+                }
+            }
+            else if (epsilon_1 <= threshold1)
+            {
+                index = place_entry(hash_2, currentPartition + 1, partition_capacities[currentPartition + 1], entry);
+            }
+            else if(epsilon_2 <= threshold2)
+            {
+                index = place_entry(hash_1, currentPartition, partition_capacities[currentPartition], entry);
+            }
+
+            update_currentPartition();
+            return index;
         };
 
-        size_t insert_common(const Entry& entry) requires (!std::is_same_v<ResizeStrategy, NoResize>)
+        size_t insert_common(Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
         {
-            return npos;
+            size_t index = insert_internal(entry);
+            return index;
         }
 
-        size_t insert_common(const Entry& entry) requires (std::is_same_v<ResizeStrategy, NoResize>)
+        size_t insert_common(Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
-            return npos;
+            size_t index = insert_internal(entry);
+            
+            while(index == npos)
+            {
+                rehash_internal(ResizeStrategy::increase(capacity));   
+                index = insert_internal(entry);
+            }
+
+            return index;
         }
 
     public:
@@ -136,10 +241,12 @@ class ElasticTable
                 {
                     table.capacity = capacity;
                     table.partitionsCount = MathUtil::ceil_log2(table.capacity);
-                    
-                    table.hashFunctions = table.family.constructFunctions(std::vector<unsigned int>(partitionsCount, 0));
-                    Partitioning::compute_halfing_partition_sizes(capacity, partitionsCount, partition_sizes);
-                    Partitioning::computePartitionBoundaries(partition_sizes, start_indices, end_indices);
+                    table.partition_sizes.resize(table.partitionsCount);
+                    table.size = 0;
+                    table.currentPartition = 0;
+                    table.hashFunctions = table.family.constructFunctions(std::vector<unsigned int>(table.partitionsCount, 0));
+                    Partitioning::compute_halfing_partition_sizes(table.capacity, table.partitionsCount, table.partition_capacities);
+                    Partitioning::computePartitionBoundaries(table.partition_capacities, table.start_indices, table.end_indices);
                     table.array = array;
                 }
         };
@@ -155,12 +262,13 @@ class ElasticTable
             hashFunctions(family.constructFunctions(seeds)),
             rehashAccess(*this)
         {
+            partition_capacities.reserve(64);
             partition_sizes.reserve(64);
             start_indices.reserve(64);
             end_indices.reserve(64);
 
-            Partitioning::compute_halfing_partition_sizes(capacity, partitionsCount, partition_sizes);
-            Partitioning::computePartitionBoundaries(partition_sizes, start_indices, end_indices);
+            Partitioning::compute_halfing_partition_sizes(capacity, partitionsCount, partition_capacities);
+            Partitioning::computePartitionBoundaries(partition_capacities, start_indices, end_indices);
         }
 
         ElasticTable() : ElasticTable(101, std::vector<unsigned int>(7,0)) {}
@@ -197,11 +305,46 @@ class ElasticTable
 
         size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
         {
-            return npos;            
+            size_t index = contains_internal(key);
+            if(index != npos)
+            {
+                array[index].state = BucketState::DELETED;
+                size_t subarray = 0;
+                for(size_t i = 0; i < partitionsCount ; i++)
+                {
+                    if(start_indices[i] <= index && index < end_indices[i])
+                    {
+                        partition_sizes[i]--;
+                        break;
+                    }
+                }
+            }
+            return index;            
         }       
 
         size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
         {
-            return npos;
+            size_t index = contains_internal(key);
+            if(index != npos)
+            {
+                array[index].state = BucketState::DELETED;
+                size_t subarray = 0;
+                for(size_t i = 0; i < partitionsCount ; i++)
+                {
+                    if(start_indices[i] <= index && index < end_indices[i])
+                    {
+                        partition_sizes[i]--;
+                        break;
+                    }
+                }
+
+                if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                {
+                    rehash_internal(ResizeStrategy::decrease(capacity));   
+                }
+
+            }
+
+            return index; 
         } 
 };

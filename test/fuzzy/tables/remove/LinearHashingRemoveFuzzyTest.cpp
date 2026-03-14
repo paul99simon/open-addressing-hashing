@@ -6,7 +6,7 @@
 #include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
-using Probe = LinearProbing<1>;
+using Probe = LinearProbing;
 using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
 using HashTable = OpenAdressingTable<int, void, HashFamily, Probe, ResizeStrategy>;
 

@@ -28,7 +28,7 @@ template<
     typename Key,
     typename Value,
     typename HashFamily = StdHashFamily<Key>,
-    typename ProbingStrategy = LinearProbing<1>,
+    typename ProbingStrategy = LinearProbing,
     typename ResizeStrategy = NoResize>
 requires
     std::equality_comparable<Key> &&

@@ -6,9 +6,8 @@
 #include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using HashFamily = TabulationHashFamily<int>;
-using Probe = PrimeDoubleProbing<7>;
 using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
-using HashTable = ElasticTable<int, int, 25, HashFamily, Probe, ResizeStrategy>;
+using HashTable = ElasticTable<int, int, 4, 4, HashFamily, ResizeStrategy>;
 
 int main(int argc, char** argv)
 {

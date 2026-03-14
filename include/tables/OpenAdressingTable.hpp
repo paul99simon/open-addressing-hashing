@@ -28,7 +28,7 @@ template<
     typename Key,
     typename Value = void,
     typename HashFamily = StdHashFamily<Key>,
-    typename ProbingStrategy = LinearProbing<1>,
+    typename ProbingStrategy = LinearProbing,
     typename ResizeStrategy = NoResize,
     bool Analyzable = false>
 requires
