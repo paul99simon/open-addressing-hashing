@@ -11,13 +11,12 @@
 #include "rehashStrategies/RehashStrategyConcept.hpp"
 #include "resizeStrategies/ResizeStrategyConcept.hpp"
 
+#include "bucket/BucketState.hpp"
 #include "entry/Entry.hpp"
 #include "hashing/TabulationHashFamily.hpp"
 #include "insertStrategies/CuckooRandomWalkInsert.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
-
-enum BucketState {EMPTY, OCCUPIED};
 
 template<typename Key, typename Value>
 requires std::equality_comparable<Key>

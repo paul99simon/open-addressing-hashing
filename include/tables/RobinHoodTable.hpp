@@ -2,25 +2,25 @@
 
 #include <cstddef>
 #include <optional>
+#include <span>
 
 #include "hashing/HashFamilyConcept.hpp"
 #include "probingStrategies/ProbingStrategyConcept.hpp"
 #include "rehashStrategies/RehashStrategyConcept.hpp"
 #include "resizeStrategies/ResizeStrategyConcept.hpp"
 
+#include "bucket/BucketState.hpp"
 #include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
 #include "probingStrategies/LinearProbingStrategy.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
 
-enum BucketState {EMPTY, OCCUPIED, DELETED};
-
 template<typename Key, typename Value>
 struct Bucket
 {
     Entry<Key, Value> entry;
-    size_t probeCount = 0;
+    size_t probeComplexity = 0;
     BucketState state = BucketState::EMPTY;
 };
 
@@ -29,7 +29,8 @@ template<
     typename Value,
     typename HashFamily = StdHashFamily<Key>,
     typename ProbingStrategy = LinearProbing,
-    typename ResizeStrategy = NoResize>
+    typename ResizeStrategy = NoResize,
+    bool Analyzable = true>
 requires
     std::equality_comparable<Key> &&
     HashFamilyConcept<HashFamily, Key> &&
@@ -76,7 +77,7 @@ class RobinHoodTable
                 if(bucket.state == BucketState::DELETED) continue; 
                 if(bucket.state == BucketState::EMPTY) break;
                 if(bucket.entry.key == key) return index;
-                if(bucket.probeCount < i) return npos;
+                if(bucket.probeComplexity < i) return npos;
             }
             return npos;
         }
@@ -99,9 +100,9 @@ class RobinHoodTable
                         currentBucket.entry = entry;
                         return index;
                     }
-                    if(currentBucket.probeCount < i)
+                    if(currentBucket.probeComplexity < i)
                     {   
-                        std::swap(currentBucket.probeCount, i);
+                        std::swap(currentBucket.probeComplexity, i);
                         std::swap(currentBucket.entry, entry);
                         hash = hashFunction(entry.key);
                     }
@@ -110,7 +111,7 @@ class RobinHoodTable
                 {
                     currentBucket.entry = entry;
                     currentBucket.state = BucketState::OCCUPIED;
-                    currentBucket.probeCount = i;
+                    currentBucket.probeComplexity = i;
                     return index;
                 }
                 i++;
@@ -148,6 +149,7 @@ class RobinHoodTable
 
     public:
 
+        using bucket_type = Bucket;
         using key_type = Key;
         using value_type = Value;
         using entry_type = Entry;
@@ -256,4 +258,11 @@ class RobinHoodTable
             size_t index = contains_internal(key);
             return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
         }
+
+        std::span<const Bucket> getArray() const requires Analyzable
+        {   
+            return {array, capacity};
+        }
+
+
 };

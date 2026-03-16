@@ -9,14 +9,12 @@
 #include "rehashStrategies/RehashStrategyConcept.hpp"
 #include "resizeStrategies/ResizeStrategyConcept.hpp"
 
-
+#include "bucket/BucketState.hpp"
 #include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
 #include "util/Neighborhood.hpp"
-
-enum BucketState {EMPTY, OCCUPIED};
 
 template<typename Key, typename Value, size_t NeighborhoodSize>
 requires std::equality_comparable<Key>

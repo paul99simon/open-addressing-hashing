@@ -16,14 +16,13 @@
 #include "rehashStrategies/RehashStrategyConcept.hpp"
 #include "resizeStrategies/ResizeStrategyConcept.hpp"
 
+#include "bucket/BucketState.hpp"
 #include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
 #include "probingStrategies/ElasticProbingStrategy.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
 #include "util/Neighborhood.hpp"
-
-enum BucketState {EMPTY, OCCUPIED, DELETED};
 
 template<typename Key, typename Value>
 struct Bucket

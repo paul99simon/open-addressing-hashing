@@ -8,15 +8,13 @@
 #include "rehashStrategies/RehashStrategyConcept.hpp"
 #include "resizeStrategies/ResizeStrategyConcept.hpp"
 
+#include "bucket/BucketState.hpp"
 #include "entry/Entry.hpp"
 #include "hashing/StdHashFamily.hpp"
 #include "probingStrategies/LinearProbingStrategy.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
-#include "benchmark/analyzer/AnalysisResult.hpp"
 
-enum BucketState {EMPTY, OCCUPIED, DELETED};
-    
 template<typename Key, typename Value>
 struct Bucket
 {
@@ -246,21 +244,5 @@ class OpenAdressingTable
         {
             size_t index = contains_internal(key);
             return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
-        }
-
-        AnalysisResult getResult() const requires (Analyzable)
-        {
-            size_t totalKeys = 0;
-            size_t totalProbes = 0;
-            size_t totalCollissions = 0;
-            size_t maxProbes = 0;
-
-            return AnalysisResult
-            {
-            .totalKeys = size,
-            .totalProbes = 0,
-            .totalCollissions = 0,
-            .maxProbes = 0
-            };
         }
 };
