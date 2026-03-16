@@ -196,3 +196,31 @@ set_tests_properties(elasticHashingInsertUnitTestP_9657    PROPERTIES LABELS "el
 set_tests_properties(elasticHashingInsertUnitTestP_78666   PROPERTIES LABELS "elastic;insert;unit;small")
 set_tests_properties(elasticHashingInsertUnitTestP_665025  PROPERTIES LABELS "elastic;insert;unit;stress")
 set_tests_properties(elasticHashingInsertUnitTestP_5762684 PROPERTIES LABELS "elastic;insert;unit;stress")
+
+
+add_executable(uniformHashingInsertUnitTest UniformHashingInsertUnitTest.cpp)
+
+target_include_directories(uniformHashingInsertUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingInsertUnitTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingInsertUnitTestP_29      COMMAND uniformHashingInsertUnitTest -n 101       -l 0.7 -s 42)
+add_test(NAME uniformHashingInsertUnitTestP_179     COMMAND uniformHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
+add_test(NAME uniformHashingInsertUnitTestP_1254    COMMAND uniformHashingInsertUnitTest -n 10007     -l 0.7 -s 42)
+add_test(NAME uniformHashingInsertUnitTestP_9657    COMMAND uniformHashingInsertUnitTest -n 100003    -l 0.7 -s 42)
+add_test(NAME uniformHashingInsertUnitTestP_78666   COMMAND uniformHashingInsertUnitTest -n 1000003   -l 0.7 -s 42)
+add_test(NAME uniformHashingInsertUnitTestP_665025  COMMAND uniformHashingInsertUnitTest -n 10000019  -l 0.7 -s 42)
+add_test(NAME uniformHashingInsertUnitTestP_5762684 COMMAND uniformHashingInsertUnitTest -n 100000007 -l 0.7 -s 42)
+
+set_tests_properties(uniformHashingInsertUnitTestP_29      PROPERTIES LABELS "uniform;insert;unit;small")
+set_tests_properties(uniformHashingInsertUnitTestP_179     PROPERTIES LABELS "uniform;insert;unit;small")
+set_tests_properties(uniformHashingInsertUnitTestP_1254    PROPERTIES LABELS "uniform;insert;unit;small")
+set_tests_properties(uniformHashingInsertUnitTestP_9657    PROPERTIES LABELS "uniform;insert;unit;small")
+set_tests_properties(uniformHashingInsertUnitTestP_78666   PROPERTIES LABELS "uniform;insert;unit;small")
+set_tests_properties(uniformHashingInsertUnitTestP_665025  PROPERTIES LABELS "uniform;insert;unit;stress")
+set_tests_properties(uniformHashingInsertUnitTestP_5762684 PROPERTIES LABELS "uniform;insert;unit;stress")

@@ -192,3 +192,30 @@ set_tests_properties(elasticHashingFindFuzzyTestP_9657    PROPERTIES LABELS "ela
 set_tests_properties(elasticHashingFindFuzzyTestP_78666   PROPERTIES LABELS "elastic;find;fuzzy;small")
 set_tests_properties(elasticHashingFindFuzzyTestP_665025  PROPERTIES LABELS "elastic;find;fuzzy;stress")
 set_tests_properties(elasticHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "elastic;find;fuzzy;stress")
+
+add_executable(uniformHashingFindFuzzyTest UniformHashingFindFuzzyTest.cpp)
+
+target_include_directories(uniformHashingFindFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingFindFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingFindFuzzyTestP_29      COMMAND uniformHashingFindFuzzyTest -n 101       -p 0.5)
+add_test(NAME uniformHashingFindFuzzyTestP_179     COMMAND uniformHashingFindFuzzyTest -n 1009      -p 0.5)
+add_test(NAME uniformHashingFindFuzzyTestP_1254    COMMAND uniformHashingFindFuzzyTest -n 10007     -p 0.5)
+add_test(NAME uniformHashingFindFuzzyTestP_9657    COMMAND uniformHashingFindFuzzyTest -n 100003    -p 0.5)
+add_test(NAME uniformHashingFindFuzzyTestP_78666   COMMAND uniformHashingFindFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME uniformHashingFindFuzzyTestP_665025  COMMAND uniformHashingFindFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME uniformHashingFindFuzzyTestP_5762684 COMMAND uniformHashingFindFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(uniformHashingFindFuzzyTestP_29      PROPERTIES LABELS "uniform;find;fuzzy;small")
+set_tests_properties(uniformHashingFindFuzzyTestP_179     PROPERTIES LABELS "uniform;find;fuzzy;small")
+set_tests_properties(uniformHashingFindFuzzyTestP_1254    PROPERTIES LABELS "uniform;find;fuzzy;small")
+set_tests_properties(uniformHashingFindFuzzyTestP_9657    PROPERTIES LABELS "uniform;find;fuzzy;small")
+set_tests_properties(uniformHashingFindFuzzyTestP_78666   PROPERTIES LABELS "uniform;find;fuzzy;small")
+set_tests_properties(uniformHashingFindFuzzyTestP_665025  PROPERTIES LABELS "uniform;find;fuzzy;stress")
+set_tests_properties(uniformHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "uniform;find;fuzzy;stress")

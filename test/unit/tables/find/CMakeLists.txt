@@ -192,3 +192,30 @@ set_tests_properties(elasticHashingFindUnitTestP_9657    PROPERTIES LABELS "elas
 set_tests_properties(elasticHashingFindUnitTestP_78666   PROPERTIES LABELS "elastic;find;unit;small")
 set_tests_properties(elasticHashingFindUnitTestP_665025  PROPERTIES LABELS "elastic;find;unit;stress")
 set_tests_properties(elasticHashingFindUnitTestP_5762684 PROPERTIES LABELS "elastic;find;unit;stress")
+
+add_executable(uniformHashingFindUnitTest UniformHashingFindUnitTest.cpp)
+
+target_include_directories(uniformHashingFindUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingFindUnitTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingFindUnitTestP_29      COMMAND uniformHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingFindUnitTestP_179     COMMAND uniformHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingFindUnitTestP_1254    COMMAND uniformHashingFindUnitTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingFindUnitTestP_9657    COMMAND uniformHashingFindUnitTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingFindUnitTestP_78666   COMMAND uniformHashingFindUnitTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingFindUnitTestP_665025  COMMAND uniformHashingFindUnitTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingFindUnitTestP_5762684 COMMAND uniformHashingFindUnitTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(uniformHashingFindUnitTestP_29      PROPERTIES LABELS "uniform;find;unit;small")
+set_tests_properties(uniformHashingFindUnitTestP_179     PROPERTIES LABELS "uniform;find;unit;small")
+set_tests_properties(uniformHashingFindUnitTestP_1254    PROPERTIES LABELS "uniform;find;unit;small")
+set_tests_properties(uniformHashingFindUnitTestP_9657    PROPERTIES LABELS "uniform;find;unit;small")
+set_tests_properties(uniformHashingFindUnitTestP_78666   PROPERTIES LABELS "uniform;find;unit;small")
+set_tests_properties(uniformHashingFindUnitTestP_665025  PROPERTIES LABELS "uniform;find;unit;stress")
+set_tests_properties(uniformHashingFindUnitTestP_5762684 PROPERTIES LABELS "uniform;find;unit;stress")

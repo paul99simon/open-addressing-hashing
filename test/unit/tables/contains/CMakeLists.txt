@@ -190,3 +190,30 @@ set_tests_properties(elasticHashingContainsUnitTestP_9657    PROPERTIES LABELS "
 set_tests_properties(elasticHashingContainsUnitTestP_78666   PROPERTIES LABELS "elastic;contains;unit;small")
 set_tests_properties(elasticHashingContainsUnitTestP_665025  PROPERTIES LABELS "elastic;contains;unit;stress")
 set_tests_properties(elasticHashingContainsUnitTestP_5762684 PROPERTIES LABELS "elastic;contains;unit;stress")
+
+add_executable(uniformHashingContainsUnitTest UniformHashingContainsUnitTest.cpp)
+
+target_include_directories(uniformHashingContainsUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingContainsUnitTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingContainsUnitTestP_29      COMMAND uniformHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingContainsUnitTestP_179     COMMAND uniformHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingContainsUnitTestP_1254    COMMAND uniformHashingContainsUnitTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingContainsUnitTestP_9657    COMMAND uniformHashingContainsUnitTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingContainsUnitTestP_78666   COMMAND uniformHashingContainsUnitTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingContainsUnitTestP_665025  COMMAND uniformHashingContainsUnitTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingContainsUnitTestP_5762684 COMMAND uniformHashingContainsUnitTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(uniformHashingContainsUnitTestP_29      PROPERTIES LABELS "uniform;contains;unit;small")
+set_tests_properties(uniformHashingContainsUnitTestP_179     PROPERTIES LABELS "uniform;contains;unit;small")
+set_tests_properties(uniformHashingContainsUnitTestP_1254    PROPERTIES LABELS "uniform;contains;unit;small")
+set_tests_properties(uniformHashingContainsUnitTestP_9657    PROPERTIES LABELS "uniform;contains;unit;small")
+set_tests_properties(uniformHashingContainsUnitTestP_78666   PROPERTIES LABELS "uniform;contains;unit;small")
+set_tests_properties(uniformHashingContainsUnitTestP_665025  PROPERTIES LABELS "uniform;contains;unit;stress")
+set_tests_properties(uniformHashingContainsUnitTestP_5762684 PROPERTIES LABELS "uniform;contains;unit;stress")

@@ -191,3 +191,30 @@ set_tests_properties(elasticHashingContainsFuzzyTestP_9657    PROPERTIES LABELS 
 set_tests_properties(elasticHashingContainsFuzzyTestP_78666   PROPERTIES LABELS "elastic;contains;fuzzy;small")
 set_tests_properties(elasticHashingContainsFuzzyTestP_665025  PROPERTIES LABELS "elastic;contains;fuzzy;stress")
 set_tests_properties(elasticHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "elastic;contains;fuzzy;stress")
+
+add_executable(uniformHashingContainsFuzzyTest UniformHashingContainsFuzzyTest.cpp)
+
+target_include_directories(uniformHashingContainsFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingContainsFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingContainsFuzzyTestP_29      COMMAND uniformHashingContainsFuzzyTest -n 101       -p 0.5)
+add_test(NAME uniformHashingContainsFuzzyTestP_179     COMMAND uniformHashingContainsFuzzyTest -n 1009      -p 0.5)
+add_test(NAME uniformHashingContainsFuzzyTestP_1254    COMMAND uniformHashingContainsFuzzyTest -n 10007     -p 0.5)
+add_test(NAME uniformHashingContainsFuzzyTestP_9657    COMMAND uniformHashingContainsFuzzyTest -n 100003    -p 0.5)
+add_test(NAME uniformHashingContainsFuzzyTestP_78666   COMMAND uniformHashingContainsFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME uniformHashingContainsFuzzyTestP_665025  COMMAND uniformHashingContainsFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME uniformHashingContainsFuzzyTestP_5762684 COMMAND uniformHashingContainsFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(uniformHashingContainsFuzzyTestP_29      PROPERTIES LABELS "uniform;contains;fuzzy;small")
+set_tests_properties(uniformHashingContainsFuzzyTestP_179     PROPERTIES LABELS "uniform;contains;fuzzy;small")
+set_tests_properties(uniformHashingContainsFuzzyTestP_1254    PROPERTIES LABELS "uniform;contains;fuzzy;small")
+set_tests_properties(uniformHashingContainsFuzzyTestP_9657    PROPERTIES LABELS "uniform;contains;fuzzy;small")
+set_tests_properties(uniformHashingContainsFuzzyTestP_78666   PROPERTIES LABELS "uniform;contains;fuzzy;small")
+set_tests_properties(uniformHashingContainsFuzzyTestP_665025  PROPERTIES LABELS "uniform;contains;fuzzy;stress")
+set_tests_properties(uniformHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "uniform;contains;fuzzy;stress")

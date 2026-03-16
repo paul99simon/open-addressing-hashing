@@ -193,3 +193,30 @@ set_tests_properties(elasticHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "e
 set_tests_properties(elasticHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "elastic;remove;fuzzy;small")
 set_tests_properties(elasticHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "elastic;remove;fuzzy;stress")
 set_tests_properties(elasticHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "elastic;remove;fuzzy;stress")
+
+add_executable(uniformHashingRemoveFuzzyTest UniformHashingRemoveFuzzyTest.cpp)
+
+target_include_directories(uniformHashingRemoveFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingRemoveFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingRemoveFuzzyTestP_29      COMMAND uniformHashingRemoveFuzzyTest -n 101       -p 0.5)
+add_test(NAME uniformHashingRemoveFuzzyTestP_179     COMMAND uniformHashingRemoveFuzzyTest -n 1009      -p 0.5)
+add_test(NAME uniformHashingRemoveFuzzyTestP_1254    COMMAND uniformHashingRemoveFuzzyTest -n 10007     -p 0.5)
+add_test(NAME uniformHashingRemoveFuzzyTestP_9657    COMMAND uniformHashingRemoveFuzzyTest -n 100003    -p 0.5)
+add_test(NAME uniformHashingRemoveFuzzyTestP_78666   COMMAND uniformHashingRemoveFuzzyTest -n 1000003   -p 0.5)
+add_test(NAME uniformHashingRemoveFuzzyTestP_665025  COMMAND uniformHashingRemoveFuzzyTest -n 10000019  -p 0.5)
+add_test(NAME uniformHashingRemoveFuzzyTestP_5762684 COMMAND uniformHashingRemoveFuzzyTest -n 100000007 -p 0.5)
+
+set_tests_properties(uniformHashingRemoveFuzzyTestP_29      PROPERTIES LABELS "uniform;remove;fuzzy;small")
+set_tests_properties(uniformHashingRemoveFuzzyTestP_179     PROPERTIES LABELS "uniform;remove;fuzzy;small")
+set_tests_properties(uniformHashingRemoveFuzzyTestP_1254    PROPERTIES LABELS "uniform;remove;fuzzy;small")
+set_tests_properties(uniformHashingRemoveFuzzyTestP_9657    PROPERTIES LABELS "uniform;remove;fuzzy;small")
+set_tests_properties(uniformHashingRemoveFuzzyTestP_78666   PROPERTIES LABELS "uniform;remove;fuzzy;small")
+set_tests_properties(uniformHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "uniform;remove;fuzzy;stress")
+set_tests_properties(uniformHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "uniform;remove;fuzzy;stress")

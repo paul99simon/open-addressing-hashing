@@ -194,3 +194,30 @@ set_tests_properties(elasticHashingInsertFuzzyTestP_9657    PROPERTIES LABELS "e
 set_tests_properties(elasticHashingInsertFuzzyTestP_78666   PROPERTIES LABELS "elastic;insert;fuzzy;small")
 set_tests_properties(elasticHashingInsertFuzzyTestP_665025  PROPERTIES LABELS "elastic;insert;fuzzy;stress")
 set_tests_properties(elasticHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "elastic;insert;fuzzy;stress")
+
+add_executable(uniformHashingInsertFuzzyTest UniformHashingInsertFuzzyTest.cpp)
+
+target_include_directories(uniformHashingInsertFuzzyTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingInsertFuzzyTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingInsertFuzzyTestP_29      COMMAND uniformHashingInsertFuzzyTest -n 101       )
+add_test(NAME uniformHashingInsertFuzzyTestP_179     COMMAND uniformHashingInsertFuzzyTest -n 1009      )
+add_test(NAME uniformHashingInsertFuzzyTestP_1254    COMMAND uniformHashingInsertFuzzyTest -n 10007     )
+add_test(NAME uniformHashingInsertFuzzyTestP_9657    COMMAND uniformHashingInsertFuzzyTest -n 100003    )
+add_test(NAME uniformHashingInsertFuzzyTestP_78666   COMMAND uniformHashingInsertFuzzyTest -n 1000003   )
+add_test(NAME uniformHashingInsertFuzzyTestP_665025  COMMAND uniformHashingInsertFuzzyTest -n 10000019  )
+add_test(NAME uniformHashingInsertFuzzyTestP_5762684 COMMAND uniformHashingInsertFuzzyTest -n 100000007 )
+
+set_tests_properties(uniformHashingInsertFuzzyTestP_29      PROPERTIES LABELS "uniform;insert;fuzzy;small")
+set_tests_properties(uniformHashingInsertFuzzyTestP_179     PROPERTIES LABELS "uniform;insert;fuzzy;small")
+set_tests_properties(uniformHashingInsertFuzzyTestP_1254    PROPERTIES LABELS "uniform;insert;fuzzy;small")
+set_tests_properties(uniformHashingInsertFuzzyTestP_9657    PROPERTIES LABELS "uniform;insert;fuzzy;small")
+set_tests_properties(uniformHashingInsertFuzzyTestP_78666   PROPERTIES LABELS "uniform;insert;fuzzy;small")
+set_tests_properties(uniformHashingInsertFuzzyTestP_665025  PROPERTIES LABELS "uniform;insert;fuzzy;stress")
+set_tests_properties(uniformHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "uniform;insert;fuzzy;stress")

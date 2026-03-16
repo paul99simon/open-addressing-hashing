@@ -196,3 +196,30 @@ set_tests_properties(elasticHashingRemoveUnitTestP_9657    PROPERTIES LABELS "el
 set_tests_properties(elasticHashingRemoveUnitTestP_78666   PROPERTIES LABELS "elastic;remove;unit;small")
 set_tests_properties(elasticHashingRemoveUnitTestP_665025  PROPERTIES LABELS "elastic;remove;unit;stress")
 set_tests_properties(elasticHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "elastic;remove;unit;stress")
+
+add_executable(uniformHashingRemoveUnitTest UniformHashingRemoveUnitTest.cpp)
+
+target_include_directories(uniformHashingRemoveUnitTest PRIVATE
+                ${CMAKE_SOURCE_DIR}/include
+                )
+
+target_link_libraries(uniformHashingRemoveUnitTest
+    PRIVATE
+        absl::hash
+)
+
+add_test(NAME uniformHashingRemoveUnitTestP_29      COMMAND uniformHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingRemoveUnitTestP_179     COMMAND uniformHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingRemoveUnitTestP_1254    COMMAND uniformHashingRemoveUnitTest -n 10007     -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingRemoveUnitTestP_9657    COMMAND uniformHashingRemoveUnitTest -n 100003    -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingRemoveUnitTestP_78666   COMMAND uniformHashingRemoveUnitTest -n 1000003   -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingRemoveUnitTestP_665025  COMMAND uniformHashingRemoveUnitTest -n 10000019  -l 0.7 -p 0.5 -s 42)
+add_test(NAME uniformHashingRemoveUnitTestP_5762684 COMMAND uniformHashingRemoveUnitTest -n 100000007 -l 0.7 -p 0.5 -s 42)
+
+set_tests_properties(uniformHashingRemoveUnitTestP_29      PROPERTIES LABELS "uniform;remove;unit;small")
+set_tests_properties(uniformHashingRemoveUnitTestP_179     PROPERTIES LABELS "uniform;remove;unit;small")
+set_tests_properties(uniformHashingRemoveUnitTestP_1254    PROPERTIES LABELS "uniform;remove;unit;small")
+set_tests_properties(uniformHashingRemoveUnitTestP_9657    PROPERTIES LABELS "uniform;remove;unit;small")
+set_tests_properties(uniformHashingRemoveUnitTestP_78666   PROPERTIES LABELS "uniform;remove;unit;small")
+set_tests_properties(uniformHashingRemoveUnitTestP_665025  PROPERTIES LABELS "uniform;remove;unit;stress")
+set_tests_properties(uniformHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "uniform;remove;unit;stress")
