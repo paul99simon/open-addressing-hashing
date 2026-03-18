@@ -4,8 +4,42 @@
 #include <cstddef>
 #include <bit>
 
+#include <boost/multiprecision/cpp_int.hpp>
+
 namespace MathUtil
 {
+    boost::multiprecision::cpp_int elastic_hashing_probe_complexity(size_t i, size_t j)
+    {
+        using boost::multiprecision::cpp_int;
+
+        cpp_int probeComplexity = 1;
+
+        size_t bits_i = sizeof(size_t) * 8 - std::countl_zero(i);
+        size_t bits_j = sizeof(size_t) * 8 - std::countl_zero(j);
+        
+        if (i == 0) bits_i = 1;
+        if (j == 0) bits_j = 1;
+
+        for(int k = bits_j; k >= 0; k--)
+        {
+            probeComplexity <<= 1;
+            probeComplexity |= 1;
+
+            probeComplexity <<= 1;
+            probeComplexity |= (j >> k) & 1;
+        }
+
+        probeComplexity <<= 1;
+
+        for (int k = bits_i - 1; k >= 0; --k)
+        {
+            probeComplexity <<= 1;
+            probeComplexity |= (i >> k) & 1;
+        }
+
+        return probeComplexity;
+    }
+
     static size_t floor_log2(size_t n)
     {
         if(n <= 1) return 0;

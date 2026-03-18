@@ -16,12 +16,23 @@
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
 
+template<typename Key, typename Value, bool Analyzable> struct Bucket;
+
 template<typename Key, typename Value>
-struct Bucket
+struct Bucket<Key, Value, false>
 {
     Entry<Key, Value> entry;
-    size_t probeComplexity = 0;
     BucketState state = BucketState::EMPTY;
+    size_t probeComplexity = 0;
+};
+
+template<typename Key, typename Value>
+struct Bucket<Key, Value, true>
+{
+    Entry<Key, Value> entry;
+    BucketState state = BucketState::EMPTY;
+    size_t probeComplexity = 0;
+    size_t getInsertionTries() const {return probeComplexity;}
 };
 
 template<
@@ -30,7 +41,7 @@ template<
     typename HashFamily = StdHashFamily<Key>,
     typename ProbingStrategy = LinearProbing,
     typename ResizeStrategy = NoResize,
-    bool Analyzable = true>
+    bool Analyzable = false>
 requires
     std::equality_comparable<Key> &&
     HashFamilyConcept<HashFamily, Key> &&
@@ -40,7 +51,7 @@ class RobinHoodTable
 {
     private:
         using Entry = ::Entry<Key, Value>;
-        using Bucket = ::Bucket<Key, Value>;
+        using Bucket = ::Bucket<Key, Value, Analyzable>;
         using HashFunction = HashFamily::hash_type;
         using RehashStrategy = LinearScanRehashStrategy;
 

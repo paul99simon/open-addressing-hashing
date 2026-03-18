@@ -5,8 +5,9 @@
 #include <utility>
 #include <bit>
 #include <vector>
+#include <span>
 
-#include <iostream>
+#include <boost/multiprecision/cpp_int.hpp>
 
 #include "util/MathUtil.hpp"
 #include "util/Partitioning.hpp"
@@ -24,11 +25,24 @@
 #include "resizeStrategies/NoResize.hpp"
 #include "util/Neighborhood.hpp"
 
+template<typename Key, typename Value, bool Analyzable> struct Bucket;
+
 template<typename Key, typename Value>
-struct Bucket
+struct Bucket<Key, Value, false>
 {
     Entry<Key, Value> entry;
     BucketState state = BucketState::EMPTY;
+};
+
+template<typename Key, typename Value>
+struct Bucket<Key, Value, true>
+{
+    Entry<Key, Value> entry;
+    BucketState state = BucketState::EMPTY;
+    size_t insertionTries;
+    boost::multiprecision::cpp_int probeComplexity = 0;
+
+    size_t getInsertionTries() const {return insertionTries;}
 };
 
 template <
@@ -37,7 +51,8 @@ template <
     size_t DeltaInverse = 4,
     size_t C = 4,
     typename HashFamily = StdHashFamily<Key>,
-    typename ResizeStrategy = NoResize
+    typename ResizeStrategy = NoResize,
+    bool Analyzable = false
 >
 requires
     std::equality_comparable<Key> &&
@@ -46,8 +61,8 @@ requires
 class ElasticTable
 {
     private:
+        using Bucket = ::Bucket<Key, Value, Analyzable>;
         using Entry = ::Entry<Key, Value>;
-        using Bucket = ::Bucket<Key, Value>;
         using ProbingStrategy = ElasticProbing;
         using HashFunction = HashFamily::hash_type;
         using RehashStrategy = LinearScanRehashStrategy;
@@ -104,24 +119,6 @@ class ElasticTable
             return npos;
         }
 
-        size_t place_entry(size_t hash_i, size_t i, size_t probeBound, const Entry& entry)
-        {
-            for(size_t j = 0; j < probeBound ; j++)
-            {
-                size_t index = probingStrategy(hash_i, i, j,start_indices, partition_capacities);
-                
-                if(array[index].state != BucketState::OCCUPIED)
-                {
-                    array[index].entry = entry;
-                    array[index].state = OCCUPIED;
-                    partition_sizes[i]++;
-                    size++;
-                    return index;
-                }
-            }
-            return npos;
-        }
-
         void update_currentPartition()
         {
             size_t targetFill = (currentPartition == 0)
@@ -134,7 +131,98 @@ class ElasticTable
             }
         }
 
-        size_t insert_internal(const Entry& entry)
+        size_t place_entry(size_t hash_i, size_t i, size_t probeBound, const Entry& entry, size_t& insertionTries) requires Analyzable
+        {
+            for(size_t j = 0; j < probeBound ; j++)
+            {
+                size_t index = probingStrategy(hash_i, i, j,start_indices, partition_capacities);
+                
+                if(array[index].state != BucketState::OCCUPIED)
+                {
+                    array[index].entry = entry;
+                    array[index].probeComplexity = MathUtil::elastic_hashing_probe_complexity(i, j);
+                    array[index].insertionTries = insertionTries;
+                    array[index].state = BucketState::OCCUPIED;
+                    partition_sizes[i]++;
+                    size++;
+                    return index;
+                }
+
+                insertionTries++;
+            }
+            return npos;
+        }
+
+        size_t place_entry(size_t hash_i, size_t i, size_t probeBound, const Entry& entry) requires (! Analyzable)
+        {
+            for(size_t j = 0; j < probeBound ; j++)
+            {
+                size_t index = probingStrategy(hash_i, i, j,start_indices, partition_capacities);
+                
+                if(array[index].state != BucketState::OCCUPIED)
+                {
+                    array[index].entry = entry;
+                    array[index].state = BucketState::OCCUPIED;
+                    partition_sizes[i]++;
+                    size++;
+                    return index;
+                }
+            }
+            return npos;
+        }
+
+        size_t insert_internal(const Entry& entry) requires Analyzable
+        {
+            if(currentPartition == partitionsCount -1) return npos;
+
+            size_t index = contains_internal(entry.key);
+
+            if(index != npos)
+            {
+                array[index].entry = entry;
+                return index;
+            }
+           
+            size_t insertionTries = 0;
+            size_t hash_1 = hashFunctions[currentPartition](entry.key);
+            
+            if(partition_sizes[0] < ((partition_capacities[0] * 3) / 4))
+            {
+                return place_entry(hash_1, 0, partition_capacities[0], entry, insertionTries);
+            }
+
+            size_t hash_2 = hashFunctions[currentPartition+1](entry.key);
+            
+            size_t epsilon_1 = partition_capacities[currentPartition] - partition_sizes[currentPartition]; 
+            size_t epsilon_2 = partition_capacities[currentPartition + 1] - partition_sizes[currentPartition + 1];
+
+            size_t threshold1 = partition_capacities[currentPartition] >> (DeltaInverse + 1);
+            size_t threshold2 = partition_capacities[currentPartition + 1] >> 2;
+
+            if( epsilon_1 > threshold1 && epsilon_2 > threshold2)
+            {
+                size_t probeBound = ElasticProbing::probeBound(C, epsilon_1, partition_capacities[currentPartition], DeltaInverse);
+                index = place_entry(hash_1, currentPartition, probeBound, entry, insertionTries);
+
+                if(index == npos)
+                {
+                    index = place_entry(hash_2, currentPartition + 1, partition_capacities[currentPartition + 1], entry, insertionTries);
+                }
+            }
+            else if (epsilon_1 <= threshold1)
+            {
+                index = place_entry(hash_2, currentPartition + 1, partition_capacities[currentPartition + 1], entry, insertionTries);
+            }
+            else if(epsilon_2 <= threshold2)
+            {
+                index = place_entry(hash_1, currentPartition, partition_capacities[currentPartition], entry, insertionTries);
+            }
+
+            update_currentPartition();
+            return index;
+        };
+
+        size_t insert_internal(const Entry& entry) requires (! Analyzable)
         {
             if(currentPartition == partitionsCount -1) return npos;
 
@@ -204,6 +292,7 @@ class ElasticTable
         }
 
     public:
+        using bucket_type = Bucket;
         using key_type = Key;
         using value_type = Value;
         using entry_type = Entry;
@@ -278,6 +367,7 @@ class ElasticTable
 
         size_t getCapacity() const {return capacity;}
 
+
         size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
         {
             Entry entry {key};
@@ -346,4 +436,9 @@ class ElasticTable
 
             return index; 
         } 
+
+        std::span<const Bucket> getArray() const requires Analyzable
+        {
+            return std::span<const Bucket>(array, capacity);
+        }
 };

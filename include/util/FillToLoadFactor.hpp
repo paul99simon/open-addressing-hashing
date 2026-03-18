@@ -3,13 +3,16 @@
 #include <cstddef>
 #include <cmath>
 #include <random>
+#include <typeinfo>
+#include <sstream>
 
+#include "util/TypeInfo.hpp"
 #include "util/UniqueRandomGenerator.hpp"
 #include "tables/SetConcept.hpp"
 
 template<typename HashTable>
 requires HashSetConcept<HashTable>
-size_t fillToLoadFactor(HashTable& table, double load_factor, size_t seed = 0)
+void fillToLoadFactor(HashTable& table, double load_factor, size_t seed = 0)
 {
     using Key = HashTable::key_type;
     static constexpr size_t  npos = static_cast<size_t>(-1);
@@ -24,9 +27,9 @@ size_t fillToLoadFactor(HashTable& table, double load_factor, size_t seed = 0)
         Key key = static_cast<Key>(generator.nextKey());
         if(table.insert(key) == npos)
         {
-            return npos;
+            std::ostringstream oss;
+            oss << "Insertion of the " << i << "th element " << key << " failed";
+            throw std::runtime_error(oss.str());
         }
     }
-
-    return 0;
 }

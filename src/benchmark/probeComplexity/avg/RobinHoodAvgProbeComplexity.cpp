@@ -1,5 +1,6 @@
 #include <iostream>
 
+#include "util/TypeInfo.hpp"
 #include "util/FillToLoadFactor.hpp"
 #include "util/userInput/InsertUserInput.hpp"
 #include "benchmark/probeComplexity/AverageProbeComplexity.hpp"
@@ -11,7 +12,8 @@
 
 using HashFamily = TabulationHashFamily<int>;
 using Probe = PrimeDoubleProbing<7>;
-using HashTable = RobinHoodTable<int, void, HashFamily, Probe, NoResize>;
+static constexpr bool Analyzable = true;
+using HashTable = RobinHoodTable<int, void, HashFamily, Probe, NoResize, Analyzable>;
 
 int main(int argc, char** argv)
 {
@@ -21,8 +23,7 @@ int main(int argc, char** argv)
         HashTable table = HashTable{userInput.capacity};
         fillToLoadFactor(table, userInput.loadFactor, userInput.seed);
         double result = avg_probeComplexity(table);
-
-        std::cout << result << "\n";
+        std::cout << type_name<HashTable>() << ";" << userInput.seed << ";" << table.getCapacity() << ";" << userInput.loadFactor << ";" << result << std::endl;
         return 0;
     }
     catch(const std::exception& e)

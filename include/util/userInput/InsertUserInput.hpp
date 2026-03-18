@@ -42,5 +42,10 @@ struct InsertUserInput
         {
             throw std::invalid_argument("Load factor must be in (0, 1)");
         }
+
+        if(seed == 0)
+        {
+            seed = std::random_device{}();
+        }
     }
 };

@@ -1,13 +1,16 @@
 add_executable(linearHashingFindFuzzyTest LinearHashingFindFuzzyTest.cpp)
 
 target_include_directories(linearHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 target_link_libraries(linearHashingFindFuzzyTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(linearHashingFindFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME linearHashingFindFuzzyTestP_29      COMMAND linearHashingFindFuzzyTest -n 101       -p 0.5)
 add_test(NAME linearHashingFindFuzzyTestP_179     COMMAND linearHashingFindFuzzyTest -n 1009      -p 0.5)
@@ -29,13 +32,16 @@ set_tests_properties(linearHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "line
 add_executable(quadraticHashingFindFuzzyTest QuadraticHashingFindFuzzyTest.cpp)
 
 target_include_directories(quadraticHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 target_link_libraries(quadraticHashingFindFuzzyTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(quadraticHashingFindFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME quadraticHashingFindFuzzyTestP_29      COMMAND quadraticHashingFindFuzzyTest -n 101       -p 0.5)
 add_test(NAME quadraticHashingFindFuzzyTestP_179     COMMAND quadraticHashingFindFuzzyTest -n 1009      -p 0.5)
@@ -56,14 +62,17 @@ set_tests_properties(quadraticHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "q
 
 add_executable(doubleHashingFindFuzzyTest DoubleHashingFindFuzzyTest.cpp)
 target_include_directories(doubleHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 # Assuming your executable/library is named HashTableTest
 target_link_libraries(doubleHashingFindFuzzyTest 
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(doubleHashingFindFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME doubleHashingFindFuzzyTestP_29      COMMAND doubleHashingFindFuzzyTest -n 101       -p 0.5) 
 add_test(NAME doubleHashingFindFuzzyTestP_179     COMMAND doubleHashingFindFuzzyTest -n 1009      -p 0.5)
@@ -84,14 +93,17 @@ set_tests_properties(doubleHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "doub
 
 add_executable(robinHoodHashingFindFuzzyTest RobinHoodHashingFindFuzzyTest.cpp)
 target_include_directories(robinHoodHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 # Assuming your executable/library is named HashTableTest
 target_link_libraries(robinHoodHashingFindFuzzyTest 
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(robinHoodHashingFindFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME robinHoodHashingFindFuzzyTestP_29      COMMAND robinHoodHashingFindFuzzyTest -n 101       -p 0.5) 
 add_test(NAME robinHoodHashingFindFuzzyTestP_179     COMMAND robinHoodHashingFindFuzzyTest -n 1009      -p 0.5)
@@ -112,14 +124,17 @@ set_tests_properties(robinHoodHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "r
 
 add_executable(hopScotchHashingFindFuzzyTest HopScotchHashingFindFuzzyTest.cpp)
 target_include_directories(hopScotchHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 # Assuming your executable/library is named HashTableTest
 target_link_libraries(hopScotchHashingFindFuzzyTest 
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(hopScotchHashingFindFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME hopScotchHashingFindFuzzyTestP_29      COMMAND hopScotchHashingFindFuzzyTest -n 101       -p 0.5) 
 add_test(NAME hopScotchHashingFindFuzzyTestP_179     COMMAND hopScotchHashingFindFuzzyTest -n 1009      -p 0.5)
@@ -140,14 +155,17 @@ set_tests_properties(hopScotchHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "h
 
 add_executable(cuckooHashingFindFuzzyTest CuckooHashingFindFuzzyTest.cpp)
 target_include_directories(cuckooHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 # Assuming your executable/library is named HashTableTest
 target_link_libraries(cuckooHashingFindFuzzyTest 
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(cuckooHashingFindFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME cuckooHashingFindFuzzyTestP_29      COMMAND cuckooHashingFindFuzzyTest -n 101       -p 0.5) 
 add_test(NAME cuckooHashingFindFuzzyTestP_179     COMMAND cuckooHashingFindFuzzyTest -n 1009      -p 0.5)
@@ -169,13 +187,16 @@ set_tests_properties(cuckooHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "cuck
 add_executable(elasticHashingFindFuzzyTest ElasticHashingFindFuzzyTest.cpp)
 
 target_include_directories(elasticHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 target_link_libraries(elasticHashingFindFuzzyTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(elasticHashingFindFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME elasticHashingFindFuzzyTestP_29      COMMAND elasticHashingFindFuzzyTest -n 101       -p 0.5)
 add_test(NAME elasticHashingFindFuzzyTestP_179     COMMAND elasticHashingFindFuzzyTest -n 1009      -p 0.5)
@@ -196,13 +217,16 @@ set_tests_properties(elasticHashingFindFuzzyTestP_5762684 PROPERTIES LABELS "ela
 add_executable(uniformHashingFindFuzzyTest UniformHashingFindFuzzyTest.cpp)
 
 target_include_directories(uniformHashingFindFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 target_link_libraries(uniformHashingFindFuzzyTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(uniformHashingFindFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME uniformHashingFindFuzzyTestP_29      COMMAND uniformHashingFindFuzzyTest -n 101       -p 0.5)
 add_test(NAME uniformHashingFindFuzzyTestP_179     COMMAND uniformHashingFindFuzzyTest -n 1009      -p 0.5)

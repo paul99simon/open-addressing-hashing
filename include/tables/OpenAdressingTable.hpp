@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <span>
 
 #include "hashing/HashFamilyConcept.hpp"
 #include "probingStrategies/ProbingStrategyConcept.hpp"
@@ -15,11 +16,23 @@
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
 
+template<typename Key, typename Value, bool Analyzable> struct Bucket;
+
 template<typename Key, typename Value>
-struct Bucket
+struct Bucket<Key, Value, false>
 {
     Entry<Key, Value> entry;
     BucketState state = BucketState::EMPTY;
+};
+
+template<typename Key, typename Value>
+struct Bucket<Key, Value, true>
+{
+    Entry<Key, Value> entry;
+    BucketState state = BucketState::EMPTY;
+    size_t probeComplexity = 0;
+
+    size_t getInsertionTries() const {return probeComplexity;}
 };
 
 template<
@@ -39,7 +52,7 @@ class OpenAdressingTable
     private:
 
         using Entry = ::Entry<Key, Value>;
-        using Bucket = ::Bucket<Key, Value>;
+        using Bucket = ::Bucket<Key, Value, Analyzable>;
         using HashFunction = HashFamily::hash_type;
         using RehashStrategy = LinearScanRehashStrategy;
 
@@ -89,18 +102,21 @@ class OpenAdressingTable
                 index = probe(hash, i, capacity);
                 Bucket& currentBucket = array[index];
                 
-                if(currentBucket.state == OCCUPIED)
+                if(currentBucket.state == OCCUPIED && currentBucket.entry.key == entry.key)
                 {
-                    if(currentBucket.entry.key == entry.key)
-                    {
-                        currentBucket.entry = entry;
-                        return index;
-                    }
+                    currentBucket.entry = entry;
+                    return index;
                 }
-                else
+                
+                if(currentBucket.state != BucketState::OCCUPIED)
                 {
                     currentBucket.entry = entry;
                     currentBucket.state = BucketState::OCCUPIED;
+                    if constexpr (Analyzable)
+                    {
+                        currentBucket.probeComplexity = i;
+                    }
+
                     return index;
                 }
             }
@@ -136,6 +152,7 @@ class OpenAdressingTable
 
     public:
 
+        using bucket_type = Bucket;
         using key_type = Key;
         using value_type = Value;
         using entry_type = Entry;
@@ -244,5 +261,10 @@ class OpenAdressingTable
         {
             size_t index = contains_internal(key);
             return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
+        }
+
+        std::span<const Bucket> getArray() const requires Analyzable
+        {
+            return std::span<const Bucket>(array, capacity);
         }
 };

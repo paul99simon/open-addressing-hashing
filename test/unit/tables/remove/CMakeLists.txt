@@ -1,13 +1,16 @@
 add_executable(linearHashingRemoveUnitTest LinearHashingRemoveUnitTest.cpp)
 
 target_include_directories(linearHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 target_link_libraries(linearHashingRemoveUnitTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(linearHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME linearHashingRemoveUnitTestP_29      COMMAND linearHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME linearHashingRemoveUnitTestP_179     COMMAND linearHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -29,13 +32,16 @@ set_tests_properties(linearHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "lin
 add_executable(quadraticHashingRemoveUnitTest QuadraticHashingRemoveUnitTest.cpp)
 
 target_include_directories(quadraticHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-                )
+    ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+    ${boost_multiprecision_SOURCE_DIR}/include
+)
 
 target_link_libraries(quadraticHashingRemoveUnitTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(quadraticHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME quadraticHashingRemoveUnitTestP_29      COMMAND quadraticHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME quadraticHashingRemoveUnitTestP_179     COMMAND quadraticHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -58,6 +64,8 @@ add_executable(doubleHashingRemoveUnitTest DoubleHashingRemoveUnitTest.cpp)
 
 target_include_directories(doubleHashingRemoveUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+${boost_multiprecision_SOURCE_DIR}/include
                 )
 
 # Assuming your executable/library is named HashTableTest
@@ -65,6 +73,7 @@ target_link_libraries(doubleHashingRemoveUnitTest
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(doubleHashingRemoveUnitTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME doubleHashingRemoveUnitTestP_29      COMMAND doubleHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME doubleHashingRemoveUnitTestP_179     COMMAND doubleHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -87,6 +96,8 @@ add_executable(robinHoodHashingRemoveUnitTest RobinHoodHashingRemoveUnitTest.cpp
 
 target_include_directories(robinHoodHashingRemoveUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+${boost_multiprecision_SOURCE_DIR}/include
                 )
 
 # Assuming your executable/library is named HashTableTest
@@ -94,6 +105,7 @@ target_link_libraries(robinHoodHashingRemoveUnitTest
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(robinHoodHashingRemoveUnitTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME robinHoodHashingRemoveUnitTestP_29      COMMAND robinHoodHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME robinHoodHashingRemoveUnitTestP_179     COMMAND robinHoodHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -116,6 +128,8 @@ add_executable(hopScotchHashingRemoveUnitTest HopScotchHashingRemoveUnitTest.cpp
 
 target_include_directories(hopScotchHashingRemoveUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+${boost_multiprecision_SOURCE_DIR}/include
                 )
 
 # Assuming your executable/library is named HashTableTest
@@ -123,6 +137,7 @@ target_link_libraries(hopScotchHashingRemoveUnitTest
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(hopScotchHashingRemoveUnitTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME hopScotchHashingRemoveUnitTestP_29      COMMAND hopScotchHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME hopScotchHashingRemoveUnitTestP_179     COMMAND hopScotchHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -145,6 +160,8 @@ add_executable(cuckooHashingRemoveUnitTest CuckooHashingRemoveUnitTest.cpp)
 
 target_include_directories(cuckooHashingRemoveUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+${boost_multiprecision_SOURCE_DIR}/include
                 )
 
 # Assuming your executable/library is named HashTableTest
@@ -152,6 +169,7 @@ target_link_libraries(cuckooHashingRemoveUnitTest
     PRIVATE 
         absl::hash
 )
+target_compile_definitions(cuckooHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME cuckooHashingRemoveUnitTestP_29      COMMAND cuckooHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME cuckooHashingRemoveUnitTestP_179     COMMAND cuckooHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -174,12 +192,15 @@ add_executable(elasticHashingRemoveUnitTest ElasticHashingRemoveUnitTest.cpp)
 
 target_include_directories(elasticHashingRemoveUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+${boost_multiprecision_SOURCE_DIR}/include
                 )
 
 target_link_libraries(elasticHashingRemoveUnitTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(elasticHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME elasticHashingRemoveUnitTestP_29      COMMAND elasticHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME elasticHashingRemoveUnitTestP_179     COMMAND elasticHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -201,12 +222,15 @@ add_executable(uniformHashingRemoveUnitTest UniformHashingRemoveUnitTest.cpp)
 
 target_include_directories(uniformHashingRemoveUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
+    ${boost_config_SOURCE_DIR}/include
+${boost_multiprecision_SOURCE_DIR}/include
                 )
 
 target_link_libraries(uniformHashingRemoveUnitTest
     PRIVATE
         absl::hash
 )
+target_compile_definitions(uniformHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME uniformHashingRemoveUnitTestP_29      COMMAND uniformHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME uniformHashingRemoveUnitTestP_179     COMMAND uniformHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
