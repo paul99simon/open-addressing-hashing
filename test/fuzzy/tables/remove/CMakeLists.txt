@@ -1,11 +1,5 @@
 add_executable(linearHashingRemoveFuzzyTest LinearHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(linearHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-target_compile_definitions(linearHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(linearHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME linearHashingRemoveFuzzyTestP_29      COMMAND linearHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME linearHashingRemoveFuzzyTestP_179     COMMAND linearHashingRemoveFuzzyTest -n 1009      -p 0.5)
@@ -24,14 +18,7 @@ set_tests_properties(linearHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "li
 set_tests_properties(linearHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "linear;remove;fuzzy;stress")
 
 add_executable(quadraticHashingRemoveFuzzyTest QuadraticHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(quadraticHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(quadraticHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(quadraticHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME quadraticHashingRemoveFuzzyTestP_29      COMMAND quadraticHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME quadraticHashingRemoveFuzzyTestP_179     COMMAND quadraticHashingRemoveFuzzyTest -n 1009      -p 0.5)
@@ -51,14 +38,7 @@ set_tests_properties(quadraticHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS 
 
 
 add_executable(doubleHashingRemoveFuzzyTest DoubleHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(doubleHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(doubleHashingRemoveFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(doubleHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME doubleHashingRemoveFuzzyTestP_29      COMMAND doubleHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME doubleHashingRemoveFuzzyTestP_179     COMMAND doubleHashingRemoveFuzzyTest -n 1009      -p 0.5)
@@ -77,14 +57,7 @@ set_tests_properties(doubleHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "do
 set_tests_properties(doubleHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "double;remove;fuzzy;stress")
 
 add_executable(robinHoodHashingRemoveFuzzyTest RobinHoodHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(robinHoodHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(robinHoodHashingRemoveFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(robinHoodHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME robinHoodHashingRemoveFuzzyTestP_29      COMMAND robinHoodHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME robinHoodHashingRemoveFuzzyTestP_179     COMMAND robinHoodHashingRemoveFuzzyTest -n 1009      -p 0.5)
@@ -103,14 +76,7 @@ set_tests_properties(robinHoodHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS 
 set_tests_properties(robinHoodHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "robinhood;remove;fuzzy;stress")
 
 add_executable(hopScotchHashingRemoveFuzzyTest HopScotchHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(hopScotchHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(hopScotchHashingRemoveFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(hopScotchHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME hopScotchHashingRemoveFuzzyTestP_29      COMMAND hopScotchHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME hopScotchHashingRemoveFuzzyTestP_179     COMMAND hopScotchHashingRemoveFuzzyTest -n 1009      -p 0.5)
@@ -130,14 +96,7 @@ set_tests_properties(hopScotchHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS 
 
 
 add_executable(cuckooHashingRemoveFuzzyTest CuckooHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(cuckooHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(cuckooHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(cuckooHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME cuckooHashingRemoveFuzzyTestP_29      COMMAND cuckooHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME cuckooHashingRemoveFuzzyTestP_179     COMMAND cuckooHashingRemoveFuzzyTest -n 1009      -p 0.5)
@@ -157,14 +116,7 @@ set_tests_properties(cuckooHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "cu
 
 
 add_executable(elasticHashingRemoveFuzzyTest ElasticHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(elasticHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(elasticHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(elasticHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME elasticHashingRemoveFuzzyTestP_29      COMMAND elasticHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME elasticHashingRemoveFuzzyTestP_179     COMMAND elasticHashingRemoveFuzzyTest -n 1009      -p 0.5)
@@ -183,14 +135,7 @@ set_tests_properties(elasticHashingRemoveFuzzyTestP_665025  PROPERTIES LABELS "e
 set_tests_properties(elasticHashingRemoveFuzzyTestP_5762684 PROPERTIES LABELS "elastic;remove;fuzzy;stress")
 
 add_executable(uniformHashingRemoveFuzzyTest UniformHashingRemoveFuzzyTest.cpp)
-
-target_include_directories(uniformHashingRemoveFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(uniformHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(uniformHashingRemoveFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME uniformHashingRemoveFuzzyTestP_29      COMMAND uniformHashingRemoveFuzzyTest -n 101       -p 0.5)
 add_test(NAME uniformHashingRemoveFuzzyTestP_179     COMMAND uniformHashingRemoveFuzzyTest -n 1009      -p 0.5)

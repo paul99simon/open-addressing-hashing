@@ -1,11 +1,5 @@
 add_executable(linearHashingInsertFuzzyTest LinearHashingInsertFuzzyTest.cpp)
-
-target_include_directories(linearHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-target_compile_definitions(linearHashingInsertFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(linearHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME linearHashingInsertFuzzyTestP_29      COMMAND linearHashingInsertFuzzyTest -n 101      )
 add_test(NAME linearHashingInsertFuzzyTestP_179     COMMAND linearHashingInsertFuzzyTest -n 1009     )
@@ -25,14 +19,7 @@ set_tests_properties(linearHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "li
 
 
 add_executable(quadraticHashingInsertFuzzyTest QuadraticHashingInsertFuzzyTest.cpp)
-
-target_include_directories(quadraticHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(quadraticHashingInsertFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(quadraticHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME quadraticHashingInsertFuzzyTestP_29      COMMAND quadraticHashingInsertFuzzyTest -n 101       )
 add_test(NAME quadraticHashingInsertFuzzyTestP_179     COMMAND quadraticHashingInsertFuzzyTest -n 1009      )
@@ -52,14 +39,7 @@ set_tests_properties(quadraticHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS 
 
 
 add_executable(doubleHashingInsertFuzzyTest DoubleHashingInsertFuzzyTest.cpp)
-
-target_include_directories(doubleHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(doubleHashingInsertFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(doubleHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME doubleHashingInsertFuzzyTestP_29      COMMAND doubleHashingInsertFuzzyTest -n 101       )
 add_test(NAME doubleHashingInsertFuzzyTestP_179     COMMAND doubleHashingInsertFuzzyTest -n 1009      )
@@ -78,14 +58,7 @@ set_tests_properties(doubleHashingInsertFuzzyTestP_665025  PROPERTIES LABELS "do
 set_tests_properties(doubleHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "double;insert;fuzzy;stress")
 
 add_executable(robinHoodHashingInsertFuzzyTest RobinHoodHashingInsertFuzzyTest.cpp)
-
-target_include_directories(robinHoodHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(robinHoodHashingInsertFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(robinHoodHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME robinHoodHashingInsertFuzzyTestP_29      COMMAND robinHoodHashingInsertFuzzyTest -n 101       )
 add_test(NAME robinHoodHashingInsertFuzzyTestP_179     COMMAND robinHoodHashingInsertFuzzyTest -n 1009      )
@@ -105,14 +78,7 @@ set_tests_properties(robinHoodHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS 
 
 
 add_executable(hopScotchHashingInsertFuzzyTest HopScotchHashingInsertFuzzyTest.cpp)
-
-target_include_directories(hopScotchHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(hopScotchHashingInsertFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(hopScotchHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME hopScotchHashingInsertFuzzyTestP_29      COMMAND hopScotchHashingInsertFuzzyTest -n 101       )
 add_test(NAME hopScotchHashingInsertFuzzyTestP_179     COMMAND hopScotchHashingInsertFuzzyTest -n 1009      )
@@ -131,14 +97,7 @@ set_tests_properties(hopScotchHashingInsertFuzzyTestP_665025  PROPERTIES LABELS 
 set_tests_properties(hopScotchHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "hopscotch;insert;fuzzy;stress")
 
 add_executable(cuckooHashingInsertFuzzyTest CuckooHashingInsertFuzzyTest.cpp)
-
-target_include_directories(cuckooHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(cuckooHashingInsertFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(cuckooHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME cuckooHashingInsertFuzzyTestP_29      COMMAND cuckooHashingInsertFuzzyTest -n 101       )
 add_test(NAME cuckooHashingInsertFuzzyTestP_179     COMMAND cuckooHashingInsertFuzzyTest -n 1009      )
@@ -158,14 +117,7 @@ set_tests_properties(cuckooHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "cu
 
 
 add_executable(elasticHashingInsertFuzzyTest ElasticHashingInsertFuzzyTest.cpp)
-
-target_include_directories(elasticHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(elasticHashingInsertFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(elasticHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME elasticHashingInsertFuzzyTestP_29      COMMAND elasticHashingInsertFuzzyTest -n 101       )
 add_test(NAME elasticHashingInsertFuzzyTestP_179     COMMAND elasticHashingInsertFuzzyTest -n 1009      )
@@ -184,14 +136,7 @@ set_tests_properties(elasticHashingInsertFuzzyTestP_665025  PROPERTIES LABELS "e
 set_tests_properties(elasticHashingInsertFuzzyTestP_5762684 PROPERTIES LABELS "elastic;insert;fuzzy;stress")
 
 add_executable(uniformHashingInsertFuzzyTest UniformHashingInsertFuzzyTest.cpp)
-
-target_include_directories(uniformHashingInsertFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(uniformHashingInsertFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(uniformHashingInsertFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME uniformHashingInsertFuzzyTestP_29      COMMAND uniformHashingInsertFuzzyTest -n 101       )
 add_test(NAME uniformHashingInsertFuzzyTestP_179     COMMAND uniformHashingInsertFuzzyTest -n 1009      )

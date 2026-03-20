@@ -1,12 +1,5 @@
 add_executable(linearHashingRemoveUnitTest LinearHashingRemoveUnitTest.cpp)
-
-target_include_directories(linearHashingRemoveUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(linearHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(linearHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME linearHashingRemoveUnitTestP_29      COMMAND linearHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME linearHashingRemoveUnitTestP_179     COMMAND linearHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -26,14 +19,7 @@ set_tests_properties(linearHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "lin
 
 
 add_executable(quadraticHashingRemoveUnitTest QuadraticHashingRemoveUnitTest.cpp)
-
-target_include_directories(quadraticHashingRemoveUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(quadraticHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(quadraticHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME quadraticHashingRemoveUnitTestP_29      COMMAND quadraticHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME quadraticHashingRemoveUnitTestP_179     COMMAND quadraticHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -53,14 +39,7 @@ set_tests_properties(quadraticHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(doubleHashingRemoveUnitTest DoubleHashingRemoveUnitTest.cpp)
-
-target_include_directories(doubleHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(doubleHashingRemoveUnitTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(doubleHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME doubleHashingRemoveUnitTestP_29      COMMAND doubleHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME doubleHashingRemoveUnitTestP_179     COMMAND doubleHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -80,14 +59,7 @@ set_tests_properties(doubleHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "dou
 
 
 add_executable(robinHoodHashingRemoveUnitTest RobinHoodHashingRemoveUnitTest.cpp)
-
-target_include_directories(robinHoodHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(robinHoodHashingRemoveUnitTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(robinHoodHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME robinHoodHashingRemoveUnitTestP_29      COMMAND robinHoodHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME robinHoodHashingRemoveUnitTestP_179     COMMAND robinHoodHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -107,14 +79,7 @@ set_tests_properties(robinHoodHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(hopScotchHashingRemoveUnitTest HopScotchHashingRemoveUnitTest.cpp)
-
-target_include_directories(hopScotchHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(hopScotchHashingRemoveUnitTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(hopScotchHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME hopScotchHashingRemoveUnitTestP_29      COMMAND hopScotchHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME hopScotchHashingRemoveUnitTestP_179     COMMAND hopScotchHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -134,14 +99,7 @@ set_tests_properties(hopScotchHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(cuckooHashingRemoveUnitTest CuckooHashingRemoveUnitTest.cpp)
-
-target_include_directories(cuckooHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(cuckooHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(cuckooHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME cuckooHashingRemoveUnitTestP_29      COMMAND cuckooHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME cuckooHashingRemoveUnitTestP_179     COMMAND cuckooHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -161,14 +119,7 @@ set_tests_properties(cuckooHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "cuc
 
 
 add_executable(elasticHashingRemoveUnitTest ElasticHashingRemoveUnitTest.cpp)
-
-target_include_directories(elasticHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(elasticHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(elasticHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME elasticHashingRemoveUnitTestP_29      COMMAND elasticHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME elasticHashingRemoveUnitTestP_179     COMMAND elasticHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -187,14 +138,7 @@ set_tests_properties(elasticHashingRemoveUnitTestP_665025  PROPERTIES LABELS "el
 set_tests_properties(elasticHashingRemoveUnitTestP_5762684 PROPERTIES LABELS "elastic;remove;unit;stress")
 
 add_executable(uniformHashingRemoveUnitTest UniformHashingRemoveUnitTest.cpp)
-
-target_include_directories(uniformHashingRemoveUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(uniformHashingRemoveUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(uniformHashingRemoveUnitTest PRIVATE oah::tables)
 
 add_test(NAME uniformHashingRemoveUnitTestP_29      COMMAND uniformHashingRemoveUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME uniformHashingRemoveUnitTestP_179     COMMAND uniformHashingRemoveUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)

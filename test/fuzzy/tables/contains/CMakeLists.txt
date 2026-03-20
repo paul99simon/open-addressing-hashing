@@ -1,12 +1,5 @@
 add_executable(linearHashingContainsFuzzyTest LinearHashingContainsFuzzyTest.cpp)
-
-target_include_directories(linearHashingContainsFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(linearHashingContainsFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(linearHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME linearHashingContainsFuzzyTestP_29      COMMAND linearHashingContainsFuzzyTest -n 101       -p 0.5)
 add_test(NAME linearHashingContainsFuzzyTestP_179     COMMAND linearHashingContainsFuzzyTest -n 1009      -p 0.5)
@@ -26,14 +19,7 @@ set_tests_properties(linearHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(quadraticHashingContainsFuzzyTest QuadraticHashingContainsFuzzyTest.cpp)
-
-target_include_directories(quadraticHashingContainsFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(quadraticHashingContainsFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(quadraticHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME quadraticHashingContainsFuzzyTestP_29      COMMAND quadraticHashingContainsFuzzyTest -n 101       -p 0.5)
 add_test(NAME quadraticHashingContainsFuzzyTestP_179     COMMAND quadraticHashingContainsFuzzyTest -n 1009      -p 0.5)
@@ -52,13 +38,7 @@ set_tests_properties(quadraticHashingContainsFuzzyTestP_665025  PROPERTIES LABEL
 set_tests_properties(quadraticHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "quadratic;contains;fuzzy;stress")
 
 add_executable(doubleHashingContainsFuzzyTest DoubleHashingContainsFuzzyTest.cpp)
-target_include_directories(doubleHashingContainsFuzzyTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(doubleHashingContainsFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(doubleHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME doubleHashingContainsFuzzyTestP_29      COMMAND doubleHashingContainsFuzzyTest -n 101       -p 0.5) 
 add_test(NAME doubleHashingContainsFuzzyTestP_179     COMMAND doubleHashingContainsFuzzyTest -n 1009      -p 0.5)
@@ -78,13 +58,7 @@ set_tests_properties(doubleHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(robinHoodHashingContainsFuzzyTest RobinHoodHashingContainsFuzzyTest.cpp)
-target_include_directories(robinHoodHashingContainsFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(robinHoodHashingContainsFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(robinHoodHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME robinHoodHashingContainsFuzzyTestP_29      COMMAND robinHoodHashingContainsFuzzyTest -n 101       -p 0.5) 
 add_test(NAME robinHoodHashingContainsFuzzyTestP_179     COMMAND robinHoodHashingContainsFuzzyTest -n 1009      -p 0.5)
@@ -104,13 +78,7 @@ set_tests_properties(robinHoodHashingContainsFuzzyTestP_5762684 PROPERTIES LABEL
 
 
 add_executable(hopScotchHashingContainsFuzzyTest HopScotchHashingContainsFuzzyTest.cpp)
-target_include_directories(hopScotchHashingContainsFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(hopScotchHashingContainsFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(hopScotchHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME hopScotchHashingContainsFuzzyTestP_29      COMMAND hopScotchHashingContainsFuzzyTest -n 101       -p 0.5)
 add_test(NAME hopScotchHashingContainsFuzzyTestP_179     COMMAND hopScotchHashingContainsFuzzyTest -n 1009      -p 0.5)
@@ -130,13 +98,7 @@ set_tests_properties(hopScotchHashingContainsFuzzyTestP_5762684 PROPERTIES LABEL
 
 
 add_executable(cuckooHashingContainsFuzzyTest CuckooHashingContainsFuzzyTest.cpp)
-target_include_directories(cuckooHashingContainsFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(cuckooHashingContainsFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(cuckooHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME cuckooHashingContainsFuzzyTestP_29      COMMAND cuckooHashingContainsFuzzyTest -n 101       -p 0.5)
 add_test(NAME cuckooHashingContainsFuzzyTestP_179     COMMAND cuckooHashingContainsFuzzyTest -n 1009      -p 0.5)
@@ -156,14 +118,7 @@ set_tests_properties(cuckooHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(elasticHashingContainsFuzzyTest ElasticHashingContainsFuzzyTest.cpp)
-
-target_include_directories(elasticHashingContainsFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(elasticHashingContainsFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(elasticHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME elasticHashingContainsFuzzyTestP_29      COMMAND elasticHashingContainsFuzzyTest -n 101       -p 0.5)
 add_test(NAME elasticHashingContainsFuzzyTestP_179     COMMAND elasticHashingContainsFuzzyTest -n 1009      -p 0.5)
@@ -182,14 +137,7 @@ set_tests_properties(elasticHashingContainsFuzzyTestP_665025  PROPERTIES LABELS 
 set_tests_properties(elasticHashingContainsFuzzyTestP_5762684 PROPERTIES LABELS "elastic;contains;fuzzy;stress")
 
 add_executable(uniformHashingContainsFuzzyTest UniformHashingContainsFuzzyTest.cpp)
-
-target_include_directories(uniformHashingContainsFuzzyTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(uniformHashingContainsFuzzyTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(uniformHashingContainsFuzzyTest PRIVATE oah::tables)
 
 add_test(NAME uniformHashingContainsFuzzyTestP_29      COMMAND uniformHashingContainsFuzzyTest -n 101       -p 0.5)
 add_test(NAME uniformHashingContainsFuzzyTestP_179     COMMAND uniformHashingContainsFuzzyTest -n 1009      -p 0.5)

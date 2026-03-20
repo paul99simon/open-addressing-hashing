@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(OpenAdressingHashing VERSION 0.0.1 LANGUAGES C CXX)
+project(OpenAddressingHashing VERSION 0.0.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,29 +14,43 @@ else()
 endif()
 
 if(OAH_STANDALONE)
-    include(FetchContent)
 
+    include(FetchContent)
     FetchContent_Declare(
         boost-config
         GIT_REPOSITORY https://github.com/boostorg/config.git
-        GIT_TAG boost-1.89.0
+        GIT_TAG boost-1.79.0
     )
+    FetchContent_MakeAvailable(boost-config)
 
     FetchContent_Declare(
         boost-multiprecision
         GIT_REPOSITORY https://github.com/boostorg/multiprecision.git
         GIT_TAG boost-1.89.0
     )
+    FetchContent_MakeAvailable(boost-multiprecision)
 
-    FetchContent_MakeAvailable(boost-config boost-multiprecision)
+    # Use include directories directly
+    add_library(oah_tables INTERFACE)
+    add_library(oah::tables ALIAS oah_tables)
+    target_include_directories(oah_tables INTERFACE
+        ${boost_config_SOURCE_DIR}/include
+        ${boost_multiprecision_SOURCE_DIR}/include
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    )
+    target_compile_definitions(oah_tables INTERFACE BOOST_MP_STANDALONE)
 
 else()
-    find_package(boost-config REQUIRED)
-    find_package(boost-multiprecision REQUIRED)
-endif()
+    find_package(Boost REQUIRED COMPONENTS config multiprecision)
 
-add_library(oah_tables INTERFACE)
-add_library(oah::tables ALIAS oah_tables)
+    add_library(oah_tables INTERFACE)
+    add_library(oah::tables ALIAS oah_tables)
+    target_link_libraries(oah_tables INTERFACE Boost::boost)
+    target_include_directories(oah_tables INTERFACE
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    )
+    target_compile_definitions(oah_tables INTERFACE BOOST_MP_STANDALONE)
+endif()
 
 add_subdirectory(src)
 

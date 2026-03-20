@@ -1,12 +1,5 @@
 add_executable(linearHashingInsertUnitTest LinearHashingInsertUnitTest.cpp)
-
-target_include_directories(linearHashingInsertUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(linearHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(linearHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME linearHashingInsertUnitTestP_29      COMMAND linearHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME linearHashingInsertUnitTestP_179     COMMAND linearHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
@@ -26,14 +19,7 @@ set_tests_properties(linearHashingInsertUnitTestP_5762684 PROPERTIES LABELS "lin
 
 
 add_executable(quadraticHashingInsertUnitTest QuadraticHashingInsertUnitTest.cpp)
-
-target_include_directories(quadraticHashingInsertUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(quadraticHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(quadraticHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME quadraticHashingInsertUnitTestP_29      COMMAND quadraticHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME quadraticHashingInsertUnitTestP_179     COMMAND quadraticHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
@@ -53,14 +39,7 @@ set_tests_properties(quadraticHashingInsertUnitTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(doubleHashingInsertUnitTest DoubleHashingInsertUnitTest.cpp)
-
-target_include_directories(doubleHashingInsertUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(doubleHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(doubleHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME doubleHashingInsertUnitTestP_29      COMMAND doubleHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME doubleHashingInsertUnitTestP_179     COMMAND doubleHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
@@ -80,14 +59,7 @@ set_tests_properties(doubleHashingInsertUnitTestP_5762684 PROPERTIES LABELS "dou
 
 
 add_executable(robinHoodHashingInsertUnitTest RobinHoodHashingInsertUnitTest.cpp)
-
-target_include_directories(robinHoodHashingInsertUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(robinHoodHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(robinHoodHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME robinHoodHashingInsertUnitTestP_29      COMMAND robinHoodHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME robinHoodHashingInsertUnitTestP_179     COMMAND robinHoodHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
@@ -107,14 +79,7 @@ set_tests_properties(robinHoodHashingInsertUnitTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(hopScotchHashingInsertUnitTest HopScotchHashingInsertUnitTest.cpp)
-
-target_include_directories(hopScotchHashingInsertUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(hopScotchHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(hopScotchHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME hopScotchHashingInsertUnitTestP_29      COMMAND hopScotchHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME hopScotchHashingInsertUnitTestP_179     COMMAND hopScotchHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
@@ -134,14 +99,7 @@ set_tests_properties(hopScotchHashingInsertUnitTestP_5762684 PROPERTIES LABELS "
 
 
 add_executable(cuckooHashingInsertUnitTest CuckooHashingInsertUnitTest.cpp)
-
-target_include_directories(cuckooHashingInsertUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(cuckooHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(cuckooHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME cuckooHashingInsertUnitTestP_29      COMMAND cuckooHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME cuckooHashingInsertUnitTestP_179     COMMAND cuckooHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
@@ -161,14 +119,7 @@ set_tests_properties(cuckooHashingInsertUnitTestP_5762684 PROPERTIES LABELS "cuc
 
 
 add_executable(elasticHashingInsertUnitTest ElasticHashingInsertUnitTest.cpp)
-
-target_include_directories(elasticHashingInsertUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(elasticHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(elasticHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME elasticHashingInsertUnitTestP_29      COMMAND elasticHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME elasticHashingInsertUnitTestP_179     COMMAND elasticHashingInsertUnitTest -n 1009      -l 0.7 -s 42)
@@ -188,14 +139,7 @@ set_tests_properties(elasticHashingInsertUnitTestP_5762684 PROPERTIES LABELS "el
 
 
 add_executable(uniformHashingInsertUnitTest UniformHashingInsertUnitTest.cpp)
-
-target_include_directories(uniformHashingInsertUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(uniformHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(uniformHashingInsertUnitTest PRIVATE oah::tables)
 
 add_test(NAME uniformHashingInsertUnitTestP_29      COMMAND uniformHashingInsertUnitTest -n 101       -l 0.7 -s 42)
 add_test(NAME uniformHashingInsertUnitTestP_179     COMMAND uniformHashingInsertUnitTest -n 1009      -l 0.7 -s 42)

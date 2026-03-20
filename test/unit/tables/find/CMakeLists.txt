@@ -1,12 +1,5 @@
 add_executable(linearHashingFindUnitTest LinearHashingFindUnitTest.cpp)
-
-target_include_directories(linearHashingFindUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(linearHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(linearHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME linearHashingFindUnitTestP_29      COMMAND linearHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME linearHashingFindUnitTestP_179     COMMAND linearHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -26,14 +19,7 @@ set_tests_properties(linearHashingFindUnitTestP_5762684 PROPERTIES LABELS "linea
 
 
 add_executable(quadraticHashingFindUnitTest QuadraticHashingFindUnitTest.cpp)
-
-target_include_directories(quadraticHashingFindUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(quadraticHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(quadraticHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME quadraticHashingFindUnitTestP_29      COMMAND quadraticHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME quadraticHashingFindUnitTestP_179     COMMAND quadraticHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -53,13 +39,7 @@ set_tests_properties(quadraticHashingFindUnitTestP_5762684 PROPERTIES LABELS "qu
 
 
 add_executable(doubleHashingFindUnitTest DoubleHashingFindUnitTest.cpp)
-target_include_directories(doubleHashingFindUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(doubleHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(doubleHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME doubleHashingFindUnitTestP_29     COMMAND doubleHashingFindUnitTest  -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME doubleHashingFindUnitTestP_179     COMMAND doubleHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -79,13 +59,7 @@ set_tests_properties(doubleHashingFindUnitTestP_5762684 PROPERTIES LABELS "doubl
 
 
 add_executable(robinHoodHashingFindUnitTest RobinHoodHashingFindUnitTest.cpp)
-target_include_directories(robinHoodHashingFindUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(robinHoodHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(robinHoodHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME robinHoodHashingFindUnitTestP_29      COMMAND robinHoodHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42) 
 add_test(NAME robinHoodHashingFindUnitTestP_179     COMMAND robinHoodHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -105,13 +79,7 @@ set_tests_properties(robinHoodHashingFindUnitTestP_5762684 PROPERTIES LABELS "ro
 
 
 add_executable(hopScotchHashingFindUnitTest HopScotchHashingFindUnitTest.cpp)
-target_include_directories(hopScotchHashingFindUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(hopScotchHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(hopScotchHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME hopScotchHashingFindUnitTestP_29      COMMAND hopScotchHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42) 
 add_test(NAME hopScotchHashingFindUnitTestP_179     COMMAND hopScotchHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -131,13 +99,7 @@ set_tests_properties(hopScotchHashingFindUnitTestP_5762684 PROPERTIES LABELS "ho
 
 
 add_executable(cuckooHashingFindUnitTest CuckooHashingFindUnitTest.cpp)
-target_include_directories(cuckooHashingFindUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(cuckooHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(cuckooHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME cuckooHashingFindUnitTestP_29      COMMAND cuckooHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42) 
 add_test(NAME cuckooHashingFindUnitTestP_179     COMMAND cuckooHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -157,14 +119,7 @@ set_tests_properties(cuckooHashingFindUnitTestP_5762684 PROPERTIES LABELS "cucko
 
 
 add_executable(elasticHashingFindUnitTest ElasticHashingFindUnitTest.cpp)
-
-target_include_directories(elasticHashingFindUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(elasticHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(elasticHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME elasticHashingFindUnitTestP_29      COMMAND elasticHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME elasticHashingFindUnitTestP_179     COMMAND elasticHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -183,14 +138,7 @@ set_tests_properties(elasticHashingFindUnitTestP_665025  PROPERTIES LABELS "elas
 set_tests_properties(elasticHashingFindUnitTestP_5762684 PROPERTIES LABELS "elastic;find;unit;stress")
 
 add_executable(uniformHashingFindUnitTest UniformHashingFindUnitTest.cpp)
-
-target_include_directories(uniformHashingFindUnitTest PRIVATE
-                ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-${boost-multiprecision_SOURCE_DIR}/include
-                )
-
-target_compile_definitions(uniformHashingFindUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(uniformHashingFindUnitTest PRIVATE oah::tables)
 
 add_test(NAME uniformHashingFindUnitTestP_29      COMMAND uniformHashingFindUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME uniformHashingFindUnitTestP_179     COMMAND uniformHashingFindUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)

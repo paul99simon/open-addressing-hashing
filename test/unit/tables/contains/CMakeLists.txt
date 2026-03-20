@@ -1,12 +1,5 @@
 add_executable(linearHashingContainsUnitTest LinearHashingContainsUnitTest.cpp)
-
-target_include_directories(linearHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(linearHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(linearHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME linearHashingContainsUnitTestP_29      COMMAND linearHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME linearHashingContainsUnitTestP_179     COMMAND linearHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -26,14 +19,7 @@ set_tests_properties(linearHashingContainsUnitTestP_5762684 PROPERTIES LABELS "l
 
 
 add_executable(quadraticHashingContainsUnitTest QuadraticHashingContainsUnitTest.cpp)
-
-target_include_directories(quadraticHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(quadraticHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(quadraticHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME quadraticHashingContainsUnitTestP_29      COMMAND quadraticHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME quadraticHashingContainsUnitTestP_179     COMMAND quadraticHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -53,13 +39,7 @@ set_tests_properties(quadraticHashingContainsUnitTestP_5762684 PROPERTIES LABELS
 
 
 add_executable(doubleHashingContainsUnitTest DoubleHashingContainsUnitTest.cpp)
-target_include_directories(doubleHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(doubleHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(doubleHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME doubleHashingContainsUnitTestP_29      COMMAND doubleHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42) 
 add_test(NAME doubleHashingContainsUnitTestP_179     COMMAND doubleHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -79,13 +59,7 @@ set_tests_properties(doubleHashingContainsUnitTestP_5762684 PROPERTIES LABELS "d
 
 
 add_executable(robinHoodHashingContainsUnitTest RobinHoodHashingContainsUnitTest.cpp)
-target_include_directories(robinHoodHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(robinHoodHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(robinHoodHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME robinHoodHashingContainsUnitTestP_29      COMMAND robinHoodHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42) 
 add_test(NAME robinHoodHashingContainsUnitTestP_179     COMMAND robinHoodHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -105,13 +79,7 @@ set_tests_properties(robinHoodHashingContainsUnitTestP_5762684 PROPERTIES LABELS
 
 
 add_executable(hopScotchHashingContainsUnitTest HopScotchHashingContainsUnitTest.cpp)
-target_include_directories(hopScotchHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(hopScotchHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(hopScotchHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME hopScotchHashingContainsUnitTestP_29      COMMAND hopScotchHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME hopScotchHashingContainsUnitTestP_179     COMMAND hopScotchHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -131,13 +99,7 @@ set_tests_properties(hopScotchHashingContainsUnitTestP_5762684 PROPERTIES LABELS
 
 
 add_executable(cuckooHashingContainsUnitTest CuckooHashingContainsUnitTest.cpp)
-target_include_directories(cuckooHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(cuckooHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(cuckooHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME cuckooHashingContainsUnitTestP_29      COMMAND cuckooHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME cuckooHashingContainsUnitTestP_179     COMMAND cuckooHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -156,13 +118,7 @@ set_tests_properties(cuckooHashingContainsUnitTestP_665025  PROPERTIES LABELS "c
 set_tests_properties(cuckooHashingContainsUnitTestP_5762684 PROPERTIES LABELS "cuckoo;contains;unit;stress")
 
 add_executable(elasticHashingContainsUnitTest ElasticHashingContainsUnitTest.cpp)
-target_include_directories(elasticHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(elasticHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(elasticHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME elasticHashingContainsUnitTestP_29      COMMAND elasticHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME elasticHashingContainsUnitTestP_179     COMMAND elasticHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
@@ -181,14 +137,7 @@ set_tests_properties(elasticHashingContainsUnitTestP_665025  PROPERTIES LABELS "
 set_tests_properties(elasticHashingContainsUnitTestP_5762684 PROPERTIES LABELS "elastic;contains;unit;stress")
 
 add_executable(uniformHashingContainsUnitTest UniformHashingContainsUnitTest.cpp)
-
-target_include_directories(uniformHashingContainsUnitTest PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${boost-config_SOURCE_DIR}/include
-    ${boost-multiprecision_SOURCE_DIR}/include
-)
-
-target_compile_definitions(uniformHashingContainsUnitTest PRIVATE BOOST_MP_STANDALONE)
+target_link_libraries(uniformHashingContainsUnitTest PRIVATE oah::tables)
 
 add_test(NAME uniformHashingContainsUnitTestP_29      COMMAND uniformHashingContainsUnitTest -n 101       -l 0.7 -p 0.5 -s 42)
 add_test(NAME uniformHashingContainsUnitTestP_179     COMMAND uniformHashingContainsUnitTest -n 1009      -l 0.7 -p 0.5 -s 42)
