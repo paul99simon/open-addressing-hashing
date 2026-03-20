@@ -2,13 +2,8 @@ add_executable(linearHashingInsertUnitTest LinearHashingInsertUnitTest.cpp)
 
 target_include_directories(linearHashingInsertUnitTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
-)
-
-target_link_libraries(linearHashingInsertUnitTest
-    PRIVATE
-        absl::hash
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
 target_compile_definitions(linearHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
@@ -34,13 +29,8 @@ add_executable(quadraticHashingInsertUnitTest QuadraticHashingInsertUnitTest.cpp
 
 target_include_directories(quadraticHashingInsertUnitTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
-)
-
-target_link_libraries(quadraticHashingInsertUnitTest
-    PRIVATE
-        absl::hash
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
 target_compile_definitions(quadraticHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
@@ -66,15 +56,9 @@ add_executable(doubleHashingInsertUnitTest DoubleHashingInsertUnitTest.cpp)
 
 target_include_directories(doubleHashingInsertUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+${boost-multiprecision_SOURCE_DIR}/include
                 )
-
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(doubleHashingInsertUnitTest 
-    PRIVATE 
-        absl::hash
-)
 
 target_compile_definitions(doubleHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
 
@@ -99,15 +83,9 @@ add_executable(robinHoodHashingInsertUnitTest RobinHoodHashingInsertUnitTest.cpp
 
 target_include_directories(robinHoodHashingInsertUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+${boost-multiprecision_SOURCE_DIR}/include
                 )
-
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(robinHoodHashingInsertUnitTest 
-    PRIVATE 
-        absl::hash
-)
 
 target_compile_definitions(robinHoodHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
 
@@ -132,15 +110,9 @@ add_executable(hopScotchHashingInsertUnitTest HopScotchHashingInsertUnitTest.cpp
 
 target_include_directories(hopScotchHashingInsertUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+${boost-multiprecision_SOURCE_DIR}/include
                 )
-
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(hopScotchHashingInsertUnitTest 
-    PRIVATE 
-        absl::hash
-)
 
 target_compile_definitions(hopScotchHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
 
@@ -165,15 +137,9 @@ add_executable(cuckooHashingInsertUnitTest CuckooHashingInsertUnitTest.cpp)
 
 target_include_directories(cuckooHashingInsertUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+${boost-multiprecision_SOURCE_DIR}/include
                 )
-
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(cuckooHashingInsertUnitTest 
-    PRIVATE 
-        absl::hash
-)
 
 target_compile_definitions(cuckooHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
 
@@ -198,14 +164,9 @@ add_executable(elasticHashingInsertUnitTest ElasticHashingInsertUnitTest.cpp)
 
 target_include_directories(elasticHashingInsertUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+${boost-multiprecision_SOURCE_DIR}/include
                 )
-
-target_link_libraries(elasticHashingInsertUnitTest
-    PRIVATE
-        absl::hash
-)
 
 target_compile_definitions(elasticHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
 
@@ -230,14 +191,9 @@ add_executable(uniformHashingInsertUnitTest UniformHashingInsertUnitTest.cpp)
 
 target_include_directories(uniformHashingInsertUnitTest PRIVATE
                 ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+${boost-multiprecision_SOURCE_DIR}/include
                 )
-
-target_link_libraries(uniformHashingInsertUnitTest
-    PRIVATE
-        absl::hash
-)
 
 target_compile_definitions(uniformHashingInsertUnitTest PRIVATE BOOST_MP_STANDALONE)
 

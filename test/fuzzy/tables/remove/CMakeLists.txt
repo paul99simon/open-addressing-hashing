@@ -2,13 +2,8 @@ add_executable(linearHashingRemoveFuzzyTest LinearHashingRemoveFuzzyTest.cpp)
 
 target_include_directories(linearHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
-)
-
-target_link_libraries(linearHashingRemoveFuzzyTest
-    PRIVATE
-        absl::hash
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 target_compile_definitions(linearHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
@@ -32,14 +27,10 @@ add_executable(quadraticHashingRemoveFuzzyTest QuadraticHashingRemoveFuzzyTest.c
 
 target_include_directories(quadraticHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
-target_link_libraries(quadraticHashingRemoveFuzzyTest
-    PRIVATE
-        absl::hash
-)
 target_compile_definitions(quadraticHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME quadraticHashingRemoveFuzzyTestP_29      COMMAND quadraticHashingRemoveFuzzyTest -n 101       -p 0.5)
@@ -63,15 +54,10 @@ add_executable(doubleHashingRemoveFuzzyTest DoubleHashingRemoveFuzzyTest.cpp)
 
 target_include_directories(doubleHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(doubleHashingRemoveFuzzyTest 
-    PRIVATE 
-        absl::hash
-)
 target_compile_definitions(doubleHashingRemoveFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME doubleHashingRemoveFuzzyTestP_29      COMMAND doubleHashingRemoveFuzzyTest -n 101       -p 0.5)
@@ -94,15 +80,10 @@ add_executable(robinHoodHashingRemoveFuzzyTest RobinHoodHashingRemoveFuzzyTest.c
 
 target_include_directories(robinHoodHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(robinHoodHashingRemoveFuzzyTest 
-    PRIVATE 
-        absl::hash
-)
 target_compile_definitions(robinHoodHashingRemoveFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME robinHoodHashingRemoveFuzzyTestP_29      COMMAND robinHoodHashingRemoveFuzzyTest -n 101       -p 0.5)
@@ -125,15 +106,10 @@ add_executable(hopScotchHashingRemoveFuzzyTest HopScotchHashingRemoveFuzzyTest.c
 
 target_include_directories(hopScotchHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(hopScotchHashingRemoveFuzzyTest 
-    PRIVATE 
-        absl::hash
-)
 target_compile_definitions(hopScotchHashingRemoveFuzzyTest  PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME hopScotchHashingRemoveFuzzyTestP_29      COMMAND hopScotchHashingRemoveFuzzyTest -n 101       -p 0.5)
@@ -157,15 +133,10 @@ add_executable(cuckooHashingRemoveFuzzyTest CuckooHashingRemoveFuzzyTest.cpp)
 
 target_include_directories(cuckooHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
-# Assuming your executable/library is named HashTableTest
-target_link_libraries(cuckooHashingRemoveFuzzyTest
-    PRIVATE 
-        absl::hash
-)
 target_compile_definitions(cuckooHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME cuckooHashingRemoveFuzzyTestP_29      COMMAND cuckooHashingRemoveFuzzyTest -n 101       -p 0.5)
@@ -189,14 +160,10 @@ add_executable(elasticHashingRemoveFuzzyTest ElasticHashingRemoveFuzzyTest.cpp)
 
 target_include_directories(elasticHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
-target_link_libraries(elasticHashingRemoveFuzzyTest
-    PRIVATE
-        absl::hash
-)
 target_compile_definitions(elasticHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME elasticHashingRemoveFuzzyTestP_29      COMMAND elasticHashingRemoveFuzzyTest -n 101       -p 0.5)
@@ -219,14 +186,10 @@ add_executable(uniformHashingRemoveFuzzyTest UniformHashingRemoveFuzzyTest.cpp)
 
 target_include_directories(uniformHashingRemoveFuzzyTest PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${boost_config_SOURCE_DIR}/include
-    ${boost_multiprecision_SOURCE_DIR}/include
+    ${boost-config_SOURCE_DIR}/include
+    ${boost-multiprecision_SOURCE_DIR}/include
 )
 
-target_link_libraries(uniformHashingRemoveFuzzyTest
-    PRIVATE
-        absl::hash
-)
 target_compile_definitions(uniformHashingRemoveFuzzyTest PRIVATE BOOST_MP_STANDALONE)
 
 add_test(NAME uniformHashingRemoveFuzzyTestP_29      COMMAND uniformHashingRemoveFuzzyTest -n 101       -p 0.5)

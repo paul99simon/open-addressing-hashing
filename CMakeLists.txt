@@ -7,34 +7,42 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(CTest)
 
-include(FetchContent)
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(OAH_STANDALONE ON)
+else()
+    set(OAH_STANDALONE OFF)
+endif()
 
-FetchContent_Declare(
-    boost_config
-    GIT_REPOSITORY https://github.com/boostorg/config.git
-    GIT_TAG boost-1.79.0
-)
+if(OAH_STANDALONE)
+    include(FetchContent)
 
-FetchContent_MakeAvailable(boost_config)
+    FetchContent_Declare(
+        boost-config
+        GIT_REPOSITORY https://github.com/boostorg/config.git
+        GIT_TAG boost-1.89.0
+    )
 
-FetchContent_Declare(
-    boost_multiprecision
-    GIT_REPOSITORY https://github.com/boostorg/multiprecision.git
-    GIT_TAG boost-1.89.0
-)
+    FetchContent_Declare(
+        boost-multiprecision
+        GIT_REPOSITORY https://github.com/boostorg/multiprecision.git
+        GIT_TAG boost-1.89.0
+    )
 
-FetchContent_MakeAvailable(boost_multiprecision)
+    FetchContent_MakeAvailable(boost-config boost-multiprecision)
 
-FetchContent_Declare(
-    abseil-cpp
-    GIT_REPOSITORY https://github.com/abseil/abseil-cpp.git
-    GIT_TAG        20260107.1
-)
+else()
+    find_package(boost-config REQUIRED)
+    find_package(boost-multiprecision REQUIRED)
+endif()
 
-# Fetch the content and make it available in the build tree
-FetchContent_MakeAvailable(abseil-cpp)
-
-enable_testing()
+add_library(oah_tables INTERFACE)
+add_library(oah::tables ALIAS oah_tables)
 
 add_subdirectory(src)
-add_subdirectory(test)
+
+option(OAH_BUILD_TESTS "Build OAH tests" ${OAH_STANDALONE})
+
+if(OAH_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(test)
+endif()
