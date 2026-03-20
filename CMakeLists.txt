@@ -41,11 +41,20 @@ if(OAH_STANDALONE)
     target_compile_definitions(oah_tables INTERFACE BOOST_MP_STANDALONE)
 
 else()
-    find_package(Boost REQUIRED COMPONENTS config multiprecision)
-
     add_library(oah_tables INTERFACE)
     add_library(oah::tables ALIAS oah_tables)
-    target_link_libraries(oah_tables INTERFACE Boost::boost)
+    
+    if(boost-config_SOURCE_DIR AND boost-multiprecision_SOURCE_DIR)
+        target_include_directories(oah_tables INTERFACE
+            ${boost-config_SOURCE_DIR}/include
+            ${boost-multiprecision_SOURCE_DIR}/include
+        )
+    else()
+        # Fallback for other dependency managers
+        find_package(Boost REQUIRED)
+        target_link_libraries(oah_tables INTERFACE Boost::boost)
+    endif()
+
     target_include_directories(oah_tables INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     )
