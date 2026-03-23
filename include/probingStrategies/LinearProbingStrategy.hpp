@@ -2,10 +2,13 @@
 
 #include <cstddef>
 
-struct LinearProbing
+namespace oah::probing_strategies
 {
-    size_t operator()(size_t h, size_t i, size_t size) const
+    struct LinearProbing
     {
-        return (h + i) % size;
-    }
-};
+        size_t operator()(size_t h, size_t i, size_t size) const
+        {
+            return (h + i) % size;
+        }
+    };
+}

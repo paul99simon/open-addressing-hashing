@@ -2,89 +2,130 @@
 
 #include <cstddef>
 #include <random>
+#include <queue>
 #include <vector>
+#include <string>
+#include <memory>
 
-template<typename Key>
-struct TabulationHashFunction
+#include <iostream>
+
+#include "IHashFunction.hpp"
+#include "IHashFamily.hpp"
+#include "util/Type.hpp"
+
+namespace oah::hashing
 {
-    
-    private:
-        std::array<std::array<size_t, 256>, sizeof(Key)> lookupTable;
+    using namespace oah::hashing;
+    using namespace oah::type;
 
-        std::uniform_int_distribution<size_t> distribution;
-        std::mt19937 engine;
+    template<typename Key>
+    class TabulationHashFunction : public IHashFunction<Key>
+    {
+        
+        private:
+            unsigned int seed;
+            std::array<std::array<size_t, 256>, sizeof(Key)> lookupTable;
+            std::uniform_int_distribution<size_t> distribution;
+            std::mt19937 engine;
 
-    public:
+        public:
 
-        TabulationHashFunction(uint seed = 42) : engine(seed)
-        {
-            distribution =  std::uniform_int_distribution<size_t>(0, std::numeric_limits<size_t>::max());
-
-            for(size_t i = 0; i < sizeof(Key); i++)
+            explicit TabulationHashFunction(uint seed = 0) :
+                engine(seed),
+                seed(seed),
+                distribution(0, std::numeric_limits<size_t>::max())
             {
-                for(size_t k = 0; k < 256; k++)
+                for(size_t i = 0; i < sizeof(Key); i++)
                 {
-                    lookupTable[i][k] = distribution(engine);
+                    for(size_t k = 0; k < 256; k++)
+                    {
+                        this->lookupTable[i][k] = this->distribution(engine);
+                    }
                 }
             }
-        }
 
-        size_t operator()(const Key& k) const noexcept
-        {
-            const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&k);
-
-            size_t result = lookupTable[0][bytes[0]];
-
-            for(size_t i = 1 ; i < sizeof(Key) ; i++)
+            std::unique_ptr<IHashFunction<Key>> clone() const
             {
-                result = result ^ lookupTable[i][bytes[i]];
+                auto copy = std::make_unique<TabulationHashFunction>(this->seed);
+                copy->lookupTable = this->lookupTable;
+                return copy;
             }
 
-            return result;
-        }
-};
-
-
-template<typename Key>
-struct TabulationHashFamily
-{
-    using hash_type = TabulationHashFunction<Key>;
-
-    hash_type constructFunction(uint seed = 0) const
-    {
-        if(seed == 0)
-        {
-            return hash_type{};
-        }
-        else
-        {
-            std::random_device rd;
-            return hash_type{rd()};
-        }
-    }
-
-    std::vector<hash_type> constructFunctions(std::vector<uint> seeds) const
-    {
-        std::random_device rd;
-
-        size_t size = seeds.size();
-
-        for(size_t i = 0; i < size; i++)
-        {
-            if(seeds[i] == 0)
+            size_t operator()(const Key& k) const noexcept override
             {
-                seeds[i] = rd(); 
+                const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&k);
+
+                size_t result = lookupTable[0][bytes[0]];
+
+                for(size_t i = 1 ; i < sizeof(Key) ; i++)
+                {
+                    result = result ^ lookupTable[i][bytes[i]];
+                }
+
+                return result;
             }
-        }
 
-        std::vector<hash_type> result;
-        result.resize(size);
-       
-        for(int i = 0; i < size ; i++)
-        {
-            result[i] = constructFunction(seeds[i]);
-        }
+            std::string to_string() const override
+            {
+                std::string result;
+                result += type_name<TabulationHashFunction<Key>>();
+                result.pop_back();
+                result += ", Seed = " + std::to_string(seed) + ">";
+                return result;
+            }
+    };
 
-        return result;
-    }
-};
+    template<typename Key>
+    class TabulationHashFamily : public IHashFamily<Key>
+    {
+        private:
+            mutable std::queue<unsigned int> queued_seeds;
+
+        public:
+
+            TabulationHashFamily() = default;
+
+            TabulationHashFamily(const std::vector<unsigned int>& seeds)
+            {
+                for(unsigned int s : seeds)
+                {
+                    queued_seeds.push(s);
+                }
+            }
+
+            std::unique_ptr<IHashFamily<Key>> clone() const
+            {
+                auto copy = std::make_unique<TabulationHashFamily<Key>>();
+                copy->queued_seeds = this->queued_seeds;
+                return copy;
+            }
+
+            std::vector<std::unique_ptr<IHashFunction<Key>>>
+            constructFunctions(std::size_t numberOfFunctions) const override
+            {
+                std::vector<std::unique_ptr<IHashFunction<Key>>> result;
+                result.reserve(numberOfFunctions);
+
+                std::random_device rd;
+
+                for(size_t i = 0; i < numberOfFunctions; i++)
+                {
+                    unsigned int seed;
+
+                    if (!queued_seeds.empty())
+                    {
+                        seed = queued_seeds.front();
+                        queued_seeds.pop();
+                    }
+                    else
+                    {
+                        seed = rd();
+                    }
+
+                    result.push_back(std::make_unique<TabulationHashFunction<Key>>(seed));
+                }
+
+                return result;
+            }
+    };
+}

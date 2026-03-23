@@ -3,326 +3,455 @@
 #include <cstddef>
 #include <bitset>
 #include <optional>
+#include <memory>
+#include <variant>
 #include <stdexcept>
 
-#include "hashing/HashFamilyConcept.hpp"
+#include "hashing/IHashFamily.hpp"
+#include "hashing/IHashFunction.hpp"
 #include "rehashStrategies/RehashStrategyConcept.hpp"
 #include "resizeStrategies/ResizeStrategyConcept.hpp"
 
-#include "bucket/BucketState.hpp"
-#include "entry/Entry.hpp"
-#include "hashing/StdHashFamily.hpp"
+#include "core/Core.hpp"
+#include "hashing/TabulationHashFamily.hpp"
 #include "rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "resizeStrategies/NoResize.hpp"
-#include "util/Neighborhood.hpp"
 
-template<typename Key, typename Value, size_t NeighborhoodSize>
-requires std::equality_comparable<Key>
-struct Bucket
+namespace oah::tables
 {
-    Entry<Key, Value> entry;
-    BucketState state = BucketState::EMPTY;
-    Neighborhood<NeighborhoodSize> neighborhood;
-};
+    using namespace oah::core;
+    using namespace oah::hashing;
+    using namespace oah::rehash_strategies;
+    using namespace oah::resize_strategies;
+    using namespace oah::tables;
 
-template<
-    typename Key,
-    typename Value = void,
-    size_t NeighborhoodSize = 64,
-    typename HashFamily = StdHashFamily<Key>,
-    typename ResizeStrategy = NoResize>
-requires
-    std::equality_comparable<Key> &&
-    HashFamilyConcept<HashFamily, Key> &&
-    ResizeStrategyConcept<ResizeStrategy>
-class HopScotchTable
-{
-    private:
-
-        using Entry = ::Entry<Key, Value>;
-        using Bucket = ::Bucket<Key, Value, NeighborhoodSize>;
-        using HashFunction = HashFamily::hash_type;
-        using RehashStrategy = LinearScanRehashStrategy;
-
-        static constexpr size_t npos = static_cast<size_t>(-1);
-
-        Bucket* array;
-        size_t capacity = 0;
-        size_t size  = 0;
-        HashFamily family;
-        HashFunction hashFunction;
-
-    public:
-        class RehashAccess; /*forward declaration*/
-
-    private:
-        RehashAccess rehashAccess;
-
-        void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
-        {
-            RehashStrategy::rehash(rehashAccess, newCapacity);
-        }
-
-        size_t contains_internal(const Key& key) const
-        {
-            size_t home = hashFunction(key) % capacity;
-            auto mask = array[home].neighborhood;
-
-            while(mask.any())
-            {
-                size_t offset = mask.count_lz();
-                mask.reset(offset);
-                size_t candidate = (home + offset) % capacity;
-
-                if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
-                {
-                    return candidate;
-                }
-
-            }
-            return npos;
-        }
-
-        size_t first_free_after_home(size_t home)
-        {
-            if(size == capacity) return npos;
-            size_t free = home;
-            while(array[free].state != BucketState::EMPTY)
-            {
-                free = (free+1) % capacity;
-            }
-            return free;
-        }
-
-        size_t distance(size_t a, size_t b) {return (b + capacity - a) % capacity;}
-
-        size_t move_toward(size_t target, size_t destination)
-        {
-            size_t dest_target_dist = distance(destination, target);
-            bool swapped = true;
-
-            while(dest_target_dist >= NeighborhoodSize)
-            {
-                if(!swapped) return npos;
-                swapped = false;
-
-                size_t candidate = 0;
-                size_t home = 0;
-                size_t home_candidate_dist = 0;
-                size_t home_target_dist = 0;
-
-                for (size_t i = NeighborhoodSize-1; i > 0; i--)
-                {
-                    candidate = distance(i, target);
-                    home = hashFunction(array[candidate].entry.key) % capacity;
-                    home_candidate_dist = distance(home, candidate);
-                    home_target_dist = distance(home, target);
-                    
-                    Bucket& homeBucket = array[home];
-
-                    if(home_target_dist < NeighborhoodSize)
-                    {
-                        homeBucket.neighborhood.reset(home_candidate_dist);
-                        homeBucket.neighborhood.set(home_target_dist);
-                        std::swap(array[target].entry, array[candidate].entry);
-                        std::swap(array[target].state, array[candidate].state);
-
-                        target = candidate;
-                        dest_target_dist = distance(destination, target);
-                        swapped = true;
-                        break;
-                    }
-                }
-            }
-            return target;
-        }
-
-        size_t insert_internal(const Entry& entry)
-        {
-            size_t hash = hashFunction(entry.key);
-            size_t home = hash % capacity;
-            Bucket& homeBucket = array[home];
-
-            size_t index = contains_internal(entry.key);
-            if(index != npos)
-            {
-                array[index].entry = entry;
-                return index;
-            }   
-            
-            if(homeBucket.neighborhood.all()) return npos;
-
-            size_t free = first_free_after_home(home);
-            if(free == npos) return npos;
-
-            free = move_toward(free, home);
-            if(free == npos) return npos;
-            
-            array[free].entry = entry;
-            array[free].state = BucketState::OCCUPIED;
-            homeBucket.neighborhood.set(distance(home, free));
-            return free;
-        }
-
-        size_t insert_common(const Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
-        {
-            size_t index = insert_internal(entry);
-            if(index != npos) size++;
-            return index;
-        }
-        
-        size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
-        {
-            size_t index = insert_internal(entry);
-            while(index == npos)
-            {
-                rehash_internal(ResizeStrategy::increase(capacity));
-                index = insert_internal(entry);
-            }
-            size++;
-
-            if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
-            {
-                rehash_internal(ResizeStrategy::increase(capacity));
-                index = contains_internal(entry.key);
-            }
-            return index;
-        }
-
-    public:
-        using key_type = Key;
-        using value_type = Value;
-        using entry_type = Entry;
-
-        class RehashAccess
+    namespace
+    {
+        template<size_t N>
+        class Neighborhood
         {
             private:
-                friend class HopScotchTable;
-                HopScotchTable& table;
-                explicit RehashAccess(HopScotchTable& table) : table(table) {}
-        
+                static constexpr size_t no_lz = static_cast<size_t>(-1);
+                static constexpr size_t msb = 1ULL << 63;
+                using Bitmap = std::conditional_t<(N <= 64), uint64_t, std::bitset<N>>;
+
+                Bitmap mask{};
+
             public:
-                using bucket_type = HopScotchTable::Bucket;
-                using bucketState = BucketState;
-                using entry_type = HopScotchTable::entry_type;
-                using resize_strategy = ResizeStrategy;
+
+                Neighborhood<N>& set(size_t i) requires (N <= 64)
+                {
+                    mask |= (msb >> i);
+                    return *this;
+                }
+
+                Neighborhood<N>& reset(size_t i) requires (N <= 64)
+                {
+                    mask &= (~(msb >> i));
+                    return *this;
+                }
                 
-                size_t insert(Entry& entry)
+                bool test(size_t i) const requires (N <= 64)
                 {
-                    return table.insert_internal(entry);
+                    return (mask & (msb >> i)) != 0;
                 }
 
-                size_t getCapacity()
+                size_t count_lz() const requires (N <= 64)
                 {
-                    return table.capacity;
+                    if(mask == 0) return no_lz;
+                    return std::countl_zero(mask);
+                }
+                
+                bool all() const requires(N <= 64)
+                {
+                    return mask == static_cast<uint64_t>(-1);  
                 }
 
-                Bucket* getArray() const
+                bool any() const requires(N <= 64)
                 {
-                    return table.array;
+                    return mask != 0;  
+                }
+                
+                bool none() const requires(N <= 64)
+                {
+                    return mask == 0;  
                 }
 
-                void replaceArray(Bucket* array, size_t capacity)
+                Neighborhood<N>& set(size_t i) requires (N > 64)
                 {
-                    table.capacity = capacity;
-                    table.array = array;
-                    table.hashFunction = table.family.constructFunction();
+                    mask.set(i);
+                    return *this;
+                }
+
+                Neighborhood<N>& reset(size_t i) requires (N > 64)
+                {
+                    mask.reset(i);
+                    return *this;
+                }
+
+                bool test(size_t i) const requires(N > 64) {return mask.test(i);}
+                bool all() const requires(N > 64) { return mask.all();}
+                bool any() const requires(N > 64) { return mask.any();}
+                bool none() const requires(N > 64) { return mask.none();}
+
+                size_t count_lz() const requires(N > 64)
+                {
+                    size_t count = 0;
+
+                    for (size_t offset = 0; offset < N; offset++)
+                    {
+                        if (! mask.test(offset))
+                        {
+                            count++;
+                            continue;
+                        }
+                        break;
+                    }
+
+                    return count;
+                }
+
+                Neighborhood<N>& operator=(const Neighborhood<N>& other)
+                {
+                    mask = other.mask;
+                    return *this;
                 }
         };
+    }
 
-        static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
-
-        HopScotchTable(size_t capacity = 101) :
-            family(HashFamily{}),
-            hashFunction(family.constructFunction()),
-            rehashAccess(*this)
-        {
-            if(NeighborhoodSize > capacity) throw std::runtime_error("capacity must be at least as big as neighborhood size");
-            this->capacity = capacity;
-            this->array = new Bucket[capacity];
-        }
-
-        ~HopScotchTable()
-        {
-            delete[] array;
-        }
-
-        size_t getSize() const {return size;}
-
-        size_t getCapacity() const {return capacity;}
-
-        size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
-        {
-            Entry entry {key};
-            return insert_common(entry);
-        }
-
-        template<typename V = Value>
-        size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
-        {
-            Entry entry {key, value};
-            return insert_common(entry);
-        }
-
-        bool contains(const Key& key) const
-        {
-            return contains_internal(key) != npos;
-        }
-
-        std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
-        {
-            size_t index = contains_internal(key);
-            return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
-        }
-
-        size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
-        {
-            size_t home = hashFunction(key) % capacity;
-            auto mask = array[home].neighborhood;
-
-            while(mask.any())
+    template<
+        typename Key,
+        typename Value = void,
+        size_t NeighborhoodSize = 64,
+        typename ResizeStrategy = NoResize,
+        bool StoreHashFunctions = false
+    >
+    requires
+        std::equality_comparable<Key> &&
+        ResizeStrategyConcept<ResizeStrategy>
+    class HopScotchTable
+    {
+        private:
+            
+            template<typename KeyType, typename ValueType, size_t NeighborhoodSizeValue>
+            requires std::equality_comparable<Key>
+            struct BucketType
             {
-                size_t offset = mask.count_lz();
-                mask.reset(offset);
+                EntryType<KeyType, ValueType> entry;
+                BucketState state = BucketState::EMPTY;
+                Neighborhood<NeighborhoodSizeValue> neighborhood;
+            };
 
-                size_t candidate = (home + offset) % capacity;
+            using Entry = EntryType<Key, Value>;
+            using Bucket = BucketType<Key, Value, NeighborhoodSize>;
+            using RehashStrategy = LinearScanRehashStrategy;
 
-                if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
-                {
-                    array[candidate].state = BucketState::EMPTY;
-                    array[home].neighborhood.reset(offset);
-                    size--;
-                    return candidate;
-                }
+            static constexpr size_t npos = static_cast<size_t>(-1);
+
+            Bucket* array;
+            size_t capacity = 0;
+            size_t size  = 0;
+            std::unique_ptr<IHashFamily<Key>> hashFamily;
+            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctions;
+
+            std::conditional_t<StoreHashFunctions,
+                std::vector<std::unique_ptr<IHashFunction<Key>>>,
+                std::monostate
+            > usedHashFunctions;
+
+        public:
+            class RehashAccess; /*forward declaration*/
+
+        private:
+            RehashAccess rehashAccess;
+
+            void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
+            {
+                RehashStrategy::rehash(rehashAccess, newCapacity);
             }
-            return npos;
-        }       
 
-        size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
-        {
-            size_t home = hashFunction(key) % capacity;
-            auto mask = array[home].neighborhood;
-
-            while(mask.any())
+            size_t contains_internal(const Key& key) const
             {
-                size_t offset = mask.count_lz();
-                mask.reset(offset);
-                
-                size_t candidate = (home + offset) % capacity;
+                size_t home = (*hashFunctions[0])(key) % capacity;
+                auto mask = array[home].neighborhood;
 
-                if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
+                while(mask.any())
                 {
-                    array[candidate].state = BucketState::EMPTY;
-                    array[home].neighborhood.reset(offset);
-                    size--;
+                    size_t offset = mask.count_lz();
+                    mask.reset(offset);
+                    size_t candidate = (home + offset) % capacity;
 
-                    if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                    if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
                     {
-                        rehash_internal(ResizeStrategy::decrease(capacity));
+                        return candidate;
                     }
-                    return candidate;
+
+                }
+                return npos;
+            }
+
+            size_t first_free_after_home(size_t home)
+            {
+                if(size == capacity) return npos;
+                size_t free = home;
+                while(array[free].state != BucketState::EMPTY)
+                {
+                    free = (free+1) % capacity;
+                }
+                return free;
+            }
+
+            size_t distance(size_t a, size_t b) {return (b + capacity - a) % capacity;}
+
+            size_t move_toward(size_t target, size_t destination)
+            {
+                size_t dest_target_dist = distance(destination, target);
+                bool swapped = true;
+
+                while(dest_target_dist >= NeighborhoodSize)
+                {
+                    if(!swapped) return npos;
+                    swapped = false;
+
+                    size_t candidate = 0;
+                    size_t home = 0;
+                    size_t home_candidate_dist = 0;
+                    size_t home_target_dist = 0;
+
+                    for (size_t i = NeighborhoodSize-1; i > 0; i--)
+                    {
+                        candidate = distance(i, target);
+                        home = (*hashFunctions[0])(array[candidate].entry.key) % capacity;
+                        home_candidate_dist = distance(home, candidate);
+                        home_target_dist = distance(home, target);
+                        
+                        Bucket& homeBucket = array[home];
+
+                        if(home_target_dist < NeighborhoodSize)
+                        {
+                            homeBucket.neighborhood.reset(home_candidate_dist);
+                            homeBucket.neighborhood.set(home_target_dist);
+                            std::swap(array[target].entry, array[candidate].entry);
+                            std::swap(array[target].state, array[candidate].state);
+
+                            target = candidate;
+                            dest_target_dist = distance(destination, target);
+                            swapped = true;
+                            break;
+                        }
+                    }
+                }
+                return target;
+            }
+
+            size_t insert_internal(const Entry& entry)
+            {
+                size_t hash = (*hashFunctions[0])(entry.key);
+                size_t home = hash % capacity;
+                Bucket& homeBucket = array[home];
+
+                size_t index = contains_internal(entry.key);
+                if(index != npos)
+                {
+                    array[index].entry = entry;
+                    return index;
+                }   
+                
+                if(homeBucket.neighborhood.all()) return npos;
+
+                size_t free = first_free_after_home(home);
+                if(free == npos) return npos;
+
+                free = move_toward(free, home);
+                if(free == npos) return npos;
+                
+                array[free].entry = entry;
+                array[free].state = BucketState::OCCUPIED;
+                homeBucket.neighborhood.set(distance(home, free));
+                return free;
+            }
+
+            size_t insert_common(const Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
+            {
+                size_t index = insert_internal(entry);
+                if(index != npos) size++;
+                return index;
+            }
+            
+            size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
+            {
+                size_t index = insert_internal(entry);
+                while(index == npos)
+                {
+                    rehash_internal(ResizeStrategy::increase(capacity));
+                    index = insert_internal(entry);
+                }
+                size++;
+
+                if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+                {
+                    rehash_internal(ResizeStrategy::increase(capacity));
+                    index = contains_internal(entry.key);
+                }
+                return index;
+            }
+
+        public:
+            using key_type = Key;
+            using value_type = Value;
+            using entry_type = Entry;
+
+            class RehashAccess
+            {
+                private:
+                    friend class HopScotchTable;
+                    HopScotchTable& table;
+                    explicit RehashAccess(HopScotchTable& table) : table(table) {}
+            
+                public:
+                    using bucket_type = HopScotchTable::Bucket;
+                    using bucketState = BucketState;
+                    using entry_type = HopScotchTable::entry_type;
+                    using resize_strategy = ResizeStrategy;
+                    
+                    size_t insert(Entry& entry)
+                    {
+                        return table.insert_internal(entry);
+                    }
+
+                    size_t getCapacity()
+                    {
+                        return table.capacity;
+                    }
+
+                    Bucket* getArray() const
+                    {
+                        return table.array;
+                    }
+
+                    void replaceArray(Bucket* array, size_t capacity)
+                    {
+                        table.capacity = capacity;
+                        table.array = array;
+                        table.hashFunctions = table.hashFamily->constructFunctions(1);
+
+                        if constexpr(StoreHashFunctions)
+                        {
+                            for(auto func : table.hashFunctions)
+                            {
+                                table.usedHashFunctions.push_back(func->clone());
+                            }
+                        }
+                    }
+            };
+
+            static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
+
+            HopScotchTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
+                hashFamily(hashFamily.clone()),
+                hashFunctions(hashFamily.constructFunctions(1)),
+                rehashAccess(*this)
+            {
+                if(NeighborhoodSize > capacity) throw std::runtime_error("capacity must be at least as big as neighborhood size");
+                this->capacity = capacity;
+                this->array = new Bucket[capacity];
+
+                if constexpr(StoreHashFunctions)
+                {
+                    for(auto func : hashFunctions)
+                    {
+                        usedHashFunctions.push_back(func->clone());
+                    }
                 }
             }
-            return npos;
-        } 
-};
+
+            ~HopScotchTable()
+            {
+                delete[] array;
+            }
+
+            size_t getSize() const {return size;}
+
+            size_t getCapacity() const {return capacity;}
+
+            size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
+            {
+                Entry entry {key};
+                return insert_common(entry);
+            }
+
+            template<typename V = Value>
+            size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
+            {
+                Entry entry {key, value};
+                return insert_common(entry);
+            }
+
+            bool contains(const Key& key) const
+            {
+                return contains_internal(key) != npos;
+            }
+
+            std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
+            {
+                size_t index = contains_internal(key);
+                return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
+            }
+
+            size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
+            {
+                size_t home = (*hashFunctions[0])(key) % capacity;
+                auto mask = array[home].neighborhood;
+
+                while(mask.any())
+                {
+                    size_t offset = mask.count_lz();
+                    mask.reset(offset);
+
+                    size_t candidate = (home + offset) % capacity;
+
+                    if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
+                    {
+                        array[candidate].state = BucketState::EMPTY;
+                        array[home].neighborhood.reset(offset);
+                        size--;
+                        return candidate;
+                    }
+                }
+                return npos;
+            }       
+
+            size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
+            {
+                size_t home = (*hashFunctions[0])(key) % capacity;
+                auto mask = array[home].neighborhood;
+
+                while(mask.any())
+                {
+                    size_t offset = mask.count_lz();
+                    mask.reset(offset);
+                    
+                    size_t candidate = (home + offset) % capacity;
+
+                    if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
+                    {
+                        array[candidate].state = BucketState::EMPTY;
+                        array[home].neighborhood.reset(offset);
+                        size--;
+
+                        if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                        {
+                            rehash_internal(ResizeStrategy::decrease(capacity));
+                        }
+                        return candidate;
+                    }
+                }
+                return npos;
+            } 
+
+            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() requires (StoreHashFunctions)
+            {
+                return usedHashFunctions;
+            }
+    };
+}

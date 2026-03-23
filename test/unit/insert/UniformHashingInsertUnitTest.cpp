@@ -1,0 +1,24 @@
+#include "util/Test.hpp"
+#include "test/InsertTest.hpp"
+
+#include "tables/OpenAddressingTable.hpp"
+#include "probingStrategies/UniformProbingStrategy.hpp"
+#include "hashing/TabulationHashFamily.hpp"
+#include "resizeStrategies/NoResize.hpp"
+
+using namespace oah::test;
+
+using namespace oah::hashing;
+using namespace oah::probing_strategies;
+using namespace oah::resize_strategies;
+using namespace oah::tables;
+
+using Probe = UniformProbing;
+using HashTable = OpenAddressingTable<int, void, Probe, NoResize>;
+
+int main(int argc, char** argv)
+{
+    InsertUnitTestInput userInput(argc, argv);
+    HashTable table(userInput.capacity);
+    return insertTest<HashTable, InsertUnitTestInput>(table, userInput);
+}

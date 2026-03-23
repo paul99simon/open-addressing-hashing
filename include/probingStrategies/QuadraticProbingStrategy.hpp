@@ -2,11 +2,14 @@
 
 #include <cstddef>
 
-template <int c1 = 0, int c2 = 1>
-struct QuadraticProbing
+namespace oah::probing_strategies
 {
-    size_t operator()(size_t h, size_t i, size_t size) const
+    template <int c1 = 0, int c2 = 1>
+    struct QuadraticProbing
     {
-        return (h + c1 * i + c2 * i * i) % size;
-    }
-};
+        size_t operator()(size_t h, size_t i, size_t size) const
+        {
+            return (h + c1 * i + c2 * i * i) % size;
+        }
+    };
+}

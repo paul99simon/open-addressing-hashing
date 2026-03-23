@@ -5,14 +5,17 @@
 
 #include "RehashAccessConcept.hpp"
 
-template<typename Strategy, typename AccessType>
-concept RehashStrategyConcept =
-    RehashAccessConcept<AccessType> &&
-    requires (
-        Strategy& strategy,
-        AccessType& access,
-        size_t newCapacity
-    )
+namespace oah::rehash_strategies
 {
-    {Strategy:: template rehash(access, newCapacity)} -> std::same_as<void>;
-};
+    template<typename Strategy, typename AccessType>
+    concept RehashStrategyConcept =
+        RehashAccessConcept<AccessType> &&
+        requires (
+            Strategy& strategy,
+            AccessType& access,
+            size_t newCapacity
+        )
+    {
+        {Strategy:: template rehash(access, newCapacity)} -> std::same_as<void>;
+    };
+}
