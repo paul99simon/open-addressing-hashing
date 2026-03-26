@@ -32,6 +32,7 @@ namespace oah::tables
         typename Value,
         typename ProbingStrategy = LinearProbing,
         typename ResizeStrategy = NoResize,
+        bool AssumeUniqueKeys = false,
         bool Analyzable = false,
         bool StoreHashFunctions = false
     >
@@ -121,12 +122,16 @@ namespace oah::tables
                     Bucket& currentBucket = array[index];
                     
                     if(currentBucket.state == OCCUPIED)
-                    {
-                        if(currentBucket.entry.key == entry.key)
+                    {   
+                        if constexpr (!AssumeUniqueKeys)
                         {
-                            currentBucket.entry = entry;
-                            return index;
+                            if(currentBucket.entry.key == entry.key)
+                            {
+                                currentBucket.entry = entry;
+                                return index;
+                            }
                         }
+
                         if(currentBucket.probeComplexity < i)
                         {   
                             std::swap(currentBucket.probeComplexity, i);

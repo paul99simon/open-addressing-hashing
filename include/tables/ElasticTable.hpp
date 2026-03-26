@@ -40,6 +40,7 @@ namespace oah::tables
         size_t DeltaInverse = 4,
         size_t C = 4,
         typename ResizeStrategy = NoResize,
+        bool AssumeUniqueKeys = false,
         bool Analyzable = false,
         bool StoreHashFunctions = false
     >
@@ -188,13 +189,16 @@ namespace oah::tables
             size_t insert_internal(const Entry& entry) requires Analyzable
             {
                 if(currentPartition == partitionsCount -1) return npos;
+                size_t index = 0;
 
-                size_t index = contains_internal(entry.key);
-
-                if(index != npos)
+                if constexpr (!AssumeUniqueKeys)
                 {
-                    array[index].entry = entry;
-                    return index;
+                    index = contains_internal(entry.key);
+                    if(index != npos)
+                    {
+                        array[index].entry = entry;
+                        return index;
+                    }
                 }
             
                 size_t insertionTries = 0;
@@ -240,8 +244,8 @@ namespace oah::tables
             {
                 if(currentPartition == partitionsCount -1) return npos;
 
+                
                 size_t index = contains_internal(entry.key);
-
                 if(index != npos)
                 {
                     array[index].entry = entry;

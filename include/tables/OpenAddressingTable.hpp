@@ -31,6 +31,7 @@ namespace oah::tables
         typename Value = void,
         typename ProbingStrategy = LinearProbing,
         typename ResizeStrategy = NoResize,
+        bool AssumeUniqueKeys = false,
         bool Analyzable = false,
         bool StoreHashFunctions = false
     >
@@ -117,10 +118,13 @@ namespace oah::tables
                     index = probe(hash, i, capacity);
                     Bucket& currentBucket = array[index];
                     
-                    if(currentBucket.state == OCCUPIED && currentBucket.entry.key == entry.key)
+                    if constexpr (!AssumeUniqueKeys)
                     {
-                        currentBucket.entry = entry;
-                        return index;
+                        if(currentBucket.state == OCCUPIED && currentBucket.entry.key == entry.key)
+                        {
+                            currentBucket.entry = entry;
+                            return index;
+                        }
                     }
                     
                     if(currentBucket.state != BucketState::OCCUPIED)

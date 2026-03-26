@@ -124,6 +124,7 @@ namespace oah::tables
         typename Value = void,
         size_t NeighborhoodSize = 64,
         typename ResizeStrategy = NoResize,
+        bool AssumeUniqueKeys = false,
         bool StoreHashFunctions = false
     >
     requires
@@ -250,12 +251,15 @@ namespace oah::tables
                 size_t home = hash % capacity;
                 Bucket& homeBucket = array[home];
 
-                size_t index = contains_internal(entry.key);
-                if(index != npos)
+                if constexpr(!AssumeUniqueKeys)
                 {
-                    array[index].entry = entry;
-                    return index;
-                }   
+                    size_t index = contains_internal(entry.key);
+                    if(index != npos)
+                    {
+                        array[index].entry = entry;
+                        return index;
+                    }   
+                }
                 
                 if(homeBucket.neighborhood.all()) return npos;
 

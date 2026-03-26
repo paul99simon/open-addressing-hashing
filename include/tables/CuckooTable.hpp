@@ -123,6 +123,7 @@ namespace oah::tables
         size_t   Arity = 2,
         typename InsertStrategy = CuckooRandomWalkInsert<Arity>,
         typename ResizeStrategy = NoResize,
+        bool     AssumeUniqueKeys = false,
         bool     StoreHashFunctions = false>
     requires
         std::equality_comparable<Key> &&
@@ -195,6 +196,15 @@ namespace oah::tables
 
             size_t insert_internal(Entry& entry)
             {
+                if constexpr(!AssumeUniqueKeys)
+                {
+                    size_t index = contains_internal(entry.key);
+                    if(index != npos)
+                    {
+                        array[index].entry = entry;
+                        return index;
+                    }
+                }
                 return InsertStrategy::insert(insertAccess, entry);
             }
 
@@ -361,8 +371,6 @@ namespace oah::tables
 
             size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
             {
-                size_t index = contains_internal(key);
-                if(index != npos) return index;
                 Entry entry{key};
                 return insert_common(entry);
             }
@@ -370,13 +378,6 @@ namespace oah::tables
             template<typename V = Value>
             size_t insert(const Key& key, const V& value) requires (! std::is_same_v<Value, void>)
             {
-                size_t index = contains_internal(key);
-                if(index != npos)
-                {
-                    array[index].entry.value = value;
-                    return index;
-                }
-
                 Entry entry{key, value};
                 return insert_common(entry);
             }
