@@ -61,8 +61,6 @@ else()
     target_compile_definitions(oah_tables INTERFACE BOOST_MP_STANDALONE)
 endif()
 
-add_subdirectory(src)
-
 option(OAH_BUILD_TESTS "Build OAH tests" ${OAH_STANDALONE})
 
 if(OAH_BUILD_TESTS)
