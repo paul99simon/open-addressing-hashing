@@ -1,10 +1,10 @@
 #include <vector>
 #include <iostream>
 
-#include "util/Math.hpp"
-#include "util/Partitioning.hpp"
+#include "oah/util/Math.hpp"
+#include "oah/util/Partitioning.hpp"
 
-#include "hashing/TabulationHashFamily.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
 
 using namespace oah::hashing;
 

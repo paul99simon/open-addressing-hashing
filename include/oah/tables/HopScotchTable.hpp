@@ -7,15 +7,14 @@
 #include <variant>
 #include <stdexcept>
 
-#include "hashing/IHashFamily.hpp"
-#include "hashing/IHashFunction.hpp"
-#include "rehashStrategies/RehashStrategyConcept.hpp"
-#include "resizeStrategies/ResizeStrategyConcept.hpp"
+#include "oah/hashing/IHashFamily.hpp"
+#include "oah/hashing/IHashFunction.hpp"
+#include "oah/rehashStrategies/RehashStrategyConcept.hpp"
 
-#include "core/Core.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "rehashStrategies/LinearScanRehashStrategy.hpp"
-#include "resizeStrategies/NoResize.hpp"
+#include "oah/core/Core.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
+#include "oah/resizeStrategies/NoResize.hpp"
 
 namespace oah::tables
 {

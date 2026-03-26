@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "ResizeStrategyConcept.hpp"
+#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
 namespace oah::resize_strategies
 {

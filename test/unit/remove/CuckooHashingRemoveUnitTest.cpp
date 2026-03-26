@@ -1,9 +1,9 @@
-#include "util/Test.hpp"
-#include "test/RemoveTest.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/test/RemoveTest.hpp"
 
-#include "tables/CuckooTable.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "resizeStrategies/NoResize.hpp"
+#include "oah/tables/CuckooTable.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah::test;
 

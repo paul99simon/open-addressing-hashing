@@ -6,11 +6,11 @@
 #include <vector>
 #include <algorithm>
 
-#include "tables/SetConcept.hpp"
+#include "oah/tables/MapConcept.hpp"
 
-#include "util/Test.hpp"
-#include "util/Math.hpp"
-#include "util/NumberGenerators.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/util/Math.hpp"
+#include "oah/util/NumberGenerators.hpp"
 
 namespace oah::test
 {
@@ -19,28 +19,38 @@ namespace oah::test
     using namespace oah::tables;
 
     template<typename HashTable, typename Input>
-    requires SetConcept<HashTable> && has_size_member<Input>
-    int containsTest(HashTable& table, Input input)
+    requires MapConcept<HashTable> && has_size_member<Input>
+    int findTest(HashTable& table, Input input)
     {
-        using Key = HashTable::key_type;
+        using Key   = typename HashTable::key_type;
+        using Value = typename HashTable::value_type;
         
         Key min = static_cast<Key>(0);
         Key max = static_cast<Key>(input.size * 10);
 
         UniqueRandomGenerator<Key> generator(input.seed);
-        std::vector<Key> keys = generator.getRandomSequence(input.size, min, max);
-        fill(table, keys);
-
-        size_t posTestElemets = static_cast<size_t>(static_cast<double>(input.size) * input.percentage);
-        std::vector<Key> pos_keys = permute(keys);
-        std::cout << "Testing contains() with " << posTestElemets << " positive elements...\n";
+        std::vector<std::pair<Key, Value>> entries;
         
-        Progress progress{posTestElemets};
+        std::vector<Key> keys = generator.getRandomSequence(input.size, min, max);
+        
+        for(size_t i = 0; i < keys.size(); i++)
+        {
+            entries.push_back(std::pair(keys[i], keys[i]));
+        }
+        
+        fill(table, entries);
 
-        for(size_t i = 0; i < posTestElemets; i++)
+        size_t posTestElements = static_cast<size_t>(static_cast<double>(input.size) * input.percentage);
+        std::vector<Key> pos_keys = permute(keys);
+        std::cout << "Testing find() with " << posTestElements << " positive elements...\n";
+        
+        Progress progress{posTestElements};
+
+        for(size_t i = 0; i < posTestElements; i++)
         {
             Key test = keys[i];
-            if(!table.contains(test))
+            auto result = table.find(test);
+            if(!result.has_value() || result.value() != test)
             {
                 std::cout << "False negative for key " << test << "\n";
                 return 1;
@@ -52,14 +62,14 @@ namespace oah::test
         
         size_t negTestElements = static_cast<size_t>(static_cast<double>(input.size) * (1.0 - input.percentage));
         std::vector<Key> neg_keys = generator.getRandomSequence(negTestElements, min, max, keys);
-        std::cout << "Testing contains() with " << negTestElements << " negative elements...\n";
+        std::cout << "Testing find() with " << negTestElements << " negative elements...\n";
 
         progress = Progress{negTestElements};
 
         for(size_t i = 0; i < negTestElements ; i ++)
         {
             Key test = neg_keys[i];
-            if(table.contains(test))
+            if(table.find(test).has_value())
             {
                 std::cout << "False positive for key " << test << "\n";
                 return 1;

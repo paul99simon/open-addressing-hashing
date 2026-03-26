@@ -9,9 +9,9 @@
 
 #include <iostream>
 
-#include "IHashFunction.hpp"
-#include "IHashFamily.hpp"
-#include "util/Type.hpp"
+#include "oah/hashing/IHashFunction.hpp"
+#include "oah/hashing/IHashFamily.hpp"
+#include "oah/util/Type.hpp"
 
 namespace oah::hashing
 {

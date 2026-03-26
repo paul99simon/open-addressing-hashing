@@ -1,10 +1,10 @@
-#include "util/Test.hpp"
-#include "test/FindTest.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/test/FindTest.hpp"
 
-#include "tables/RobinHoodTable.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "probingStrategies/DoubleProbingStrategy.hpp"
-#include "resizeStrategies/NoResize.hpp"
+#include "oah/tables/RobinHoodTable.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/probingStrategies/DoubleProbingStrategy.hpp"
+#include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah::test;
 

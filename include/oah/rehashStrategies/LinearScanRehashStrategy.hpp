@@ -1,8 +1,8 @@
 #pragma once
 
 #include <cstddef>
-#include "RehashAccessConcept.hpp"
-#include "resizeStrategies/ResizeStrategyConcept.hpp"
+#include "oah/rehashStrategies/RehashAccessConcept.hpp"
+#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
 namespace oah::rehash_strategies
 {

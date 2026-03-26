@@ -6,16 +6,16 @@
 #include <memory>
 #include <variant>
 
-#include "util/Partitioning.hpp"
-#include "hashing/IHashFamily.hpp"
-#include "hashing/IHashFunction.hpp"
-#include "rehashStrategies/RehashStrategyConcept.hpp"
-#include "resizeStrategies/ResizeStrategyConcept.hpp"
+#include "oah/util/Partitioning.hpp"
+#include "oah/hashing/IHashFamily.hpp"
+#include "oah/hashing/IHashFunction.hpp"
+#include "oah/rehashStrategies/RehashStrategyConcept.hpp"
+#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
-#include "core/Core.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "rehashStrategies/LinearScanRehashStrategy.hpp"
-#include "resizeStrategies/NoResize.hpp"
+#include "oah/core/Core.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
+#include "oah/resizeStrategies/NoResize.hpp"
 
 namespace oah::tables
 {

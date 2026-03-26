@@ -6,11 +6,11 @@
 #include <vector>
 #include <algorithm>
 
-#include "tables/SetConcept.hpp"
+#include "oah/tables/SetConcept.hpp"
 
-#include "util/Math.hpp"
-#include "util/Test.hpp"
-#include "util/NumberGenerators.hpp"
+#include "oah/util/Math.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/util/NumberGenerators.hpp"
 
 namespace oah::test
 {

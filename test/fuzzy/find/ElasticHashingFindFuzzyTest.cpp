@@ -1,11 +1,11 @@
-#include "util/Test.hpp"
-#include "test/FindTest.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/test/FindTest.hpp"
 
-#include "util/Partitioning.hpp"
-#include "tables/ElasticTable.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "probingStrategies/DoubleProbingStrategy.hpp"
-#include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
+#include "oah/util/Partitioning.hpp"
+#include "oah/tables/ElasticTable.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/probingStrategies/DoubleProbingStrategy.hpp"
+#include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah::test;
 

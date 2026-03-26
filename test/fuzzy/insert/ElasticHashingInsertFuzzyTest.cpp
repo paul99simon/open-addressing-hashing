@@ -1,10 +1,10 @@
-#include "util/Test.hpp"
-#include "test/InsertTest.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/test/InsertTest.hpp"
 
-#include "tables/ElasticTable.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "probingStrategies/DoubleProbingStrategy.hpp"
-#include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
+#include "oah/tables/ElasticTable.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/probingStrategies/DoubleProbingStrategy.hpp"
+#include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah::test;
 

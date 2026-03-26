@@ -1,9 +1,9 @@
-#include "util/Test.hpp"
-#include "test/ContainsTest.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/test/ContainsTest.hpp"
 
-#include "tables/HopScotchTable.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "resizeStrategies/NoResize.hpp"
+#include "oah/tables/HopScotchTable.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah::test;
 

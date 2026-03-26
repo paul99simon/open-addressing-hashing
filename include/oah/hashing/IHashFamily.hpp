@@ -3,7 +3,7 @@
 #include <memory>
 #include <vector>
 
-#include "IHashFunction.hpp"
+#include "oah/hashing/IHashFunction.hpp"
 
 namespace oah::hashing
 {

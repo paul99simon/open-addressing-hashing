@@ -9,10 +9,10 @@
 #include <concepts>
 #include <iomanip>
 
-#include "util/Type.hpp"
-#include "util/NumberGenerators.hpp"
-#include "tables/SetConcept.hpp"
-#include "tables/MapConcept.hpp"
+#include "oah/util/Type.hpp"
+#include "oah/util/NumberGenerators.hpp"
+#include "oah/tables/SetConcept.hpp"
+#include "oah/tables/MapConcept.hpp"
 
 namespace oah::test
 {

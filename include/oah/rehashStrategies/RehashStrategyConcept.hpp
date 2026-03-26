@@ -3,7 +3,7 @@
 #include <concepts>
 #include <cstddef>
 
-#include "RehashAccessConcept.hpp"
+#include "oah/rehashStrategies/RehashAccessConcept.hpp"
 
 namespace oah::rehash_strategies
 {

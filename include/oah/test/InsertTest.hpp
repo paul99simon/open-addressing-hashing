@@ -5,10 +5,10 @@
 #include <optional>
 #include <vector>
 
-#include "tables/SetConcept.hpp"
+#include "oah/tables/SetConcept.hpp"
 
-#include "util/Test.hpp"
-#include "util/NumberGenerators.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/util/NumberGenerators.hpp"
 
 namespace oah::test
 {

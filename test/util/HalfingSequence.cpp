@@ -1,8 +1,8 @@
 #include <vector>
 #include <iostream>
 
-#include "util/Math.hpp"
-#include "util/Partitioning.hpp"
+#include "oah/util/Math.hpp"
+#include "oah/util/Partitioning.hpp"
 
 
 using namespace oah::math;

@@ -1,9 +1,9 @@
-#include "util/Test.hpp"
-#include "test/InsertTest.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/test/InsertTest.hpp"
 
-#include "tables/CuckooTable.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
+#include "oah/tables/CuckooTable.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah::test;
 

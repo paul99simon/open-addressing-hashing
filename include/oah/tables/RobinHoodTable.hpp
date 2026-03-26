@@ -6,17 +6,17 @@
 #include <memory>
 #include <variant>
 
-#include "hashing/IHashFamily.hpp"
-#include "hashing/IHashFunction.hpp"
-#include "probingStrategies/ProbingStrategyConcept.hpp"
-#include "rehashStrategies/RehashStrategyConcept.hpp"
-#include "resizeStrategies/ResizeStrategyConcept.hpp"
+#include "oah/hashing/IHashFamily.hpp"
+#include "oah/hashing/IHashFunction.hpp"
+#include "oah/probingStrategies/ProbingStrategyConcept.hpp"
+#include "oah/rehashStrategies/RehashStrategyConcept.hpp"
+#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
-#include "core/Core.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "probingStrategies/LinearProbingStrategy.hpp"
-#include "rehashStrategies/LinearScanRehashStrategy.hpp"
-#include "resizeStrategies/NoResize.hpp"
+#include "oah/core/Core.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/probingStrategies/LinearProbingStrategy.hpp"
+#include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
+#include "oah/resizeStrategies/NoResize.hpp"
 
 namespace oah::tables
 {
@@ -26,9 +26,10 @@ namespace oah::tables
     using namespace oah::resize_strategies;
     using namespace oah::rehash_strategies;
 
+
     template<
         typename Key,
-        typename Value = void,
+        typename Value,
         typename ProbingStrategy = LinearProbing,
         typename ResizeStrategy = NoResize,
         bool AssumeUniqueKeys = false,
@@ -36,10 +37,10 @@ namespace oah::tables
         bool StoreHashFunctions = false
     >
     requires
-        std::equality_comparable<Key> && 
+        std::equality_comparable<Key> &&
         ProbingStrategyConcept<ProbingStrategy> &&
         ResizeStrategyConcept<ResizeStrategy>
-    class OpenAddressingTable
+    class RobinHoodTable
     {
         private:
 
@@ -50,6 +51,7 @@ namespace oah::tables
             {
                 EntryType<KeyType, ValueType> entry;
                 BucketState state = BucketState::EMPTY;
+                size_t probeComplexity = 0;
             };
 
             template<typename KeyType, typename ValueType>
@@ -58,22 +60,18 @@ namespace oah::tables
                 EntryType<KeyType, ValueType> entry;
                 BucketState state = BucketState::EMPTY;
                 size_t probeComplexity = 0;
-
                 size_t getInsertionTries() const {return probeComplexity;}
             };
 
-            using Entry          = EntryType<Key, Value>;
-            using Bucket         = BucketType<Key, Value, Analyzable>;
+            using Entry = oah::core::EntryType<Key, Value>;
+            using Bucket = BucketType<Key, Value, Analyzable>;
             using RehashStrategy = LinearScanRehashStrategy;
 
             static constexpr size_t npos = static_cast<size_t>(-1);
 
             Bucket* array;
-            std::size_t size = 0;
-            std::size_t capacity = 0;
             std::unique_ptr<IHashFamily<Key>> hashFamily;
             std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctions;
-            
             std::conditional_t<StoreHashFunctions,
                 std::vector<std::unique_ptr<IHashFunction<Key>>>,
                 std::monostate
@@ -81,9 +79,12 @@ namespace oah::tables
 
             ProbingStrategy probe;
 
+            size_t capacity = 0;
+            size_t size = 0;
+        
         public:
             class RehashAccess; /*forward declaration*/
-        
+
         private:
             RehashAccess rehashAccess;
 
@@ -94,62 +95,70 @@ namespace oah::tables
 
             size_t contains_internal(const Key& key) const
             {
-                size_t hash = (*hashFunctions[0])(key);
                 size_t index = 0;
+                size_t hash = (*hashFunctions[0])(key);
                 
                 for(int i = 0 ; i < capacity ; i++)
                 {
                     index = probe(hash, i, capacity);
-                    Bucket currentBucket = array[index];
-                    if(currentBucket.state == BucketState::DELETED) continue; 
-                    if(currentBucket.state == BucketState::EMPTY) break;
-                    if(currentBucket.entry.key == key) return index;
+                    Bucket& bucket = array[index];
+                    if(bucket.state == BucketState::DELETED) continue; 
+                    if(bucket.state == BucketState::EMPTY) break;
+                    if(bucket.entry.key == key) return index;
+                    if(bucket.probeComplexity < i) return npos;
                 }
                 return npos;
             }
 
-            size_t insert_internal(const Entry& entry)
+            size_t insert_internal(Entry& entry)
             {
                 size_t hash = (*hashFunctions[0])(entry.key);
                 size_t index = 0;
+                size_t i = 0;
 
-                for(size_t i = 0; i < capacity; i++)
+                while(i < capacity)
                 {
                     index = probe(hash, i, capacity);
                     Bucket& currentBucket = array[index];
                     
-                    if constexpr (!AssumeUniqueKeys)
-                    {
-                        if(currentBucket.state == OCCUPIED && currentBucket.entry.key == entry.key)
+                    if(currentBucket.state == OCCUPIED)
+                    {   
+                        if constexpr (!AssumeUniqueKeys)
                         {
-                            currentBucket.entry = entry;
-                            return index;
+                            if(currentBucket.entry.key == entry.key)
+                            {
+                                currentBucket.entry = entry;
+                                return index;
+                            }
+                        }
+
+                        if(currentBucket.probeComplexity < i)
+                        {   
+                            std::swap(currentBucket.probeComplexity, i);
+                            std::swap(currentBucket.entry, entry);
+                            hash = (*hashFunctions[0])(entry.key);
                         }
                     }
-                    
-                    if(currentBucket.state != BucketState::OCCUPIED)
+                    else
                     {
                         currentBucket.entry = entry;
                         currentBucket.state = BucketState::OCCUPIED;
-                        if constexpr (Analyzable)
-                        {
-                            currentBucket.probeComplexity = i;
-                        }
-
+                        currentBucket.probeComplexity = i;
                         return index;
                     }
+                    i++;
                 }
                 return npos;
             }
 
-            size_t insert_common(const Entry& entry) requires (std::is_same_v<ResizeStrategy, NoResize>)
+            size_t insert_common(Entry& entry) requires (std::is_same_v<ResizeStrategy, NoResize>)
             {
                 size_t index = insert_internal(entry);
-                if(index != npos) size++;            
+                if(index != npos) size++;
                 return index;
             }
             
-            size_t insert_common(const Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
+            size_t insert_common(Entry& entry) requires (! std::is_same_v<ResizeStrategy, NoResize>)
             {
                 size_t index = insert_internal(entry);
                 
@@ -158,6 +167,7 @@ namespace oah::tables
                     rehash_internal(ResizeStrategy::increase(capacity));
                     index = insert_internal(entry);
                 }
+
                 size++;
 
                 if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
@@ -179,14 +189,14 @@ namespace oah::tables
             class RehashAccess
             {
                 private:
-                    friend class OpenAddressingTable;
-                    OpenAddressingTable& table;
-                    explicit RehashAccess(OpenAddressingTable& table) : table(table) {}
+                    friend class RobinHoodTable;
+                    RobinHoodTable& table;
+                    explicit RehashAccess(RobinHoodTable& table) : table(table) {}
             
                 public:
-                    using bucket_type = OpenAddressingTable::Bucket;
+                    using bucket_type = RobinHoodTable::Bucket;
                     using bucketState = BucketState;
-                    using entry_type = OpenAddressingTable::entry_type;
+                    using entry_type = RobinHoodTable::entry_type;
                     using resize_strategy = ResizeStrategy;
                     
                     size_t insert(Entry& entry)
@@ -221,9 +231,14 @@ namespace oah::tables
 
             static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
 
-            OpenAddressingTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
+            ~RobinHoodTable()
+            {
+                delete[] array;
+            }
+        
+
+            RobinHoodTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) : 
                 capacity(capacity),
-                size(0),
                 array(new Bucket[capacity]),
                 hashFamily(hashFamily.clone()),
                 hashFunctions(hashFamily.constructFunctions(1)),
@@ -238,28 +253,23 @@ namespace oah::tables
                 }
             }
 
-            ~OpenAddressingTable()
-            {
-                delete[] array;
-            }
-
             size_t getSize() const  {return size;}
 
             size_t getCapacity() const {return capacity;}
 
-            template<typename V = Value>
-            size_t insert(const Key& key, const V& value)  requires (!std::is_same_v<Value, void>)
+            size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
             {
-                Entry entry {key, value};
+                Entry entry {key};
                 return insert_common(entry);
             }
 
-            size_t insert(const Key& key) requires std::is_same_v<Value, void>
+            template<typename V = Value>
+            size_t insert(const Key& key, const V& value) requires (!std::is_same_v<Value, void>)
             {
-                Entry entry {key};
-                return insert_common(entry);   
+            Entry entry {key, value};
+            return insert_common(entry); 
             }
-            
+
             bool contains(const Key& key) const
             {
                 return contains_internal(key) != npos;
@@ -298,13 +308,15 @@ namespace oah::tables
             }
 
             std::span<const Bucket> getArray() const requires Analyzable
-            {
-                return std::span<const Bucket>(array, capacity);
+            {   
+                return {array, capacity};
             }
 
-            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() requires (StoreHashFunctions)
+            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory()
             {
                 return usedHashFunctions;
             }
+
+
     };
 }

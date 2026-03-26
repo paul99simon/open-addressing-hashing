@@ -1,10 +1,10 @@
-#include "util/Test.hpp"
-#include "test/ContainsTest.hpp"
+#include "oah/util/Test.hpp"
+#include "oah/test/ContainsTest.hpp"
 
-#include "tables/OpenAddressingTable.hpp"
-#include "probingStrategies/QuadraticProbingStrategy.hpp"
-#include "hashing/TabulationHashFamily.hpp"
-#include "resizeStrategies/DoubleAtHalfAtPrime.hpp"
+#include "oah/tables/OpenAddressingTable.hpp"
+#include "oah/probingStrategies/QuadraticProbingStrategy.hpp"
+#include "oah/hashing/TabulationHashFamily.hpp"
+#include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah::test;
 
