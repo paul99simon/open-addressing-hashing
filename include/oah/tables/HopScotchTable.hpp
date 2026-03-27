@@ -452,7 +452,7 @@ namespace oah::tables
                 return npos;
             } 
 
-            const std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() const requires (StoreHashFunctions)
+            const std::vector<std::unique_ptr<IHashFunction<Key>>>& hashFunctionHistory() const requires (StoreHashFunctions)
             {
                 return usedHashFunctions;
             }
