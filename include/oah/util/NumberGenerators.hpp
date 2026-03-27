@@ -86,7 +86,7 @@ namespace oah::number_generators
 
                 while(set.size() != n) 
                 {
-                    Number candidate = distribution(this->engine);
+                    Number candidate = distribution(this->__engine);
                     if(! (set.contains(candidate) || exclusive_set.contains(candidate)))
                     {
                         set.insert(candidate);
