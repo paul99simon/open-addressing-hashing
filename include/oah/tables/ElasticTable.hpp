@@ -202,14 +202,14 @@ namespace oah::tables
                 }
             
                 size_t insertionTries = 0;
-                size_t hash_1 = hashFunctions[currentPartition](entry.key);
+                size_t hash_1 = (*hashFunctions[currentPartition])(entry.key);
                 
                 if(partition_sizes[0] < ((partition_capacities[0] * 3) / 4))
                 {
                     return place_entry(hash_1, 0, partition_capacities[0], entry, insertionTries);
                 }
 
-                size_t hash_2 = hashFunctions[currentPartition+1](entry.key);
+                size_t hash_2 = (*hashFunctions[currentPartition+1])(entry.key);
                 
                 size_t epsilon_1 = partition_capacities[currentPartition] - partition_sizes[currentPartition]; 
                 size_t epsilon_2 = partition_capacities[currentPartition + 1] - partition_sizes[currentPartition + 1];
@@ -386,7 +386,7 @@ namespace oah::tables
 
                 if constexpr (StoreHashFunctions)
                 {
-                    for(auto func : hashFunctions)
+                    for(auto& func : hashFunctions)
                     {
                         usedHashFunctions.push_back(func->clone());
                     }
