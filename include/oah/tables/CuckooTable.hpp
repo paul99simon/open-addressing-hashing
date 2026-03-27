@@ -421,7 +421,7 @@ namespace oah::tables
                 return index;
             }
 
-            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() requires StoreHashFunctions
+            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() const requires StoreHashFunctions
             {
                 return usedHashFunctions;
             }

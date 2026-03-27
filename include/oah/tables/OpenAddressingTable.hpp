@@ -302,7 +302,7 @@ namespace oah::tables
                 return std::span<const Bucket>(array, capacity);
             }
 
-            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() requires (StoreHashFunctions)
+            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() const requires (StoreHashFunctions)
             {
                 return usedHashFunctions;
             }
