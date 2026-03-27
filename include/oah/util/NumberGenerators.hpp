@@ -9,8 +9,10 @@
 namespace oah::number_generators
 {
     template<typename Generator, typename Number>
-    concept GeneratorConcept = std::integral<Number> && requires (Generator generator, size_t n, Number min, Number max)
+    concept GeneratorConcept = std::integral<Number> && requires (Generator generator, size_t n, Number min, Number max, unsigned int seed)
     {
+        { generator.seed() } -> std::convertible_to<unsigned int>;
+        { generator.re_seed(seed) } -> std::same_as<void>;
         { generator.getRandomSequence(n, min, max) } -> std::same_as<std::vector<Number>>;
     };
 
@@ -19,18 +21,14 @@ namespace oah::number_generators
     class RandomGenerator
     {
         protected:
-            std::mt19937 engine;
-            unsigned int seed;
+            std::mt19937 __engine;
+            unsigned int __seed;
 
         public:
 
             virtual ~RandomGenerator() = default;
 
-            RandomGenerator(unsigned int seed = 0)
-            {
-                this->seed = seed;
-                this->engine = std::mt19937(seed);
-            } 
+            RandomGenerator(unsigned int seed = 0) : __seed(seed), __engine(seed) {} 
             
             virtual std::vector<Number> getRandomSequence(size_t n, Number min_incl, Number max_excl)
             {
@@ -41,17 +39,17 @@ namespace oah::number_generators
 
                 while(result.size() != n)
                 {
-                    result.push_back(distribution(engine));
+                    result.push_back(distribution(__engine));
                 }
                 return result;
             }
 
             unsigned int seed() {return seed;}
 
-            re_seed(unsigned int seed)
+            void re_seed(unsigned int seed)
             {
                 this->seed = seed;
-                this->engine = std::mt19937(seed);
+                this->__engine = std::mt19937(seed);
             }
     };
 
