@@ -44,7 +44,7 @@ namespace oah::number_generators
                 return result;
             }
 
-            unsigned int seed() {return seed;}
+            unsigned int seed() const {return __seed;}
 
             void re_seed(unsigned int seed)
             {

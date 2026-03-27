@@ -312,7 +312,7 @@ namespace oah::tables
                 return {array, capacity};
             }
 
-            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() const
+            const std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctionHistory() const
             {
                 return usedHashFunctions;
             }
