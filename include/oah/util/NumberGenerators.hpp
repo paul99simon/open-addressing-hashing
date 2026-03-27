@@ -20,6 +20,7 @@ namespace oah::number_generators
     {
         protected:
             std::mt19937 engine;
+            unsigned int seed;
 
         public:
 
@@ -27,7 +28,8 @@ namespace oah::number_generators
 
             RandomGenerator(unsigned int seed = 0)
             {
-                engine = std::mt19937(seed);
+                this->seed = seed;
+                this->engine = std::mt19937(seed);
             } 
             
             virtual std::vector<Number> getRandomSequence(size_t n, Number min_incl, Number max_excl)
@@ -42,6 +44,14 @@ namespace oah::number_generators
                     result.push_back(distribution(engine));
                 }
                 return result;
+            }
+
+            unsigned int seed() {return seed;}
+
+            re_seed(unsigned int seed)
+            {
+                this->seed = seed;
+                this->engine = std::mt19937(seed);
             }
     };
 
