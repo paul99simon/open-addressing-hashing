@@ -351,6 +351,10 @@ namespace oah::tables
                         table.size = 0;
                         table.currentPartition = 0;
                         table.hashFunctions = table.hashFamily->constructFunctions(table.partitionsCount);
+                        
+                        table.start_indices.resize(table.partitionsCount);
+                        table.end_indices.resize(table.partitionsCount);
+
                         compute_halfing_partition_sizes(table.capacity, table.partitionsCount, table.partition_capacities);
                         computePartitionBoundaries(table.partition_capacities, table.start_indices, table.end_indices);
                         table.array = array;
@@ -378,6 +382,7 @@ namespace oah::tables
             {
                 partition_capacities.reserve(64);
                 partition_sizes.reserve(64);
+                partition_sizes.resize(partitionsCount);
                 start_indices.reserve(64);
                 end_indices.reserve(64);
 

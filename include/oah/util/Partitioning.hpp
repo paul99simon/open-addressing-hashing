@@ -58,8 +58,8 @@ namespace oah::partitioning
         start_indices.clear();
         end_indices.clear();
 
-        start_indices.reserve(partitionsCount);
-        end_indices.reserve(partitionsCount);
+        start_indices.resize(partitionsCount);
+        end_indices.resize(partitionsCount);
 
         for(size_t i = 0; i < partitionsCount; i++)
         {
