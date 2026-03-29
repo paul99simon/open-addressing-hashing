@@ -22,7 +22,7 @@ namespace oah::math
         if (i == 0) bits_i = 1;
         if (j == 0) bits_j = 1;
 
-        for(int k = bits_j; k >= 0; k--)
+        for(int k = bits_j - 1; k >= 0; k--)
         {
             probeComplexity <<= 1;
             probeComplexity |= 1;
@@ -32,8 +32,11 @@ namespace oah::math
         }
 
         probeComplexity <<= 1;
+        probeComplexity |= ((j >> (bits_j - 1)) & 1);
 
-        for (int k = bits_i - 1; k >= 0; --k)
+        probeComplexity <<= 1;
+
+        for (int k = bits_i - 1; k >= 0; k--)
         {
             probeComplexity <<= 1;
             probeComplexity |= (i >> k) & 1;
