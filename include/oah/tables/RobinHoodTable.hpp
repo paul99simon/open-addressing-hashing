@@ -26,7 +26,6 @@ namespace oah::tables
     using namespace oah::resize_strategies;
     using namespace oah::rehash_strategies;
 
-
     template<
         typename Key,
         typename Value,
@@ -38,12 +37,14 @@ namespace oah::tables
     >
     requires
         std::equality_comparable<Key> &&
-        ProbingStrategyConcept<ProbingStrategy> &&
-        ResizeStrategyConcept<ResizeStrategy>
+        is_probing_strategy<ProbingStrategy> &&
+        is_resize_strategy<ResizeStrategy>
     class RobinHoodTable
     {
-        private:
+        public:
+            class RehashAccess; /*forward declaration*/
 
+        private:
             template<typename KeyType, typename ValueType, bool AnalyzableFlag> struct BucketType;
 
             template<typename KeyType, typename ValueType>
@@ -67,41 +68,35 @@ namespace oah::tables
             using Bucket = BucketType<Key, Value, Analyzable>;
             using RehashStrategy = LinearScanRehashStrategy;
 
-            static constexpr size_t npos = static_cast<size_t>(-1);
-
-            Bucket* array;
-            std::unique_ptr<IHashFamily<Key>> hashFamily;
-            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctions;
+            Bucket* __array;
+            std::unique_ptr<IHashFamily<Key>> __hashFamily;
+            std::vector<std::unique_ptr<IHashFunction<Key>>> __hashFunctions;
             std::conditional_t<StoreHashFunctions,
                 std::vector<std::unique_ptr<IHashFunction<Key>>>,
                 std::monostate
-            > usedHashFunctions;
+            > __usedHashFunctions;
 
-            ProbingStrategy probe;
+            ProbingStrategy __probe;
 
-            size_t capacity = 0;
-            size_t size = 0;
+            size_t __capacity = 0;
+            size_t __size = 0;
         
-        public:
-            class RehashAccess; /*forward declaration*/
-
-        private:
-            RehashAccess rehashAccess;
+            RehashAccess __rehashAccess;
 
             void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
             {
-                RehashStrategy::rehash(rehashAccess, newCapacity);
+                RehashStrategy::rehash(__rehashAccess, newCapacity);
             }
 
             size_t contains_internal(const Key& key) const
             {
                 size_t index = 0;
-                size_t hash = (*hashFunctions[0])(key);
+                size_t hash = (*__hashFunctions[0])(key);
                 
-                for(int i = 0 ; i < capacity ; i++)
+                for(int i = 0 ; i < __capacity ; i++)
                 {
-                    index = probe(hash, i, capacity);
-                    Bucket& bucket = array[index];
+                    index = __probe(hash, i, __capacity);
+                    Bucket& bucket = __array[index];
                     if(bucket.state == BucketState::DELETED) continue; 
                     if(bucket.state == BucketState::EMPTY) break;
                     if(bucket.entry.key == key) return index;
@@ -112,14 +107,14 @@ namespace oah::tables
 
             size_t insert_internal(Entry& entry)
             {
-                size_t hash = (*hashFunctions[0])(entry.key);
+                size_t hash = (*__hashFunctions[0])(entry.key);
                 size_t index = 0;
                 size_t i = 0;
 
-                while(i < capacity)
+                while(i < __capacity)
                 {
-                    index = probe(hash, i, capacity);
-                    Bucket& currentBucket = array[index];
+                    index = __probe(hash, i, __capacity);
+                    Bucket& currentBucket = __array[index];
                     
                     if(currentBucket.state == OCCUPIED)
                     {   
@@ -136,7 +131,7 @@ namespace oah::tables
                         {   
                             std::swap(currentBucket.probeComplexity, i);
                             std::swap(currentBucket.entry, entry);
-                            hash = (*hashFunctions[0])(entry.key);
+                            hash = (*__hashFunctions[0])(entry.key);
                         }
                     }
                     else
@@ -154,7 +149,7 @@ namespace oah::tables
             size_t insert_common(Entry& entry) requires (std::is_same_v<ResizeStrategy, NoResize>)
             {
                 size_t index = insert_internal(entry);
-                if(index != npos) size++;
+                if(index != npos) __size++;
                 return index;
             }
             
@@ -164,15 +159,15 @@ namespace oah::tables
                 
                 while(index == npos)
                 {
-                    rehash_internal(ResizeStrategy::increase(capacity));
+                    rehash_internal(ResizeStrategy::increase(__capacity));
                     index = insert_internal(entry);
                 }
 
-                size++;
+                __size++;
 
-                if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+                if(ResizeStrategy::needsResize(__size, __capacity) == ResizeNeeds::INCREASE)
                 {
-                    rehash_internal(ResizeStrategy::increase(capacity));
+                    rehash_internal(ResizeStrategy::increase(__capacity));
                     index = contains_internal(entry.key);
                 }
 
@@ -204,58 +199,58 @@ namespace oah::tables
                         return table.insert_internal(entry);
                     }
 
-                    size_t getCapacity()
+                    size_t capacity()
                     {
-                        return table.capacity;
+                        return table.__capacity;
                     }
 
                     Bucket* getArray() const
                     {
-                        return table.array;
+                        return table.__array;
                     }
 
                     void replaceArray(Bucket* array, size_t capacity)
                     {
-                        table.capacity = capacity;
-                        table.array = array;
-                        table.hashFunctions = table.hashFamily->constructFunctions(1);
+                        table.__capacity = capacity;
+                        table.__array = array;
+                        table.__hashFunctions = table.__hashFamily->constructFunctions(1);
                         if constexpr (StoreHashFunctions)
                         {
-                            for(auto& func : table.hashFunctions)
+                            for(auto& func : table.__hashFunctions)
                             {
-                                table.usedHashFunctions.push_back(func->clone());
+                                table.__usedHashFunctions.push_back(func->clone());
                             }
                         }
                     }
             };
 
-            static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
+            static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
             ~RobinHoodTable()
             {
-                delete[] array;
+                delete[] __array;
             }
         
 
             RobinHoodTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) : 
-                capacity(capacity),
-                array(new Bucket[capacity]),
-                hashFamily(hashFamily.clone()),
-                hashFunctions(hashFamily.constructFunctions(1)),
-                rehashAccess(*this)
+                __capacity(capacity),
+                __array(new Bucket[capacity]),
+                __hashFamily(hashFamily.clone()),
+                __hashFunctions(hashFamily.constructFunctions(1)),
+                __rehashAccess(*this)
             {
                 if constexpr (StoreHashFunctions)
                 {
-                    for(auto& func : hashFunctions)
+                    for(auto& func : __hashFunctions)
                     {
-                        usedHashFunctions.push_back(func->clone());
+                        __usedHashFunctions.push_back(func->clone());
                     }
                 }
             }
 
-            size_t getSize() const  {return size;}
+            size_t size() const  {return __size;}
 
-            size_t getCapacity() const {return capacity;}
+            size_t capacity() const {return __capacity;}
 
             size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
             {
@@ -280,8 +275,8 @@ namespace oah::tables
                 size_t index = contains_internal(key);
                 if(index != npos)
                 {
-                    array[index].state = BucketState::DELETED;
-                    size--;
+                    __array[index].state = BucketState::DELETED;
+                    __size--;
                 }
                 return index;
             }
@@ -291,11 +286,11 @@ namespace oah::tables
                 size_t index = contains_internal(key);
                 if(index != npos)
                 {
-                    array[index].state = BucketState::DELETED;
-                    size--;
-                    if(ResizeStrategy::needsResize(size, capacity) == DECREASE)
+                    __array[index].state = BucketState::DELETED;
+                    __size--;
+                    if(ResizeStrategy::needsResize(__size, __capacity) == DECREASE)
                     {
-                        rehash_internal(ResizeStrategy::decrease(capacity));
+                        rehash_internal(ResizeStrategy::decrease(__capacity));
                     }
                 }
                 return index;
@@ -304,19 +299,17 @@ namespace oah::tables
             std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
             {
                 size_t index = contains_internal(key);
-                return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
+                return index == npos ? std::nullopt : std::optional<Value>{__array[index].entry.value};
             }
 
             std::span<const Bucket> getArray() const requires Analyzable
             {   
-                return {array, capacity};
+                return {__array, __capacity};
             }
 
             const std::vector<std::unique_ptr<IHashFunction<Key>>>& hashFunctionHistory() const
             {
-                return usedHashFunctions;
+                return __usedHashFunctions;
             }
-
-
     };
 }

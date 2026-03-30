@@ -5,7 +5,7 @@
 
 namespace oah::partitioning
 {
-    static void compute_equal_split_partitions(size_t capacity, size_t partitions_count, std::vector<size_t>& out)
+    inline void compute_equal_split_partitions(size_t capacity, size_t partitions_count, std::vector<size_t>& out)
     {
         out.clear();
 
@@ -24,7 +24,7 @@ namespace oah::partitioning
         }
     }
 
-    static void compute_halfing_partition_sizes(size_t capacity, size_t partition_count, std::vector<size_t>& out)
+    inline void compute_halfing_partition_sizes(size_t capacity, size_t partition_count, std::vector<size_t>& out)
     {
         out.clear();
         out.reserve(partition_count);
@@ -51,7 +51,7 @@ namespace oah::partitioning
         }
     }
 
-    static void computePartitionBoundaries(const std::vector<size_t>& sizes, std::vector<size_t>& start_indices, std::vector<size_t>& end_indices)
+    inline void computePartitionBoundaries(const std::vector<size_t>& sizes, std::vector<size_t>& start_indices, std::vector<size_t>& end_indices)
     {
         size_t partitionsCount = sizes.size();
 

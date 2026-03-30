@@ -8,8 +8,8 @@
 namespace oah::rehash_strategies
 {
     template<typename Strategy, typename AccessType>
-    concept RehashStrategyConcept =
-        RehashAccessConcept<AccessType> &&
+    concept is_rehash_strategy =
+        is_rehash_access<AccessType> &&
         requires (
             Strategy& strategy,
             AccessType& access,

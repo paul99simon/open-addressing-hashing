@@ -19,7 +19,7 @@ namespace oah::test
     using namespace oah::test;
 
     template<typename HashTable, typename Input>
-    requires SetConcept<HashTable> && has_size_member<Input>
+    requires is_set<HashTable> && has_size_member<Input>
     int removeTest(HashTable& table, Input input)
     {
         using Key = HashTable::key_type;

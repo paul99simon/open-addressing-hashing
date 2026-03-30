@@ -19,8 +19,8 @@ namespace oah::test
     using namespace oah::tables;
 
     template<typename HashTable, typename Input>
-    requires MapConcept<HashTable> && has_size_member<Input>
-    int findTest(HashTable& table, Input input)
+    requires is_map<HashTable> && has_size_member<Input>
+    inline int findTest(HashTable& table, Input input)
     {
         using Key   = typename HashTable::key_type;
         using Value = typename HashTable::value_type;

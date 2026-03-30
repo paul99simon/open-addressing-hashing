@@ -128,9 +128,12 @@ namespace oah::tables
     >
     requires
         std::equality_comparable<Key> &&
-        ResizeStrategyConcept<ResizeStrategy>
+        is_resize_strategy<ResizeStrategy>
     class HopScotchTable
     {
+        public:
+            class RehashAccess; /*forward declaration*/
+
         private:
             
             template<typename KeyType, typename ValueType, size_t NeighborhoodSizeValue>
@@ -148,40 +151,36 @@ namespace oah::tables
 
             static constexpr size_t npos = static_cast<size_t>(-1);
 
-            Bucket* array;
-            size_t capacity = 0;
-            size_t size  = 0;
-            std::unique_ptr<IHashFamily<Key>> hashFamily;
-            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctions;
+            Bucket* __array;
+            size_t __capacity = 0;
+            size_t __size  = 0;
+            std::unique_ptr<IHashFamily<Key>> __hashFamily;
+            std::vector<std::unique_ptr<IHashFunction<Key>>> __hashFunctions;
 
             std::conditional_t<StoreHashFunctions,
                 std::vector<std::unique_ptr<IHashFunction<Key>>>,
                 std::monostate
-            > usedHashFunctions;
+            > __usedHashFunctions;
 
-        public:
-            class RehashAccess; /*forward declaration*/
-
-        private:
-            RehashAccess rehashAccess;
+            RehashAccess __rehashAccess;
 
             void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
             {
-                RehashStrategy::rehash(rehashAccess, newCapacity);
+                RehashStrategy::rehash(__rehashAccess, newCapacity);
             }
 
             size_t contains_internal(const Key& key) const
             {
-                size_t home = (*hashFunctions[0])(key) % capacity;
-                auto mask = array[home].neighborhood;
+                size_t home = (*__hashFunctions[0])(key) % __capacity;
+                auto mask = __array[home].neighborhood;
 
                 while(mask.any())
                 {
                     size_t offset = mask.count_lz();
                     mask.reset(offset);
-                    size_t candidate = (home + offset) % capacity;
+                    size_t candidate = (home + offset) % __capacity;
 
-                    if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
+                    if( __array[candidate].state == BucketState::OCCUPIED && __array[candidate].entry.key == key)
                     {
                         return candidate;
                     }
@@ -192,16 +191,16 @@ namespace oah::tables
 
             size_t first_free_after_home(size_t home)
             {
-                if(size == capacity) return npos;
+                if(__size == __capacity) return npos;
                 size_t free = home;
-                while(array[free].state != BucketState::EMPTY)
+                while(__array[free].state != BucketState::EMPTY)
                 {
-                    free = (free+1) % capacity;
+                    free = (free+1) % __capacity;
                 }
                 return free;
             }
 
-            size_t distance(size_t a, size_t b) {return (b + capacity - a) % capacity;}
+            size_t distance(size_t a, size_t b) {return (b + __capacity - a) % __capacity;}
 
             size_t move_toward(size_t target, size_t destination)
             {
@@ -221,18 +220,18 @@ namespace oah::tables
                     for (size_t i = NeighborhoodSize-1; i > 0; i--)
                     {
                         candidate = distance(i, target);
-                        home = (*hashFunctions[0])(array[candidate].entry.key) % capacity;
+                        home = (*__hashFunctions[0])(__array[candidate].entry.key) % __capacity;
                         home_candidate_dist = distance(home, candidate);
                         home_target_dist = distance(home, target);
                         
-                        Bucket& homeBucket = array[home];
+                        Bucket& homeBucket = __array[home];
 
                         if(home_target_dist < NeighborhoodSize)
                         {
                             homeBucket.neighborhood.reset(home_candidate_dist);
                             homeBucket.neighborhood.set(home_target_dist);
-                            std::swap(array[target].entry, array[candidate].entry);
-                            std::swap(array[target].state, array[candidate].state);
+                            std::swap(__array[target].entry, __array[candidate].entry);
+                            std::swap(__array[target].state, __array[candidate].state);
 
                             target = candidate;
                             dest_target_dist = distance(destination, target);
@@ -246,16 +245,16 @@ namespace oah::tables
 
             size_t insert_internal(const Entry& entry)
             {
-                size_t hash = (*hashFunctions[0])(entry.key);
-                size_t home = hash % capacity;
-                Bucket& homeBucket = array[home];
+                size_t hash = (*__hashFunctions[0])(entry.key);
+                size_t home = hash % __capacity;
+                Bucket& homeBucket = __array[home];
 
                 if constexpr(!AssumeUniqueKeys)
                 {
                     size_t index = contains_internal(entry.key);
                     if(index != npos)
                     {
-                        array[index].entry = entry;
+                        __array[index].entry = entry;
                         return index;
                     }   
                 }
@@ -268,8 +267,8 @@ namespace oah::tables
                 free = move_toward(free, home);
                 if(free == npos) return npos;
                 
-                array[free].entry = entry;
-                array[free].state = BucketState::OCCUPIED;
+                __array[free].entry = entry;
+                __array[free].state = BucketState::OCCUPIED;
                 homeBucket.neighborhood.set(distance(home, free));
                 return free;
             }
@@ -277,7 +276,7 @@ namespace oah::tables
             size_t insert_common(const Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
             {
                 size_t index = insert_internal(entry);
-                if(index != npos) size++;
+                if(index != npos) __size++;
                 return index;
             }
             
@@ -286,14 +285,14 @@ namespace oah::tables
                 size_t index = insert_internal(entry);
                 while(index == npos)
                 {
-                    rehash_internal(ResizeStrategy::increase(capacity));
+                    rehash_internal(ResizeStrategy::increase(__capacity));
                     index = insert_internal(entry);
                 }
-                size++;
+                __size++;
 
-                if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+                if(ResizeStrategy::needsResize(__size, __capacity) == ResizeNeeds::INCREASE)
                 {
-                    rehash_internal(ResizeStrategy::increase(capacity));
+                    rehash_internal(ResizeStrategy::increase(__capacity));
                     index = contains_internal(entry.key);
                 }
                 return index;
@@ -322,60 +321,60 @@ namespace oah::tables
                         return table.insert_internal(entry);
                     }
 
-                    size_t getCapacity()
+                    size_t capacity()
                     {
-                        return table.capacity;
+                        return table.__capacity;
                     }
 
                     Bucket* getArray() const
                     {
-                        return table.array;
+                        return table.__array;
                     }
 
                     void replaceArray(Bucket* array, size_t capacity)
                     {
-                        table.capacity = capacity;
-                        table.array = array;
-                        table.hashFunctions = table.hashFamily->constructFunctions(1);
+                        table.__capacity = capacity;
+                        table.__array = array;
+                        table.__hashFunctions = table.__hashFamily->constructFunctions(1);
 
                         if constexpr(StoreHashFunctions)
                         {
-                            for(auto func : table.hashFunctions)
+                            for(auto func : table.__hashFunctions)
                             {
-                                table.usedHashFunctions.push_back(func->clone());
+                                table.__usedHashFunctions.push_back(func->clone());
                             }
                         }
                     }
             };
 
-            static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
+            static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
             HopScotchTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
-                hashFamily(hashFamily.clone()),
-                hashFunctions(hashFamily.constructFunctions(1)),
-                rehashAccess(*this)
+                __hashFamily(hashFamily.clone()),
+                __hashFunctions(hashFamily.constructFunctions(1)),
+                __rehashAccess(*this)
             {
                 if(NeighborhoodSize > capacity) throw std::runtime_error("capacity must be at least as big as neighborhood size");
-                this->capacity = capacity;
-                this->array = new Bucket[capacity];
+                this->__capacity = capacity;
+                this->__array = new Bucket[capacity];
 
                 if constexpr(StoreHashFunctions)
                 {
-                    for(auto func : hashFunctions)
+                    for(auto func : __hashFunctions)
                     {
-                        usedHashFunctions.push_back(func->clone());
+                        __usedHashFunctions.push_back(func->clone());
                     }
                 }
             }
 
             ~HopScotchTable()
             {
-                delete[] array;
+                delete[] __array;
             }
 
-            size_t getSize() const {return size;}
+            size_t size() const {return __size;}
 
-            size_t getCapacity() const {return capacity;}
+            size_t capacity() const {return __capacity;}
 
             size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
             {
@@ -398,26 +397,26 @@ namespace oah::tables
             std::optional<Value> find(const Key& key) const requires (! std::is_same_v<Value, void>)
             {
                 size_t index = contains_internal(key);
-                return index == npos ? std::nullopt : std::optional<Value>{array[index].entry.value};
+                return index == npos ? std::nullopt : std::optional<Value>{__array[index].entry.value};
             }
 
             size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
             {
-                size_t home = (*hashFunctions[0])(key) % capacity;
-                auto mask = array[home].neighborhood;
+                size_t home = (*__hashFunctions[0])(key) % __capacity;
+                auto mask = __array[home].neighborhood;
 
                 while(mask.any())
                 {
                     size_t offset = mask.count_lz();
                     mask.reset(offset);
 
-                    size_t candidate = (home + offset) % capacity;
+                    size_t candidate = (home + offset) % __capacity;
 
-                    if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
+                    if( __array[candidate].state == BucketState::OCCUPIED && __array[candidate].entry.key == key)
                     {
-                        array[candidate].state = BucketState::EMPTY;
-                        array[home].neighborhood.reset(offset);
-                        size--;
+                        __array[candidate].state = BucketState::EMPTY;
+                        __array[home].neighborhood.reset(offset);
+                        __size--;
                         return candidate;
                     }
                 }
@@ -426,25 +425,25 @@ namespace oah::tables
 
             size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
             {
-                size_t home = (*hashFunctions[0])(key) % capacity;
-                auto mask = array[home].neighborhood;
+                size_t home = (*__hashFunctions[0])(key) % __capacity;
+                auto mask = __array[home].neighborhood;
 
                 while(mask.any())
                 {
                     size_t offset = mask.count_lz();
                     mask.reset(offset);
                     
-                    size_t candidate = (home + offset) % capacity;
+                    size_t candidate = (home + offset) % __capacity;
 
-                    if( array[candidate].state == BucketState::OCCUPIED && array[candidate].entry.key == key)
+                    if( __array[candidate].state == BucketState::OCCUPIED && __array[candidate].entry.key == key)
                     {
-                        array[candidate].state = BucketState::EMPTY;
-                        array[home].neighborhood.reset(offset);
-                        size--;
+                        __array[candidate].state = BucketState::EMPTY;
+                        __array[home].neighborhood.reset(offset);
+                        __size--;
 
-                        if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                        if(ResizeStrategy::needsResize(__size, __capacity) == ResizeNeeds::DECREASE)
                         {
-                            rehash_internal(ResizeStrategy::decrease(capacity));
+                            rehash_internal(ResizeStrategy::decrease(__capacity));
                         }
                         return candidate;
                     }
@@ -454,7 +453,7 @@ namespace oah::tables
 
             const std::vector<std::unique_ptr<IHashFunction<Key>>>& hashFunctionHistory() const requires (StoreHashFunctions)
             {
-                return usedHashFunctions;
+                return __usedHashFunctions;
             }
     };
 }

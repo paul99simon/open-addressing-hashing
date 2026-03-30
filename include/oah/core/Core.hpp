@@ -1,10 +1,15 @@
 #pragma once
 
+#include <cstddef>
 #include <type_traits>
-#include <concepts>
+#include <cmath>
+#include <limits>
 
 namespace oah::core
 {
+    static constexpr size_t npos = static_cast<size_t>(-1);
+    static constexpr double NaN = std::numeric_limits<double>::quiet_NaN();
+
     enum BucketState {EMPTY, OCCUPIED, DELETED};
 
     struct EMPTY{};

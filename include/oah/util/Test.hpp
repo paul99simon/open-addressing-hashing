@@ -9,6 +9,7 @@
 #include <concepts>
 #include <iomanip>
 
+#include "oah/core/Core.hpp"
 #include "oah/util/Type.hpp"
 #include "oah/util/NumberGenerators.hpp"
 #include "oah/tables/SetConcept.hpp"
@@ -16,12 +17,10 @@
 
 namespace oah::test
 {
+    using namespace oah::core;
     using namespace oah::test;
     using namespace oah::tables;
     using namespace oah::number_generators;
-
-    static constexpr size_t npos = static_cast<size_t>(-1);
-    static constexpr double NaN = std::numeric_limits<double>::quiet_NaN();
 
     template<typename Input>
     concept has_size_member = requires (Input input)
@@ -31,7 +30,7 @@ namespace oah::test
 
     namespace
     {
-        static size_t extract_capacity(int argc, char** argv)
+        inline size_t extract_capacity(int argc, char** argv)
         {
             size_t result = npos;
 
@@ -55,7 +54,7 @@ namespace oah::test
             return result;
         }
 
-        static double extract_load_factor(int argc, char** argv)
+        inline double extract_load_factor(int argc, char** argv)
         {
             double result = NaN;
 
@@ -82,7 +81,7 @@ namespace oah::test
             return result;
         }
 
-        static size_t extract_size(int argc, char** argv)
+        inline size_t extract_size(int argc, char** argv)
         {
             size_t result = npos;
             for (int i = 1; i < argc; i++)
@@ -105,7 +104,7 @@ namespace oah::test
             return result;
         }
 
-        unsigned int extract_seed(int argc, char** argv)
+        inline unsigned int extract_seed(int argc, char** argv)
         {
             std::optional<unsigned int> result;
 
@@ -128,7 +127,7 @@ namespace oah::test
             return result.value_or(0);
         }
 
-        static double extract_percentage(int argc, char** argv)
+        inline double extract_percentage(int argc, char** argv)
         {
             double result = NaN;
 
@@ -281,7 +280,7 @@ namespace oah::test
     };
 
     template<typename HashTable>
-    requires SetConcept<HashTable>
+    requires is_set<HashTable>
     void fill(HashTable& table, const std::vector<typename HashTable::key_type>& keys)
     {
         using Key = HashTable::key_type;
@@ -299,7 +298,7 @@ namespace oah::test
     }
 
     template<typename HashTable>
-    requires MapConcept<HashTable>
+    requires is_map<HashTable>
     void fill(HashTable& table, const std::vector<std::pair<typename HashTable::key_type, typename HashTable::value_type>>& pairs)
     {
         using Key = HashTable::key_type;
@@ -319,7 +318,7 @@ namespace oah::test
     }
 
     template<typename HashTable>
-    requires SetConcept<HashTable>
+    requires is_set<HashTable>
     void remove(HashTable& table, const std::vector<typename HashTable::key_type>& keys)
     {
         using Key = HashTable::key_type;
@@ -339,7 +338,7 @@ namespace oah::test
     }
 
     template<typename HashTable>
-    requires MapConcept<HashTable>
+    requires is_map<HashTable>
     void remove(HashTable& table, const std::vector<typename HashTable::key_type>& keys)
     {
         using Key = HashTable::key_type;

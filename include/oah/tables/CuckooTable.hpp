@@ -127,9 +127,13 @@ namespace oah::tables
         bool     StoreHashFunctions = false>
     requires
         std::equality_comparable<Key> &&
-        ResizeStrategyConcept<ResizeStrategy>
+        is_resize_strategy<ResizeStrategy>
     class CuckooTable
     {
+        public:
+            class RehashAccess; /*forward declared*/
+            class InsertAccess; /*forward declared*/
+            
         private:
             template<typename KeyType, typename ValueType>
             requires std::equality_comparable<Key>
@@ -143,53 +147,46 @@ namespace oah::tables
             using Bucket = BucketType<Key, Value>;
             using RehashStrategy = LinearScanRehashStrategy;
 
-            static constexpr size_t npos = static_cast<size_t>(-1);
-
-            Bucket* array;
+            Bucket* __array;
             
-            std::unique_ptr<IHashFamily<Key>> hashFamily;
-            std::vector<std::unique_ptr<IHashFunction<Key>>> hashFunctions;
+            std::unique_ptr<IHashFamily<Key>> __hashFamily;
+            std::vector<std::unique_ptr<IHashFunction<Key>>> __hashFunctions;
 
             std::conditional_t<StoreHashFunctions,
                 std::vector<std::unique_ptr<IHashFunction<Key>>>,
                 std::monostate
-            > usedHashFunctions;
+            > __usedHashFunctions;
 
 
-            std::vector<size_t> partition_capacities;
-            std::vector<size_t> start_indices;
-            std::vector<size_t> end_indices;
+            std::vector<size_t> __partition_capacities;
+            std::vector<size_t> __start_indices;
+            std::vector<size_t> __end_indices;
 
-            InsertStrategy insertStrategy;
+            InsertStrategy __insertStrategy;
 
-            size_t capacity = 0;
-            size_t size = 0;
+            size_t __capacity = 0;
+            size_t __size = 0;
         
-        public:
-            class RehashAccess; /*forward declared*/
-            class InsertAccess; /*forward declared*/
-        
-        private:
-            RehashAccess rehashAccess;
-            InsertAccess insertAccess;
+            RehashAccess __rehashAccess;
+            InsertAccess __insertAccess;
 
             void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
             {
-                RehashStrategy::rehash(rehashAccess, newCapacity);
+                RehashStrategy::rehash(__rehashAccess, newCapacity);
             }
 
             size_t contains_internal(const Key& key) const
             {
                 for(size_t i = 0; i < Arity; i++)
                 {
-                    size_t hash = (*hashFunctions[i])(key);
-                    size_t tableSize = end_indices[i] - start_indices[i];
+                    size_t hash = (*__hashFunctions[i])(key);
+                    size_t tableSize = __end_indices[i] - __start_indices[i];
                     if(tableSize == 0) continue;
 
-                    size_t candidate = start_indices[i] + (hash % tableSize);
+                    size_t candidate = __start_indices[i] + (hash % tableSize);
 
-                    if(array[candidate].state != BucketState::OCCUPIED) continue;
-                    if(array[candidate].entry.key == key) return candidate;
+                    if(__array[candidate].state != BucketState::OCCUPIED) continue;
+                    if(__array[candidate].entry.key == key) return candidate;
                 }
                 return npos;
             }
@@ -201,17 +198,17 @@ namespace oah::tables
                     size_t index = contains_internal(entry.key);
                     if(index != npos)
                     {
-                        array[index].entry = entry;
+                        __array[index].entry = entry;
                         return index;
                     }
                 }
-                return InsertStrategy::insert(insertAccess, entry);
+                return InsertStrategy::insert(__insertAccess, entry);
             }
 
             size_t insert_common(Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
             {
                 size_t index = insert_internal(entry);
-                if(index != npos) size++;
+                if(index != npos) __size++;
                 return index;
             }
 
@@ -221,14 +218,14 @@ namespace oah::tables
                 
                 while(index == npos)
                 {
-                    rehash_internal(ResizeStrategy::increase(capacity));   
+                    rehash_internal(ResizeStrategy::increase(__capacity));   
                     index = insert_internal(entry);
                 }
-                size++;
+                __size++;
 
-                if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::INCREASE)
+                if(ResizeStrategy::needsResize(__size, __capacity) == ResizeNeeds::INCREASE)
                 {
-                    rehash_internal(ResizeStrategy::increase(capacity));  
+                    rehash_internal(ResizeStrategy::increase(__capacity));  
                     index = contains_internal(entry.key); 
                 }
                 return index;
@@ -260,35 +257,35 @@ namespace oah::tables
                         return table.insert_internal(entry);
                     }
 
-                    size_t getCapacity()
+                    size_t capacity()
                     {
-                        return table.capacity;
+                        return table.__capacity;
                     }
 
                     Bucket* getArray() const
                     {
-                        return table.array;
+                        return table.__array;
                     }
 
                     void replaceArray(Bucket* array, size_t capacity)
                     {
-                        table.capacity = capacity;
-                        table.array = array;
-                        table.hashFunctions = table.hashFamily->constructFunctions(Arity);
+                        table.__capacity = capacity;
+                        table.__array = array;
+                        table.__hashFunctions = table.__hashFamily->constructFunctions(Arity);
                         if constexpr (StoreHashFunctions)
                         {
-                            for(auto& func : table.hashFunctions)
+                            for(auto& func : table.__hashFunctions)
                             {
-                                table.usedHashFunctions.push_back(func->clone());
+                                table.__usedHashFunctions.push_back(func->clone());
                             }
                         }
 
-                        compute_equal_split_partitions(table.capacity, table.arity, table.partition_capacities);
-                        computePartitionBoundaries(table.partition_capacities, table.start_indices, table.end_indices);
+                        compute_equal_split_partitions(table.__capacity, table.arity, table.__partition_capacities);
+                        computePartitionBoundaries(table.__partition_capacities, table.__start_indices, table.__end_indices);
                     }
             };
 
-            static_assert(RehashStrategyConcept<RehashStrategy, RehashAccess>);
+            static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
             class InsertAccess
             {
@@ -305,32 +302,32 @@ namespace oah::tables
 
                     std::vector<std::unique_ptr<IHashFunction<Key>>>& getHashFunctions() const
                     {
-                        return table.hashFunctions;
+                        return table.__hashFunctions;
                     }
 
                     bool isEmpty(size_t i, size_t k) const
                     {
-                        size_t index = table.start_indices[i] + k;
-                        return table.array[index].state == BucketState::EMPTY;
+                        size_t index = table.__start_indices[i] + k;
+                        return table.__array[index].state == BucketState::EMPTY;
                     }
 
                     Entry* getEntry(size_t i, size_t k)
                     {
-                        size_t index = table.start_indices[i] + k;
-                        return table.array[index].state == BucketState::EMPTY ? nullptr : &table.array[index].entry;
+                        size_t index = table.__start_indices[i] + k;
+                        return table.__array[index].state == BucketState::EMPTY ? nullptr : &table.__array[index].entry;
                     }
 
                     size_t placeEntry(size_t i, size_t k, Entry& entry)
                     {
-                        size_t index = table.start_indices[i] + k;
-                        table.array[index].state = BucketState::OCCUPIED;
-                        table.array[index].entry = entry;
+                        size_t index = table.__start_indices[i] + k;
+                        table.__array[index].state = BucketState::OCCUPIED;
+                        table.__array[index].entry = entry;
                         return index;
                     }
 
                     size_t getTableSize(size_t i) const
                     {
-                        return table.end_indices[i] - table.start_indices[i];
+                        return table.__end_indices[i] - table.__start_indices[i];
                     }
             };
 
@@ -338,36 +335,36 @@ namespace oah::tables
             
             ~CuckooTable()
             {
-                delete[] array;
+                delete[] __array;
             }
 
 
             CuckooTable(size_t capacity = 120, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
-                capacity(capacity),
-                size(0),
-                array(new Bucket[capacity]),
-                hashFamily(hashFamily.clone()),
-                hashFunctions(hashFamily.constructFunctions(Arity)),
-                rehashAccess(*this),
-                insertAccess(*this)
+                __capacity(capacity),
+                __size(0),
+                __array(new Bucket[capacity]),
+                __hashFamily(hashFamily.clone()),
+                __hashFunctions(hashFamily.constructFunctions(Arity)),
+                __rehashAccess(*this),
+                __insertAccess(*this)
             {          
                 if constexpr (StoreHashFunctions)
                 {
-                    for(auto& func : hashFunctions)
+                    for(auto& func : __hashFunctions)
                     {
-                        usedHashFunctions.push_back(func->clone());
+                        __usedHashFunctions.push_back(func->clone());
                     }
                 } 
-                partition_capacities.reserve(Arity);
-                start_indices.reserve(Arity);
-                end_indices.reserve(Arity);
-                compute_equal_split_partitions(capacity, Arity, partition_capacities);
-                computePartitionBoundaries(partition_capacities, start_indices, end_indices);
+                __partition_capacities.reserve(Arity);
+                __start_indices.reserve(Arity);
+                __end_indices.reserve(Arity);
+                compute_equal_split_partitions(capacity, Arity, __partition_capacities);
+                computePartitionBoundaries(__partition_capacities, __start_indices, __end_indices);
             }
 
-            size_t getCapacity() {return capacity;}
+            size_t capacity() {return __capacity;}
 
-            size_t getSize() {return size;}
+            size_t size() {return __size;}
 
             size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
             {
@@ -392,7 +389,7 @@ namespace oah::tables
                 size_t index = contains_internal(key);
                 return index == npos
                     ? std::nullopt
-                    : std::optional<Value>{array[index].entry.value};
+                    : std::optional<Value>{__array[index].entry.value};
             }
 
             size_t remove(const Key& key) requires ( std::is_same_v<ResizeStrategy, NoResize>)
@@ -400,8 +397,8 @@ namespace oah::tables
                 size_t index = contains_internal(key);
                 if(index != npos)
                 {
-                    array[index].state = BucketState::EMPTY;
-                    size--;
+                    __array[index].state = BucketState::EMPTY;
+                    __size--;
                 }
                 return index;
             }
@@ -411,11 +408,11 @@ namespace oah::tables
                 size_t index = contains_internal(key);
                 if(index != npos)
                 {
-                    array[index].state = BucketState::EMPTY;
-                    size--;
-                    if(ResizeStrategy::needsResize(size, capacity) == ResizeNeeds::DECREASE)
+                    __array[index].state = BucketState::EMPTY;
+                    __size--;
+                    if(ResizeStrategy::needsResize(__size, __capacity) == ResizeNeeds::DECREASE)
                     {
-                        rehash_internal(ResizeStrategy::decrease(capacity));   
+                        rehash_internal(ResizeStrategy::decrease(__capacity));   
                     }
                 }
                 return index;
@@ -423,7 +420,7 @@ namespace oah::tables
 
             const std::vector<std::unique_ptr<IHashFunction<Key>>>& hashFunctionHistory() const requires StoreHashFunctions
             {
-                return usedHashFunctions;
+                return __usedHashFunctions;
             }
     };
 }

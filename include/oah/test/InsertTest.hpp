@@ -15,7 +15,7 @@ namespace oah::test
     using namespace oah::test;
 
     template<typename HashTable, typename Input>
-    requires SetConcept<HashTable> && has_size_member<Input>
+    requires is_set<HashTable> && has_size_member<Input>
     int insertTest(HashTable& table, Input input)
     {
         static constexpr size_t  npos = static_cast<size_t>(-1);

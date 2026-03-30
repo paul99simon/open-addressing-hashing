@@ -7,7 +7,7 @@
 namespace oah::tables
 {
     template <typename T>
-    concept MapConcept = requires(T t, T::key_type k, T::value_type v)
+    concept is_map = requires(T t, T::key_type k, T::value_type v)
     {
         typename T::key_type;
         typename T::value_type;
@@ -16,7 +16,7 @@ namespace oah::tables
         { t.contains(k) } -> std::same_as<bool>;
         { t.remove(k) } -> std::same_as<std::size_t>;
         { t.find(k) } -> std::same_as<std::optional<typename T::value_type>>;
-        { t.getSize() } -> std::same_as<std::size_t>;
-        { t.getCapacity() } -> std::same_as<std::size_t>;
+        { t.size() } -> std::same_as<std::size_t>;
+        { t.capacity() } -> std::same_as<std::size_t>;
     };
 }
