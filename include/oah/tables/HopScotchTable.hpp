@@ -339,7 +339,7 @@ namespace oah::tables
 
                         if constexpr(StoreHashFunctions)
                         {
-                            for(auto func : table.__hashFunctions)
+                            for(auto& func : table.__hashFunctions)
                             {
                                 table.__usedHashFunctions.push_back(func->clone());
                             }
@@ -360,7 +360,7 @@ namespace oah::tables
 
                 if constexpr(StoreHashFunctions)
                 {
-                    for(auto func : __hashFunctions)
+                    for(auto& func : __hashFunctions)
                     {
                         __usedHashFunctions.push_back(func->clone());
                     }
