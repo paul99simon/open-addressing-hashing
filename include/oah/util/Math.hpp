@@ -45,6 +45,16 @@ namespace oah::math
         return probeComplexity;
     }
 
+    inline size_t ceil_div(size_t a, size_t b)
+    {
+        size_t q = a / b;
+        if(a % b != 0)
+        {
+            q++;
+        }
+        return q;
+    }
+
     inline size_t floor_log2(size_t n)
     {
         if(n <= 1) return 0;

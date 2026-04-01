@@ -132,13 +132,9 @@ namespace oah::tables
                 return npos;
             }
 
-            void update_currentPartition()
+            void update_currentPartition(size_t epsilon_1, size_t threshold_1, size_t epsilon_2, size_t threshold_2)
             {
-                size_t targetFill = (__currentPartition == 0)
-                    ? (__partition_capacities[0] * 3 / 4)
-                    : __partition_capacities[__currentPartition] - (__partition_capacities[__currentPartition] >> (DeltaInverse + 1));
-
-                if(__partition_sizes[__currentPartition] >= targetFill)
+                if(epsilon_1 <=threshold_1  && epsilon_2 <= threshold_2)
                 {
                     __currentPartition++;
                 }
@@ -184,10 +180,12 @@ namespace oah::tables
                 return npos;
             }
 
-            size_t insert_internal(const Entry& entry) requires Analyzable
+            size_t insert_internal(const Entry& entry)
             {
+                size_t insertionTries = 0;
+                
                 if(__currentPartition == __partitionsCount -1) return npos;
-                size_t index = 0;
+                size_t index = npos;
 
                 if constexpr (!AssumeUniqueKeys)
                 {
@@ -199,92 +197,58 @@ namespace oah::tables
                     }
                 }
             
-                size_t insertionTries = 0;
                 size_t hash_1 = (*__hashFunctions[__currentPartition])(entry.key);
                 
                 if(__partition_sizes[0] < ((__partition_capacities[0] * 3) / 4))
                 {
-                    return place_entry(hash_1, 0, __partition_capacities[0], entry, insertionTries);
+                    if constexpr(Analyzable)    return place_entry(hash_1, 0, __partition_capacities[0], entry, insertionTries);
+                    else                        return place_entry(hash_1, 0, __partition_capacities[0], entry);
                 }
 
-                size_t hash_2 = (*__hashFunctions[__currentPartition+1])(entry.key);
-                
+                size_t hash_2 = (*__hashFunctions[__currentPartition + 1])(entry.key);
+
                 size_t epsilon_1 = __partition_capacities[__currentPartition] - __partition_sizes[__currentPartition]; 
                 size_t epsilon_2 = __partition_capacities[__currentPartition + 1] - __partition_sizes[__currentPartition + 1];
 
-                size_t threshold1 = __partition_capacities[__currentPartition] >> (DeltaInverse + 1);
-                size_t threshold2 = __partition_capacities[__currentPartition + 1] >> 2;
+                size_t threshold_1 = __partition_capacities[__currentPartition]
+                                    - (ceil_div(__partition_capacities[__currentPartition] * 3, 4)
+                                    + ( __partition_capacities[__currentPartition] >> (DeltaInverse + 1)));
+                
+                size_t threshold_2 = __partition_capacities[__currentPartition + 1]
+                                    - ceil_div(__partition_capacities[__currentPartition + 1] * 3 , 4);
 
-                if( epsilon_1 > threshold1 && epsilon_2 > threshold2)
+                if( epsilon_1 > threshold_1 && epsilon_2 > threshold_2)
                 {
                     size_t probeBound = ElasticProbing::probeBound(C, epsilon_1, __partition_capacities[__currentPartition], DeltaInverse);
-                    index = place_entry(hash_1, __currentPartition, probeBound, entry, insertionTries);
+                    
+                    if constexpr(Analyzable)    index = place_entry(hash_1, __currentPartition, probeBound, entry, insertionTries);
+                    else                        index = place_entry(hash_1, __currentPartition, probeBound, entry);
 
                     if(index == npos)
                     {
-                        index = place_entry(hash_2, __currentPartition + 1, __partition_capacities[__currentPartition + 1], entry, insertionTries);
+                        if constexpr(Analyzable)    index = place_entry(hash_2, __currentPartition+1, __partition_capacities[__currentPartition+1], entry, insertionTries);
+                        else                        index = place_entry(hash_2, __currentPartition+1, __partition_capacities[__currentPartition+1], entry);
+                        epsilon_2--;
                     }
-                }
-                else if (epsilon_1 <= threshold1)
-                {
-                    index = place_entry(hash_2, __currentPartition + 1, __partition_capacities[__currentPartition + 1], entry, insertionTries);
-                }
-                else if(epsilon_2 <= threshold2)
-                {
-                    index = place_entry(hash_1, __currentPartition, __partition_capacities[__currentPartition], entry, insertionTries);
-                }
-
-                update_currentPartition();
-                return index;
-            };
-
-            size_t insert_internal(const Entry& entry) requires (! Analyzable)
-            {
-                if(__currentPartition == __partitionsCount -1) return npos;
-
-                
-                size_t index = contains_internal(entry.key);
-                if(index != npos)
-                {
-                    __array[index].entry = entry;
-                    return index;
-                }
-            
-                size_t hash_1 = (*__hashFunctions[__currentPartition])(entry.key);
-                
-                if(__partition_sizes[0] < ((__partition_capacities[0] * 3) / 4))
-                {
-                    return place_entry(hash_1, 0, __partition_capacities[0], entry);
-                }
-
-                size_t hash_2 = (*__hashFunctions[__currentPartition+1])(entry.key);
-                
-                size_t epsilon_1 = __partition_capacities[__currentPartition] - __partition_sizes[__currentPartition]; 
-                size_t epsilon_2 = __partition_capacities[__currentPartition + 1] - __partition_sizes[__currentPartition + 1];
-
-                size_t threshold1 = __partition_capacities[__currentPartition] >> (DeltaInverse + 1);
-                size_t threshold2 = __partition_capacities[__currentPartition + 1] >> 2;
-
-                if( epsilon_1 > threshold1 && epsilon_2 > threshold2)
-                {
-                    size_t probeBound = ElasticProbing::probeBound(C, epsilon_1, __partition_capacities[__currentPartition], DeltaInverse);
-                    index = place_entry(hash_1, __currentPartition, probeBound, entry);
-
-                    if(index == npos)
+                    else
                     {
-                        index = place_entry(hash_2, __currentPartition + 1, __partition_capacities[__currentPartition + 1], entry);
+                        epsilon_1--;
                     }
                 }
-                else if (epsilon_1 <= threshold1)
+                else if (epsilon_1 <= threshold_1)
                 {
-                    index = place_entry(hash_2, __currentPartition + 1, __partition_capacities[__currentPartition + 1], entry);
+                    if constexpr(Analyzable)    index = place_entry(hash_2, __currentPartition+1, __partition_capacities[__currentPartition+1], entry, insertionTries);
+                    else                        index = place_entry(hash_2, __currentPartition+1, __partition_capacities[__currentPartition+1], entry);
+                    epsilon_2--;
                 }
-                else if(epsilon_2 <= threshold2)
+                else if(epsilon_2 <= threshold_2)
                 {
-                    index = place_entry(hash_1, __currentPartition, __partition_capacities[__currentPartition], entry);
+                    if constexpr(Analyzable)    index = place_entry(hash_1, __currentPartition, __partition_capacities[__currentPartition], entry, insertionTries);
+                    else                        index = place_entry(hash_1, __currentPartition, __partition_capacities[__currentPartition], entry);
+                    epsilon_1--;
                 }
 
-                update_currentPartition();
+                update_currentPartition(epsilon_1, threshold_1, epsilon_2, threshold_2);
                 return index;
             };
 

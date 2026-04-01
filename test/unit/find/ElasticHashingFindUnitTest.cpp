@@ -14,11 +14,32 @@ using namespace oah::probing_strategies;
 using namespace oah::resize_strategies;
 using namespace oah::tables;
 
-using HashTable = ElasticTable<int, int, 2, 4, NoResize>;
+using HashTable_D1 = ElasticTable<int, int, 1, 4, NoResize>;
+using HashTable_D2 = ElasticTable<int, int, 2, 4, NoResize>;
+using HashTable_D3 = ElasticTable<int, int, 3, 4, NoResize>;
+using HashTable_D4 = ElasticTable<int, int, 4, 4, NoResize>;
 
 int main(int argc, char** argv)
 {
     FindUnitTestInput userInput(argc, argv);
-    HashTable table(userInput.capacity);
-    return findTest<HashTable, FindUnitTestInput>(table, userInput);
+    if(userInput.load_factor < 0.78125)
+    {
+        HashTable_D4 table(userInput.capacity);
+        return findTest<HashTable_D4, FindUnitTestInput>(table, userInput);
+    }
+    else if (userInput.load_factor < 0.8125)
+    {
+        HashTable_D3 table(userInput.capacity);
+        return findTest<HashTable_D3, FindUnitTestInput>(table, userInput);
+    }
+    else if (userInput.load_factor < 0.875)
+    {
+        HashTable_D2 table(userInput.capacity);
+        return findTest<HashTable_D2, FindUnitTestInput>(table, userInput);
+    }
+    else
+    {
+        HashTable_D1 table(userInput.capacity);
+        return findTest<HashTable_D1, FindUnitTestInput>(table, userInput);
+    }
 }

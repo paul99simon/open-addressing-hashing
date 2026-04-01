@@ -20,7 +20,7 @@ namespace oah::test
 
     template<typename HashTable, typename Input>
     requires is_map<HashTable> && has_size_member<Input>
-    inline int findTest(HashTable& table, Input input)
+    int findTest(HashTable& table, Input input)
     {
         using Key   = typename HashTable::key_type;
         using Value = typename HashTable::value_type;

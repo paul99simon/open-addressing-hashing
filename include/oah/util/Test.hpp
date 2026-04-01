@@ -158,13 +158,14 @@ namespace oah::test
     struct InsertUnitTestInput
     {
         size_t capacity = npos;
+        double load_factor;
         size_t size = npos;              
         unsigned int seed = 0;;
 
         InsertUnitTestInput(int argc, char** argv)
         {
             capacity            = extract_capacity(argc, argv);
-            double load_factor  = extract_load_factor(argc, argv);
+            load_factor         = extract_load_factor(argc, argv);
             seed                = extract_seed(argc, argv);
 
             if (capacity == npos)  throw std::invalid_argument("argument --capacity, -l is missing");
@@ -193,15 +194,16 @@ namespace oah::test
         {
             size_t capacity = 0;
             size_t size = 0;
+            double load_factor = NaN;
             double percentage = NaN;
             unsigned int seed = 0;
         
             NotInsertUnitTestInput(int argc, char** argv)
             {
-                capacity            = extract_capacity(argc, argv);
-                double load_factor  = extract_load_factor(argc, argv);
-                percentage          = extract_percentage(argc, argv);
-                seed                = extract_seed(argc, argv);
+                capacity    = extract_capacity(argc, argv);
+                load_factor = extract_load_factor(argc, argv);
+                percentage  = extract_percentage(argc, argv);
+                seed        = extract_seed(argc, argv);
 
 
                 if (capacity == npos)       throw std::invalid_argument("argument --capacity, -l is missing");
