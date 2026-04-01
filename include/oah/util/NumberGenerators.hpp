@@ -9,7 +9,7 @@
 namespace oah::number_generators
 {
     template<typename Generator, typename Number>
-    concept GeneratorConcept = std::integral<Number> && requires (Generator generator, size_t n, Number min, Number max, unsigned int seed)
+    concept is_number_generator = std::integral<Number> && requires (Generator generator, size_t n, Number min, Number max, unsigned int seed)
     {
         { generator.seed() } -> std::convertible_to<unsigned int>;
         { generator.re_seed(seed) } -> std::same_as<void>;
