@@ -362,9 +362,9 @@ namespace oah::tables
                 computePartitionBoundaries(__partition_capacities, __start_indices, __end_indices);
             }
 
-            size_t capacity() {return __capacity;}
+            size_t capacity() const {return __capacity;}
 
-            size_t size() {return __size;}
+            size_t size() const {return __size;}
 
             size_t insert(const Key& key) requires (std::is_same_v<Value, void>)
             {
