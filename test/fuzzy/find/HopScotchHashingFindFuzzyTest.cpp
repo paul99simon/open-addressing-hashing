@@ -5,11 +5,9 @@
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
-using namespace oah::test;
+using namespace oah;
 
-using namespace oah::hashing;
-using namespace oah::resize_strategies;
-using namespace oah::tables;
+using namespace oah;
 
 using HashFamily = TabulationHashFamily<int>;
 using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;

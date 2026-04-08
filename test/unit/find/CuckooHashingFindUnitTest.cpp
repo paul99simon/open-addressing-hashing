@@ -5,11 +5,9 @@
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
-using namespace oah::test;
+using namespace oah;
 
-using namespace oah::hashing;
-using namespace oah::resize_strategies;
-using namespace oah::tables;
+using namespace oah;
 
 static constexpr size_t Arity = 4;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;

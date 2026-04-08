@@ -1,158 +1,48 @@
-add_executable(linearHashingInsertUnitTest LinearHashingInsertUnitTest.cpp)
-target_link_libraries(linearHashingInsertUnitTest PRIVATE oah::tables)
+set(TESTS
+    linearHashingInsertUnitTest
+    quadraticHashingInsertUnitTest
+    doubleHashingInsertUnitTest
+    robinHoodHashingInsertUnitTest
+    hopScotchHashingInsertUnitTest
+    cuckooHashingInsertUnitTest
+    elasticHashingInsertUnitTest
+    uniformHashingInsertUnitTest
+)
 
-add_test(NAME linearHashingInsertUnitTestP_29      COMMAND linearHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME linearHashingInsertUnitTestP_179     COMMAND linearHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME linearHashingInsertUnitTestP_1254    COMMAND linearHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME linearHashingInsertUnitTestP_9657    COMMAND linearHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME linearHashingInsertUnitTestP_78666   COMMAND linearHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME linearHashingInsertUnitTestP_665025  COMMAND linearHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME linearHashingInsertUnitTestP_5762684 COMMAND linearHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
+set(CAPACITIES
+    P29      101       small
+    P179     1009      small
+    P1254    10007     small
+    P9657    100003    small
+    P78666   1000003   small
+    P665025  10000019  stress
+    P5762684 100000007 stress
+)
 
-set_tests_properties(linearHashingInsertUnitTestP_29      PROPERTIES LABELS "linear;insert;unit;small")
-set_tests_properties(linearHashingInsertUnitTestP_179     PROPERTIES LABELS "linear;insert;unit;small")
-set_tests_properties(linearHashingInsertUnitTestP_1254    PROPERTIES LABELS "linear;insert;unit;small")
-set_tests_properties(linearHashingInsertUnitTestP_9657    PROPERTIES LABELS "linear;insert;unit;small")
-set_tests_properties(linearHashingInsertUnitTestP_78666   PROPERTIES LABELS "linear;insert;unit;small")
-set_tests_properties(linearHashingInsertUnitTestP_665025  PROPERTIES LABELS "linear;insert;unit;stress")
-set_tests_properties(linearHashingInsertUnitTestP_5762684 PROPERTIES LABELS "linear;insert;unit;stress")
+list(LENGTH CAPACITIES CAP_LEN)
+math(EXPR STOP_INDEX "${CAP_LEN} - 1")
 
+foreach(test ${TESTS})
+    string(SUBSTRING ${test} 0 1 FIRST_LETTER)
+    string(TOUPPER ${FIRST_LETTER} FIRST_LETTER_UC)
+    string(SUBSTRING ${test} 1 -1 REMAINDER)
+    set(SOURCE_FILE "${FIRST_LETTER_UC}${REMAINDER}.cpp")
+    
+    add_executable(${test} ${SOURCE_FILE})
+    target_link_libraries(${test} PRIVATE oah::tables)
 
-add_executable(quadraticHashingInsertUnitTest QuadraticHashingInsertUnitTest.cpp)
-target_link_libraries(quadraticHashingInsertUnitTest PRIVATE oah::tables)
+    foreach(I RANGE 0 ${STOP_INDEX} 3)
+        list(GET CAPACITIES ${I} NAME_SUFFIX)
+        math(EXPR VAL_IDX "${I} + 1")
+        math(EXPR TYPE_IDX "${I} + 2")
+        list(GET CAPACITIES ${VAL_IDX} CAP_VALUE)
+        list(GET CAPACITIES ${TYPE_IDX} CAP_LABEL)
 
-add_test(NAME quadraticHashingInsertUnitTestP_29      COMMAND quadraticHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME quadraticHashingInsertUnitTestP_179     COMMAND quadraticHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME quadraticHashingInsertUnitTestP_1254    COMMAND quadraticHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME quadraticHashingInsertUnitTestP_9657    COMMAND quadraticHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME quadraticHashingInsertUnitTestP_78666   COMMAND quadraticHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME quadraticHashingInsertUnitTestP_665025  COMMAND quadraticHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME quadraticHashingInsertUnitTestP_5762684 COMMAND quadraticHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
-
-set_tests_properties(quadraticHashingInsertUnitTestP_29      PROPERTIES LABELS "quadratic;insert;unit;small")
-set_tests_properties(quadraticHashingInsertUnitTestP_179     PROPERTIES LABELS "quadratic;insert;unit;small")
-set_tests_properties(quadraticHashingInsertUnitTestP_1254    PROPERTIES LABELS "quadratic;insert;unit;small")
-set_tests_properties(quadraticHashingInsertUnitTestP_9657    PROPERTIES LABELS "quadratic;insert;unit;small")
-set_tests_properties(quadraticHashingInsertUnitTestP_78666   PROPERTIES LABELS "quadratic;insert;unit;small")
-set_tests_properties(quadraticHashingInsertUnitTestP_665025  PROPERTIES LABELS "quadratic;insert;unit;stress")
-set_tests_properties(quadraticHashingInsertUnitTestP_5762684 PROPERTIES LABELS "quadratic;insert;unit;stress")
-
-
-add_executable(doubleHashingInsertUnitTest DoubleHashingInsertUnitTest.cpp)
-target_link_libraries(doubleHashingInsertUnitTest PRIVATE oah::tables)
-
-add_test(NAME doubleHashingInsertUnitTestP_29      COMMAND doubleHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME doubleHashingInsertUnitTestP_179     COMMAND doubleHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME doubleHashingInsertUnitTestP_1254    COMMAND doubleHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME doubleHashingInsertUnitTestP_9657    COMMAND doubleHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME doubleHashingInsertUnitTestP_78666   COMMAND doubleHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME doubleHashingInsertUnitTestP_665025  COMMAND doubleHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME doubleHashingInsertUnitTestP_5762684 COMMAND doubleHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
-
-set_tests_properties(doubleHashingInsertUnitTestP_29      PROPERTIES LABELS "double;insert;unit;small")
-set_tests_properties(doubleHashingInsertUnitTestP_179     PROPERTIES LABELS "double;insert;unit;small")
-set_tests_properties(doubleHashingInsertUnitTestP_1254    PROPERTIES LABELS "double;insert;unit;small")
-set_tests_properties(doubleHashingInsertUnitTestP_9657    PROPERTIES LABELS "double;insert;unit;small")
-set_tests_properties(doubleHashingInsertUnitTestP_78666   PROPERTIES LABELS "double;insert;unit;small")
-set_tests_properties(doubleHashingInsertUnitTestP_665025  PROPERTIES LABELS "double;insert;unit;stress")
-set_tests_properties(doubleHashingInsertUnitTestP_5762684 PROPERTIES LABELS "double;insert;unit;stress")
-
-
-add_executable(robinHoodHashingInsertUnitTest RobinHoodHashingInsertUnitTest.cpp)
-target_link_libraries(robinHoodHashingInsertUnitTest PRIVATE oah::tables)
-
-add_test(NAME robinHoodHashingInsertUnitTestP_29      COMMAND robinHoodHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME robinHoodHashingInsertUnitTestP_179     COMMAND robinHoodHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME robinHoodHashingInsertUnitTestP_1254    COMMAND robinHoodHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME robinHoodHashingInsertUnitTestP_9657    COMMAND robinHoodHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME robinHoodHashingInsertUnitTestP_78666   COMMAND robinHoodHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME robinHoodHashingInsertUnitTestP_665025  COMMAND robinHoodHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME robinHoodHashingInsertUnitTestP_5762684 COMMAND robinHoodHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
-
-set_tests_properties(robinHoodHashingInsertUnitTestP_29      PROPERTIES LABELS "robinhood;insert;unit;small")
-set_tests_properties(robinHoodHashingInsertUnitTestP_179     PROPERTIES LABELS "robinhood;insert;unit;small")
-set_tests_properties(robinHoodHashingInsertUnitTestP_1254    PROPERTIES LABELS "robinhood;insert;unit;small")
-set_tests_properties(robinHoodHashingInsertUnitTestP_9657    PROPERTIES LABELS "robinhood;insert;unit;small")
-set_tests_properties(robinHoodHashingInsertUnitTestP_78666   PROPERTIES LABELS "robinhood;insert;unit;small")
-set_tests_properties(robinHoodHashingInsertUnitTestP_665025  PROPERTIES LABELS "robinhood;insert;unit;stress")
-set_tests_properties(robinHoodHashingInsertUnitTestP_5762684 PROPERTIES LABELS "robinhood;insert;unit;stress")
-
-
-add_executable(hopScotchHashingInsertUnitTest HopScotchHashingInsertUnitTest.cpp)
-target_link_libraries(hopScotchHashingInsertUnitTest PRIVATE oah::tables)
-
-add_test(NAME hopScotchHashingInsertUnitTestP_29      COMMAND hopScotchHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME hopScotchHashingInsertUnitTestP_179     COMMAND hopScotchHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME hopScotchHashingInsertUnitTestP_1254    COMMAND hopScotchHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME hopScotchHashingInsertUnitTestP_9657    COMMAND hopScotchHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME hopScotchHashingInsertUnitTestP_78666   COMMAND hopScotchHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME hopScotchHashingInsertUnitTestP_665025  COMMAND hopScotchHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME hopScotchHashingInsertUnitTestP_5762684 COMMAND hopScotchHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
-
-set_tests_properties(hopScotchHashingInsertUnitTestP_29      PROPERTIES LABELS "hopscotch;insert;unit;small")
-set_tests_properties(hopScotchHashingInsertUnitTestP_179     PROPERTIES LABELS "hopscotch;insert;unit;small")
-set_tests_properties(hopScotchHashingInsertUnitTestP_1254    PROPERTIES LABELS "hopscotch;insert;unit;small")
-set_tests_properties(hopScotchHashingInsertUnitTestP_9657    PROPERTIES LABELS "hopscotch;insert;unit;small")
-set_tests_properties(hopScotchHashingInsertUnitTestP_78666   PROPERTIES LABELS "hopscotch;insert;unit;small")
-set_tests_properties(hopScotchHashingInsertUnitTestP_665025  PROPERTIES LABELS "hopscotch;insert;unit;stress")
-set_tests_properties(hopScotchHashingInsertUnitTestP_5762684 PROPERTIES LABELS "hopscotch;insert;unit;stress")
-
-
-add_executable(cuckooHashingInsertUnitTest CuckooHashingInsertUnitTest.cpp)
-target_link_libraries(cuckooHashingInsertUnitTest PRIVATE oah::tables)
-
-add_test(NAME cuckooHashingInsertUnitTestP_29      COMMAND cuckooHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME cuckooHashingInsertUnitTestP_179     COMMAND cuckooHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME cuckooHashingInsertUnitTestP_1254    COMMAND cuckooHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME cuckooHashingInsertUnitTestP_9657    COMMAND cuckooHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME cuckooHashingInsertUnitTestP_78666   COMMAND cuckooHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME cuckooHashingInsertUnitTestP_665025  COMMAND cuckooHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME cuckooHashingInsertUnitTestP_5762684 COMMAND cuckooHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
-
-set_tests_properties(cuckooHashingInsertUnitTestP_29      PROPERTIES LABELS "cuckoo;insert;unit;small")
-set_tests_properties(cuckooHashingInsertUnitTestP_179     PROPERTIES LABELS "cuckoo;insert;unit;small")
-set_tests_properties(cuckooHashingInsertUnitTestP_1254    PROPERTIES LABELS "cuckoo;insert;unit;small")
-set_tests_properties(cuckooHashingInsertUnitTestP_9657    PROPERTIES LABELS "cuckoo;insert;unit;small")
-set_tests_properties(cuckooHashingInsertUnitTestP_78666   PROPERTIES LABELS "cuckoo;insert;unit;small")
-set_tests_properties(cuckooHashingInsertUnitTestP_665025  PROPERTIES LABELS "cuckoo;insert;unit;stress")
-set_tests_properties(cuckooHashingInsertUnitTestP_5762684 PROPERTIES LABELS "cuckoo;insert;unit;stress")
-
-
-add_executable(elasticHashingInsertUnitTest ElasticHashingInsertUnitTest.cpp)
-target_link_libraries(elasticHashingInsertUnitTest PRIVATE oah::tables)
-
-add_test(NAME elasticHashingInsertUnitTestP_29      COMMAND elasticHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME elasticHashingInsertUnitTestP_179     COMMAND elasticHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME elasticHashingInsertUnitTestP_1254    COMMAND elasticHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME elasticHashingInsertUnitTestP_9657    COMMAND elasticHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME elasticHashingInsertUnitTestP_78666   COMMAND elasticHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME elasticHashingInsertUnitTestP_665025  COMMAND elasticHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME elasticHashingInsertUnitTestP_5762684 COMMAND elasticHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
-
-set_tests_properties(elasticHashingInsertUnitTestP_29      PROPERTIES LABELS "elastic;insert;unit;small")
-set_tests_properties(elasticHashingInsertUnitTestP_179     PROPERTIES LABELS "elastic;insert;unit;small")
-set_tests_properties(elasticHashingInsertUnitTestP_1254    PROPERTIES LABELS "elastic;insert;unit;small")
-set_tests_properties(elasticHashingInsertUnitTestP_9657    PROPERTIES LABELS "elastic;insert;unit;small")
-set_tests_properties(elasticHashingInsertUnitTestP_78666   PROPERTIES LABELS "elastic;insert;unit;small")
-set_tests_properties(elasticHashingInsertUnitTestP_665025  PROPERTIES LABELS "elastic;insert;unit;stress")
-set_tests_properties(elasticHashingInsertUnitTestP_5762684 PROPERTIES LABELS "elastic;insert;unit;stress")
-
-
-add_executable(uniformHashingInsertUnitTest UniformHashingInsertUnitTest.cpp)
-target_link_libraries(uniformHashingInsertUnitTest PRIVATE oah::tables)
-
-add_test(NAME uniformHashingInsertUnitTestP_29      COMMAND uniformHashingInsertUnitTest -c 101       -l 0.7 -s 42)
-add_test(NAME uniformHashingInsertUnitTestP_179     COMMAND uniformHashingInsertUnitTest -c 1009      -l 0.7 -s 42)
-add_test(NAME uniformHashingInsertUnitTestP_1254    COMMAND uniformHashingInsertUnitTest -c 10007     -l 0.7 -s 42)
-add_test(NAME uniformHashingInsertUnitTestP_9657    COMMAND uniformHashingInsertUnitTest -c 100003    -l 0.7 -s 42)
-add_test(NAME uniformHashingInsertUnitTestP_78666   COMMAND uniformHashingInsertUnitTest -c 1000003   -l 0.7 -s 42)
-add_test(NAME uniformHashingInsertUnitTestP_665025  COMMAND uniformHashingInsertUnitTest -c 10000019  -l 0.7 -s 42)
-add_test(NAME uniformHashingInsertUnitTestP_5762684 COMMAND uniformHashingInsertUnitTest -c 100000007 -l 0.7 -s 42)
-
-set_tests_properties(uniformHashingInsertUnitTestP_29      PROPERTIES LABELS "uniform;insert;unit;small")
-set_tests_properties(uniformHashingInsertUnitTestP_179     PROPERTIES LABELS "uniform;insert;unit;small")
-set_tests_properties(uniformHashingInsertUnitTestP_1254    PROPERTIES LABELS "uniform;insert;unit;small")
-set_tests_properties(uniformHashingInsertUnitTestP_9657    PROPERTIES LABELS "uniform;insert;unit;small")
-set_tests_properties(uniformHashingInsertUnitTestP_78666   PROPERTIES LABELS "uniform;insert;unit;small")
-set_tests_properties(uniformHashingInsertUnitTestP_665025  PROPERTIES LABELS "uniform;insert;unit;stress")
-set_tests_properties(uniformHashingInsertUnitTestP_5762684 PROPERTIES LABELS "uniform;insert;unit;stress")
+        set(FULL_TEST_NAME "${test}_${NAME_SUFFIX}")
+        add_test(NAME ${FULL_TEST_NAME} COMMAND ${test} -c ${CAP_VALUE} -l 0.7 -s 42)
+        string(REPLACE "HashingInsertUnitTest" "" algoLabel ${test})
+        set_tests_properties(${FULL_TEST_NAME} PROPERTIES 
+            LABELS "${algoLabel};insert;unit;${CAP_LABEL};${NAME_SUFFIX}"
+        )
+    endforeach()
+endforeach()

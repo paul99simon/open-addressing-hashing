@@ -6,12 +6,9 @@
 #include "oah/probingStrategies/DoubleProbingStrategy.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
-using namespace oah::test;
+using namespace oah;
 
-using namespace oah::hashing;
-using namespace oah::probing_strategies;
-using namespace oah::resize_strategies;
-using namespace oah::tables;
+using namespace oah;
 
 using Probe = PrimeDoubleProbing<7>;
 using HashTable = RobinHoodTable<int, void, Probe, NoResize>;

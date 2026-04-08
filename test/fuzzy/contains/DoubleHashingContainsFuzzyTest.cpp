@@ -6,12 +6,7 @@
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
-using namespace oah::test;
-
-using namespace oah::hashing;
-using namespace oah::probing_strategies;
-using namespace oah::resize_strategies;
-using namespace oah::tables;
+using namespace oah;
 
 using HashFamily = TabulationHashFamily<int>;
 using Probe = PrimeDoubleProbing<7>;
