@@ -2,9 +2,8 @@
 
 #include <cstddef>
 
-#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
-namespace oah::resize_strategies
+namespace oah
 {
     struct NoResize
     {

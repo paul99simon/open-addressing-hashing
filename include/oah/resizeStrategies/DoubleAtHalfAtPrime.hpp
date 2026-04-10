@@ -2,9 +2,8 @@
 
 #include <algorithm>
 
-#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
-namespace oah::resize_strategies
+namespace oah
 {
     template<size_t MIN_CAPACITY, size_t Half = 20, size_t Double = 70>
     struct DoubleAtHalfAtPrime

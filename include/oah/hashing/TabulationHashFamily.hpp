@@ -3,21 +3,16 @@
 #include <cstddef>
 #include <random>
 #include <queue>
+#include <array>
 #include <vector>
 #include <string>
 #include <memory>
 
-#include <iostream>
-
-#include "oah/hashing/IHashFunction.hpp"
-#include "oah/hashing/IHashFamily.hpp"
+#include "oah/core/Core.hpp"
 #include "oah/util/Type.hpp"
 
-namespace oah::hashing
+namespace oah
 {
-    using namespace oah::hashing;
-    using namespace oah::type;
-
     template<typename Key>
     class TabulationHashFunction : public IHashFunction<Key>
     {
@@ -79,13 +74,14 @@ namespace oah::hashing
     class TabulationHashFamily : public IHashFamily<Key>
     {
         private:
+            mutable std::mt19937 engine{};
+            mutable std::uniform_int_distribution<unsigned int> distribution;
             mutable std::queue<unsigned int> queued_seeds;
 
         public:
-
-            TabulationHashFamily() = default;
-
-            TabulationHashFamily(const std::vector<unsigned int>& seeds)
+            TabulationHashFamily(unsigned int initialSeed = 0, const std::vector<unsigned int>& seeds = {}) :
+                engine(initialSeed),
+                distribution(0, std::numeric_limits<unsigned int>::max())
             {
                 for(unsigned int s : seeds)
                 {
@@ -93,10 +89,17 @@ namespace oah::hashing
                 }
             }
 
+            std::unique_ptr<IHashFamily<Key>> create() const
+            {
+                return std::make_unique<TabulationHashFamily<Key>>();
+            }
+
             std::unique_ptr<IHashFamily<Key>> clone() const
             {
                 auto copy = std::make_unique<TabulationHashFamily<Key>>();
                 copy->queued_seeds = this->queued_seeds;
+                copy->engine = this->engine;
+                copy->distribution = this->distribution;
                 return copy;
             }
 
@@ -105,8 +108,6 @@ namespace oah::hashing
             {
                 std::vector<std::unique_ptr<IHashFunction<Key>>> result;
                 result.reserve(numberOfFunctions);
-
-                std::random_device rd;
 
                 for(size_t i = 0; i < numberOfFunctions; i++)
                 {
@@ -119,7 +120,7 @@ namespace oah::hashing
                     }
                     else
                     {
-                        seed = rd();
+                        seed = distribution(engine);
                     }
 
                     result.push_back(std::make_unique<TabulationHashFunction<Key>>(seed));

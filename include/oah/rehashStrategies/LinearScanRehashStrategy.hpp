@@ -1,10 +1,10 @@
 #pragma once
 
 #include <cstddef>
-#include "oah/rehashStrategies/RehashAccessConcept.hpp"
-#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
-namespace oah::rehash_strategies
+#include "oah/core/Core.hpp"
+
+namespace oah
 {
     struct LinearScanRehashStrategy
     {

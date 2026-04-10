@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <random>
 
-namespace oah::probing_strategies
+namespace oah
 {
     struct UniformProbing
     {
@@ -21,9 +21,9 @@ namespace oah::probing_strategies
 
         public:
             
-            size_t operator()(size_t h, size_t i, size_t size) const
+            size_t operator()(size_t h, size_t i, size_t capacity) const
             {
-                return (h + random_offset(h, i)) % size;
+                return (h + random_offset(h, i)) % capacity;
             }
     };
 }

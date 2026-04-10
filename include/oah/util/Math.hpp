@@ -8,7 +8,7 @@
 
 #include <boost/multiprecision/cpp_int.hpp>
 
-namespace oah::math
+namespace oah
 {
     inline boost::multiprecision::cpp_int elastic_hashing_probe_complexity(size_t i, size_t j)
     {

@@ -3,7 +3,7 @@
 #include<cstddef>
 #include<vector>
 
-namespace oah::partitioning
+namespace oah
 {
     inline void compute_equal_split_partitions(size_t capacity, size_t partitions_count, std::vector<size_t>& out)
     {
