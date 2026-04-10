@@ -14,12 +14,11 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
     set(OAH_STANDALONE ON)
 endif()
 
-# xxHash Configuration - must be set BEFORE FetchContent_MakeAvailable
-#set(XXHASH_BUILD_ENABLE_INLINE_API ON CACHE BOOL "" FORCE)
-#set(XXHASH_BUILD_XXHSUM OFF CACHE BOOL "" FORCE)
-#set(XXHASH_BUNDLE_MODE ON CACHE BOOL "" FORCE)
-#set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-#set(XXHASH_BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
+set(XXHASH_BUILD_ENABLE_INLINE_API ON CACHE BOOL "" FORCE)
+set(XXHASH_BUILD_XXHSUM OFF CACHE BOOL "" FORCE)
+set(XXHASH_BUNDLE_MODE ON CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(XXHASH_BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
 
 # Define the primary interface library
 add_library(oah_tables INTERFACE)
@@ -38,7 +37,7 @@ if(OAH_STANDALONE)
     
     FetchContent_MakeAvailable(boost-config boost-multiprecision xxhash)
 
-    add_subdirectory(${CMAKE_SOURCE_DIR}/build/_deps/xxhash-src/cmake_unofficial EXCLUDE_FROM_ALL)
+    add_subdirectory(${xxhash_SOURCE_DIR}/cmake_unofficial EXCLUDE_FROM_ALL)
 
     # Link Boost dependencies
     target_include_directories(oah_tables INTERFACE
@@ -61,8 +60,19 @@ else()
         target_link_libraries(oah_tables INTERFACE Boost::boost)
     endif()
 
-    # Look for xxHash via Config or Module
-    find_package(xxHash CONFIG REQUIRED)
+    if(DEFINED xxhash_SOURCE_DIR)
+        add_subdirectory(
+            ${xxhash_SOURCE_DIR}/cmake_unofficial
+            ${CMAKE_BINARY_DIR}/_deps/xxhash-build
+            EXCLUDE_FROM_ALL
+        )
+    
+        target_include_directories(oah_tables INTERFACE ${xxhash_SOURCE_DIR})
+        target_link_libraries(oah_tables INTERFACE xxhash)
+    else()
+        find_package(xxHash CONFIG REQUIRED)
+    endif()
+
     if(TARGET xxHash::xxhash)
         target_link_libraries(oah_tables INTERFACE xxHash::xxhash)
     elseif(TARGET xxhash)
