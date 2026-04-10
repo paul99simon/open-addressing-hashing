@@ -7,25 +7,16 @@
 #include <variant>
 
 #include "oah/util/Partitioning.hpp"
-#include "oah/hashing/IHashFamily.hpp"
-#include "oah/hashing/IHashFunction.hpp"
-#include "oah/rehashStrategies/RehashStrategyConcept.hpp"
-#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
+
+
 
 #include "oah/core/Core.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
-namespace oah::tables
+namespace oah
 {
-    using namespace oah::core;
-    using namespace oah::hashing;
-    using namespace oah::partitioning;
-    using namespace oah::rehash_strategies;
-    using namespace oah::resize_strategies;
-    using namespace oah::tables;
-
     //------------------------------------------------------------------------------------
     //insert algorithms
     //------------------------------------------------------------------------------------
@@ -56,33 +47,21 @@ namespace oah::tables
         typename AccessType::entry_type& entry
     )
     {
-        {Strategy:: template insert(access, entry)} -> std::same_as<size_t>;
+        {strategy.insert(access, entry)} -> std::same_as<size_t>;
     };
 
     template<size_t Arity, unsigned int Seed = 0, size_t MaxTries = 500>
     struct CuckooRandomWalkInsert
     {
         private:
-
-            inline static thread_local std::mt19937 engine = []
-            {
-                if constexpr (Seed == 0)
-                {
-                    return std::mt19937{std::random_device{}()};
-                } 
-                else
-                {
-                    return std::mt19937{Seed};
-                }
-            }();
-
-            inline static std::uniform_int_distribution<size_t> distribution{0, Arity-1};
+            std::mt19937 engine{Seed};
+            std::uniform_int_distribution<size_t> distribution{0, Arity-1};
 
         public:
 
             template<typename AccessType>
             requires CuckooAccessConcept<AccessType> && (AccessType::arity == Arity)
-            static size_t insert(AccessType& access, typename AccessType::entry_type& entry)
+            size_t insert(AccessType& access, typename AccessType::entry_type& entry)
             {
                 std::vector<std::unique_ptr<IHashFunction<typename AccessType::key_type>>>& hashFunctions = access.getHashFunctions();
 
@@ -148,7 +127,8 @@ namespace oah::tables
             using RehashStrategy = LinearScanRehashStrategy;
 
             Bucket* __array;
-            
+            size_t __size = 0;
+            size_t __capacity = 0;
             std::unique_ptr<IHashFamily<Key>> __hashFamily;
             std::vector<std::unique_ptr<IHashFunction<Key>>> __hashFunctions;
 
@@ -157,15 +137,11 @@ namespace oah::tables
                 std::monostate
             > __usedHashFunctions;
 
-
             std::vector<size_t> __partition_capacities;
             std::vector<size_t> __start_indices;
             std::vector<size_t> __end_indices;
 
             InsertStrategy __insertStrategy;
-
-            size_t __capacity = 0;
-            size_t __size = 0;
         
             RehashAccess __rehashAccess;
             InsertAccess __insertAccess;
@@ -202,7 +178,7 @@ namespace oah::tables
                         return index;
                     }
                 }
-                return InsertStrategy::insert(__insertAccess, entry);
+                return __insertStrategy.insert(__insertAccess, entry);
             }
 
             size_t insert_common(Entry& entry) requires ( std::is_same_v<ResizeStrategy, NoResize>)
@@ -229,6 +205,27 @@ namespace oah::tables
                     index = contains_internal(entry.key); 
                 }
                 return index;
+            }
+
+            void swap(CuckooTable& other) noexcept
+            {
+                std::swap(__array, other.__array);
+                std::swap(__size, other.__size);
+                std::swap(__capacity, other.__capacity);
+                std::swap(__hashFamily, other.__hashFamily);
+                std::swap(__hashFunctions, other.__hashFunctions);
+                std::swap(__partition_capacities, other.__partition_capacities);
+                std::swap(__start_indices, other.__start_indices);
+                std::swap(__end_indices, other.__end_indices);
+                if constexpr(StoreHashFunctions)
+                {
+                    std::swap(__usedHashFunctions, other.__usedHashFunctions);
+                }
+            }
+
+            friend void swap(CuckooTable& a, CuckooTable& b) noexcept
+            {
+                a.swap(b);
             }
 
         public:
@@ -333,12 +330,6 @@ namespace oah::tables
 
             static_assert(CuckooInsertStrategyConcept<InsertStrategy, InsertAccess>);
             
-            ~CuckooTable()
-            {
-                delete[] __array;
-            }
-
-
             CuckooTable(size_t capacity = 120, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
                 __capacity(capacity),
                 __size(0),
@@ -360,6 +351,99 @@ namespace oah::tables
                 __end_indices.reserve(Arity);
                 compute_equal_split_partitions(capacity, Arity, __partition_capacities);
                 computePartitionBoundaries(__partition_capacities, __start_indices, __end_indices);
+            }
+
+            CuckooTable(const CuckooTable& other) :
+                __capacity(other.__capacity),
+                __size(other.__size),
+                __hashFamily(other.__hashFamily->clone()),
+                __rehashAccess(*this),
+                __insertAccess(*this),
+                __insertStrategy(other.__insertStrategy),
+                __partition_capacities(other.__partition_capacities),
+                __start_indices(other.__start_indices),
+                __end_indices(other.__end_indices)
+            {
+                this->__hashFunctions.reserve(other.__hashFunctions.size());
+                for(size_t i = 0; i < other.__hashFunctions.size();i++)
+                {
+                    this->__hashFunctions.push_back(other.__hashFunctions[i]->clone());
+                }
+
+                Bucket* array = new Bucket[this->__capacity];
+                try
+                {
+                    copy_buckets(other.__array, array, this->__capacity);
+                }
+                catch(...)
+                {
+                    delete[] array;
+                    throw;
+                }
+                this->__array = array;
+
+                if constexpr(StoreHashFunctions)
+                {
+                    this->__usedHashFunctions.reserve(other.__usedHashFunctions.size());
+                    for(size_t i = 0; i < other.__usedHashFunctions.size();i++)
+                    {
+                        this->__usedHashFunctions.push_back(other.__usedHashFunctions[i]->clone());
+                    }
+                }
+            }
+
+            CuckooTable(CuckooTable&& other) noexcept :
+                __array(other.__array),
+                __size(other.__size),
+                __capacity(other.__capacity),
+                __hashFamily(std::move(other.__hashFamily)),
+                __hashFunctions(std::move(other.__hashFunctions)),
+                __partition_capacities(std::move(other.__partition_capacities)),
+                __start_indices(std::move(other.__start_indices)),
+                __end_indices(std::move(other.__end_indices)),
+                __rehashAccess(*this),
+                __insertAccess(*this)
+            {
+                other.__size = 0;
+                other.__hashFamily = this->__hashFamily->create();
+                other.__hashFunctions = other.__hashFamily->constructFunctions(1);
+                
+                if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;
+                else                                                    other.__capacity = 120;
+
+                other.__array = new Bucket[other.__capacity];
+                other.__partition_capacities.clear();
+                other.__start_indices.clear();
+                other.__end_indices.clear();
+                
+                compute_equal_split_partitions(other.__capacity, Arity, other.__partition_capacities);
+                computePartitionBoundaries(other.__partition_capacities, other.__start_indices, other.__end_indices);
+                
+                if constexpr(StoreHashFunctions)
+                {
+                    __usedHashFunctions = std::move(other.__usedHashFunctions);
+                }
+            }
+
+            ~CuckooTable()
+            {
+                delete[] __array;
+            }
+
+            CuckooTable& operator=(const CuckooTable& other)
+            {
+                if(this != &other)
+                {
+                    CuckooTable temp(other);
+                    swap(temp);
+                }
+                return *this;
+            }
+
+            CuckooTable& operator=(CuckooTable&& other) noexcept
+            {
+                swap(other);
+                return *this;
             }
 
             size_t capacity() const {return __capacity;}

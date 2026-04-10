@@ -13,30 +13,19 @@
 
 #include "oah/util/Math.hpp"
 #include "oah/util/Partitioning.hpp"
-#include "oah/hashing/IHashFamily.hpp"
-#include "oah/hashing/IHashFunction.hpp"
-#include "oah/probingStrategies/ProbingStrategyConcept.hpp"
-#include "oah/rehashStrategies/RehashStrategyConcept.hpp"
-#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
 
 #include "oah/core/Core.hpp"
+#include "oah/probingStrategies/LinearProbingStrategy.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
-#include "oah/probingStrategies/ElasticProbingStrategy.hpp"
 #include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
-namespace oah::tables
+namespace oah
 {
-    using namespace oah::core;
-    using namespace oah::hashing;
-    using namespace oah::probing_strategies;
-    using namespace oah::rehash_strategies;
-    using namespace oah::resize_strategies;
-    using namespace oah::partitioning;
-
     template <
         typename Key,
         typename Value = void,
+        typename ProbingStrategy = LinearProbing,
         size_t DeltaInverse = 4,
         size_t C = 4,
         typename ResizeStrategy = NoResize,
@@ -46,7 +35,8 @@ namespace oah::tables
     >
     requires
         std::equality_comparable<Key> &&
-        is_resize_strategy<ResizeStrategy>
+        is_resize_strategy<ResizeStrategy> &&
+        is_probing_strategy<ProbingStrategy>
     class ElasticTable
     {
         public:
@@ -76,13 +66,11 @@ namespace oah::tables
 
             using Entry = EntryType<Key, Value>;
             using Bucket = BucketType<Key, Value, Analyzable>;
-            using ProbingStrategy = ElasticProbing;
             using RehashStrategy = LinearScanRehashStrategy;
 
             Bucket* __array;
-
-            size_t __capacity = 0;
             size_t __size = 0;
+            size_t __capacity = 0;
             size_t __partitionsCount = 0;
             size_t __currentPartition = 0;
 
@@ -99,13 +87,13 @@ namespace oah::tables
                 std::monostate
             > __usedHashFunctions;
 
-            ProbingStrategy __probingStrategy;
+            ProbingStrategy __probe;
 
             RehashAccess __rehashAccess;
 
             void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
             {
-                RehashStrategy::rehash(__rehashAccess, __capacity);
+                RehashStrategy::rehash(__rehashAccess, newCapacity);
             }
 
             size_t contains_internal(const Key& key) const
@@ -119,7 +107,7 @@ namespace oah::tables
 
                     for(size_t j = 0; j < __partition_capacities[i]; j++)
                     {
-                        candidate = __probingStrategy(hash, i, j, __start_indices, __partition_capacities);
+                        candidate = __start_indices[i] + __probe(hash, j, __partition_capacities[i]);
                         
                         if(__array[candidate].state == BucketState::EMPTY) break;
                         if(__array[candidate].entry.key == key && __array[candidate].state == BucketState::OCCUPIED)
@@ -140,11 +128,20 @@ namespace oah::tables
                 }
             }
 
+            size_t probeBound(size_t c, size_t freeSlots, size_t capacity, size_t delta_inv)
+            {
+                if(freeSlots == 0) return 0;
+                size_t epsilon_inv = capacity / freeSlots;
+                size_t log_epsilon_inv = floor_log2(epsilon_inv);
+                return c * std::min(log_epsilon_inv * log_epsilon_inv, floor_log2(delta_inv));
+            }
+
             size_t place_entry(size_t hash_i, size_t i, size_t probeBound, const Entry& entry, size_t& insertionTries) requires Analyzable
             {
                 for(size_t j = 0; j < probeBound ; j++)
                 {
-                    size_t index = __probingStrategy(hash_i, i, j,__start_indices, __partition_capacities);
+                    
+                    size_t index = __start_indices[i] + __probe(hash_i, j, __partition_capacities[i]);
                     
                     if(__array[index].state != BucketState::OCCUPIED)
                     {
@@ -166,7 +163,7 @@ namespace oah::tables
             {
                 for(size_t j = 0; j < probeBound ; j++)
                 {
-                    size_t index = __probingStrategy(hash_i, i, j,__start_indices, __partition_capacities);
+                    size_t index = __start_indices[i] + __probe(hash_i, j, __partition_capacities[i]);
                     
                     if(__array[index].state != BucketState::OCCUPIED)
                     {
@@ -219,7 +216,7 @@ namespace oah::tables
 
                 if( epsilon_1 > threshold_1 && epsilon_2 > threshold_2)
                 {
-                    size_t probeBound = ElasticProbing::probeBound(C, epsilon_1, __partition_capacities[__currentPartition], DeltaInverse);
+                    size_t probeBound = this->probeBound(C, epsilon_1, __partition_capacities[__currentPartition], DeltaInverse);
                     
                     if constexpr(Analyzable)    index = place_entry(hash_1, __currentPartition, probeBound, entry, insertionTries);
                     else                        index = place_entry(hash_1, __currentPartition, probeBound, entry);
@@ -271,6 +268,30 @@ namespace oah::tables
                 return index;
             }
 
+            void swap(ElasticTable& other) noexcept
+            {
+                std::swap(__array, other.__array);
+                std::swap(__size, other.__size);
+                std::swap(__capacity, other.__capacity);
+                std::swap(__partitionsCount, other.__partitionsCount);
+                std::swap(__currentPartition, other.__currentPartition);
+                std::swap(__hashFamily, other.__hashFamily);
+                std::swap(__hashFunctions, other.__hashFunctions);
+                std::swap(__partition_capacities, other.__partition_capacities);
+                std::swap(__partition_sizes, other.__partition_sizes);
+                std::swap(__start_indices, other.__start_indices);
+                std::swap(__end_indices, other.__end_indices);
+                if constexpr(StoreHashFunctions)
+                {
+                    std::swap(__usedHashFunctions, other.__usedHashFunctions);
+                }
+            }
+
+            friend void swap(ElasticTable& a, ElasticTable& b) noexcept
+            {
+                a.swap(b);
+            }
+
         public:
             using bucket_type = Bucket;
             using key_type = Key;
@@ -309,7 +330,9 @@ namespace oah::tables
                     {
                         table.__capacity = capacity;
                         table.__partitionsCount = ceil_log2(table.__capacity);
+                        table.__partition_sizes.clear();
                         table.__partition_sizes.resize(table.__partitionsCount);
+                        
                         table.__size = 0;
                         table.__currentPartition = 0;
                         table.__hashFunctions = table.__hashFamily->constructFunctions(table.__partitionsCount);
@@ -323,7 +346,7 @@ namespace oah::tables
 
                         if constexpr(StoreHashFunctions)
                         {
-                            for( auto func : table.__hashFunctions)
+                            for( auto& func : table.__hashFunctions)
                             {
                                 table.__usedHashFunctions.push_back(func->clone());
                             }
@@ -360,7 +383,104 @@ namespace oah::tables
                 }
             }
 
-            ~ElasticTable() {delete[] __array;}
+            ElasticTable(const ElasticTable& other) :
+                __capacity(other.__capacity),
+                __size(other.__size),
+                __partitionsCount(other.__partitionsCount),
+                __currentPartition(other.__currentPartition),
+                __hashFamily(other.__hashFamily->clone()),
+                __partition_capacities(other.__partition_capacities),
+                __partition_sizes(other.__partition_sizes),
+                __start_indices(other.__start_indices),
+                __end_indices(other.__end_indices),
+                __rehashAccess(*this)
+            {
+                this->__hashFunctions.reserve(other.__hashFunctions.size());
+                for(size_t i = 0; i < other.__hashFunctions.size();i++)
+                {
+                    this->__hashFunctions.push_back(other.__hashFunctions[i]->clone());
+                }
+
+                Bucket* array = new Bucket[this->__capacity];
+                try
+                {
+                    copy_buckets(other.__array, array, this->__capacity);
+                }
+                catch(...)
+                {
+                    delete[] array;
+                    throw;
+                }
+                this->__array = array;
+
+                if constexpr(StoreHashFunctions)
+                {
+                    this->__usedHashFunctions.reserve(other.__usedHashFunctions.size());
+                    for(size_t i = 0; i < other.__usedHashFunctions.size();i++)
+                    {
+                        this->__usedHashFunctions.push_back(other.__usedHashFunctions[i]->clone());
+                    }
+                }
+            }
+
+            ElasticTable(ElasticTable&& other) noexcept :
+                __array(other.__array),
+                __size(other.__size),
+                __capacity(other.__capacity),
+                __partitionsCount(other.__partitionsCount),
+                __currentPartition(other.__currentPartition),
+                __hashFamily(std::move(other.__hashFamily)),
+                __hashFunctions(std::move(other.__hashFunctions)),
+                __partition_capacities(std::move(other.__partition_capacities)),
+                __partition_sizes(std::move(other.__partition_sizes)),
+                __start_indices(std::move(other.__start_indices)),
+                __end_indices(std::move(other.__end_indices)),
+                __rehashAccess(*this)
+            {
+                other.__size = 0;
+                other.__currentPartition = 0;
+                other.__hashFamily = this->__hashFamily->create();
+                other.__hashFunctions = other.__hashFamily->constructFunctions(1);
+                
+                if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;
+                else                                                    other.__capacity = 101;
+                other.__array = new Bucket[other.__capacity];
+                other.__partitionsCount = ceil_log2(other.__capacity);
+
+                other.__partition_capacities.clear();
+                other.__partition_sizes.clear();
+                other.__start_indices.clear();
+                other.__end_indices.clear();
+                
+                compute_halfing_partition_sizes(other.__capacity, other.__partitionsCount, other.__partition_capacities);
+                computePartitionBoundaries(other.__partition_capacities, other.__start_indices, other.__end_indices);
+
+                if constexpr(StoreHashFunctions)
+                {
+                    __usedHashFunctions = std::move(other.__usedHashFunctions);
+                }
+            }
+
+            ~ElasticTable()
+            {
+                delete[] __array;
+            }
+
+            ElasticTable& operator=(const ElasticTable& other)
+            {
+                if(this != &other)
+                {
+                    ElasticTable temp(other);
+                    swap(temp);
+                }
+                return *this;
+            }
+
+            ElasticTable& operator=(ElasticTable&& other) noexcept
+            {
+                swap(other);
+                return *this;
+            }
 
             size_t size() const {return __size;}
 
@@ -397,7 +517,7 @@ namespace oah::tables
                 if(index != npos)
                 {
                     __array[index].state = BucketState::DELETED;
-                    size_t subarray = 0;
+                    __size--;
                     for(size_t i = 0; i < __partitionsCount ; i++)
                     {
                         if(__start_indices[i] <= index && index < __end_indices[i])
@@ -410,13 +530,14 @@ namespace oah::tables
                 return index;            
             }       
 
+
             size_t remove(const Key& key) requires (! std::is_same_v<ResizeStrategy, NoResize>)
             {
                 size_t index = contains_internal(key);
                 if(index != npos)
                 {
                     __array[index].state = BucketState::DELETED;
-                    size_t subarray = 0;
+                    __size--;
                     for(size_t i = 0; i < __partitionsCount ; i++)
                     {
                         if(__start_indices[i] <= index && index < __end_indices[i])
@@ -430,7 +551,6 @@ namespace oah::tables
                     {
                         rehash_internal(ResizeStrategy::decrease(__capacity));   
                     }
-
                 }
 
                 return index; 

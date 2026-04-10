@@ -6,26 +6,14 @@
 #include <memory>
 #include <variant>
 
-#include "oah/hashing/IHashFamily.hpp"
-#include "oah/hashing/IHashFunction.hpp"
-#include "oah/probingStrategies/ProbingStrategyConcept.hpp"
-#include "oah/rehashStrategies/RehashStrategyConcept.hpp"
-#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
-
 #include "oah/core/Core.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/probingStrategies/LinearProbingStrategy.hpp"
 #include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
-namespace oah::tables
+namespace oah
 {
-    using namespace oah::core;
-    using namespace oah::hashing;
-    using namespace oah::probing_strategies;
-    using namespace oah::resize_strategies;
-    using namespace oah::rehash_strategies;
-
     template<
         typename Key,
         typename Value = void,
@@ -68,7 +56,6 @@ namespace oah::tables
             using Entry          = EntryType<Key, Value>;
             using Bucket         = BucketType<Key, Value, Analyzable>;
             using RehashStrategy = LinearScanRehashStrategy;
-
 
             Bucket* __array;
             std::size_t __size = 0;
@@ -167,6 +154,24 @@ namespace oah::tables
                 return index;
             }
 
+            void swap(OpenAddressingTable& other) noexcept
+            {
+                std::swap(__array, other.__array);
+                std::swap(__size, other.__size);
+                std::swap(__capacity, other.__capacity);
+                std::swap(__hashFamily, other.__hashFamily);
+                std::swap(__hashFunctions, other.__hashFunctions);
+                if constexpr(StoreHashFunctions)
+                {
+                    std::swap(__usedHashFunctions, other.__usedHashFunctions);
+                }
+            }
+
+            friend void swap(OpenAddressingTable& a, OpenAddressingTable& b) noexcept
+            {
+                a.swap(b);
+            }
+
         public:
 
             using bucket_type = Bucket;
@@ -236,9 +241,82 @@ namespace oah::tables
                 }
             }
 
+            OpenAddressingTable(const OpenAddressingTable& other) :
+                __capacity(other.__capacity),
+                __size(other.__size),
+                __hashFamily(other.__hashFamily->clone()),
+                __rehashAccess(*this)
+            {
+                this->__hashFunctions.reserve(other.__hashFunctions.size());
+                for(size_t i = 0; i < other.__hashFunctions.size();i++)
+                {
+                    this->__hashFunctions.push_back(other.__hashFunctions[i]->clone());
+                }
+
+                Bucket* array = new Bucket[this->__capacity];
+                try
+                {
+                    copy_buckets(other.__array, array, this->__capacity);
+                }
+                catch(...)
+                {
+                    delete[] array;
+                    throw;
+                }
+                this->__array = array;
+
+                if constexpr(StoreHashFunctions)
+                {
+                    this->__usedHashFunctions.reserve(other.__usedHashFunctions.size());
+                    for(size_t i = 0; i < other.__usedHashFunctions.size();i++)
+                    {
+                        this->__usedHashFunctions.push_back(other.__usedHashFunctions[i]->clone());
+                    }
+                }
+            }
+
+            OpenAddressingTable(OpenAddressingTable&& other) noexcept :
+                __array(other.__array),
+                __size(other.__size),
+                __capacity(other.__capacity),
+                __hashFamily(std::move(other.__hashFamily)),
+                __hashFunctions(std::move(other.__hashFunctions)),
+                __rehashAccess(*this)
+            {
+                other.__size = 0;
+                other.__hashFamily = this->__hashFamily->create();
+                other.__hashFunctions = other.__hashFamily->constructFunctions(1);
+                
+                if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;
+                else                                                    other.__capacity = 101;
+
+                other.__array = new Bucket[other.__capacity];
+                
+                if constexpr(StoreHashFunctions)
+                {
+                    __usedHashFunctions = std::move(other.__usedHashFunctions);
+                }
+            }
+
             ~OpenAddressingTable()
             {
                 delete[] __array;
+            }
+
+            OpenAddressingTable& operator=(const OpenAddressingTable& other)
+            {
+                if(this != &other)
+                {
+                    OpenAddressingTable temp(other);
+                    swap(temp);
+                }
+                return *this;
+            }
+
+            OpenAddressingTable& operator=(OpenAddressingTable&& other) noexcept
+            {
+                swap(other);
+                return *this;
             }
 
             size_t size() const  {return __size;}

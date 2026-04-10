@@ -6,11 +6,8 @@
 #include <memory>
 #include <variant>
 
-#include "oah/hashing/IHashFamily.hpp"
-#include "oah/hashing/IHashFunction.hpp"
-#include "oah/probingStrategies/ProbingStrategyConcept.hpp"
-#include "oah/rehashStrategies/RehashStrategyConcept.hpp"
-#include "oah/resizeStrategies/ResizeStrategyConcept.hpp"
+
+
 
 #include "oah/core/Core.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
@@ -18,14 +15,8 @@
 #include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
-namespace oah::tables
+namespace oah
 {
-    using namespace oah::core;
-    using namespace oah::hashing;
-    using namespace oah::probing_strategies;
-    using namespace oah::resize_strategies;
-    using namespace oah::rehash_strategies;
-
     template<
         typename Key,
         typename Value,
@@ -64,13 +55,16 @@ namespace oah::tables
                 size_t getInsertionTries() const {return probeComplexity;}
             };
 
-            using Entry = oah::core::EntryType<Key, Value>;
+            using Entry = oah::EntryType<Key, Value>;
             using Bucket = BucketType<Key, Value, Analyzable>;
             using RehashStrategy = LinearScanRehashStrategy;
 
             Bucket* __array;
+            size_t __capacity = 0;
+            size_t __size = 0;
             std::unique_ptr<IHashFamily<Key>> __hashFamily;
             std::vector<std::unique_ptr<IHashFunction<Key>>> __hashFunctions;
+
             std::conditional_t<StoreHashFunctions,
                 std::vector<std::unique_ptr<IHashFunction<Key>>>,
                 std::monostate
@@ -78,9 +72,6 @@ namespace oah::tables
 
             ProbingStrategy __probe;
 
-            size_t __capacity = 0;
-            size_t __size = 0;
-        
             RehashAccess __rehashAccess;
 
             void rehash_internal(size_t newCapacity) requires (! std::is_same_v<ResizeStrategy, NoResize>)
@@ -174,6 +165,24 @@ namespace oah::tables
                 return index;
             }
 
+            void swap(RobinHoodTable& other) noexcept
+            {
+                std::swap(__array, other.__array);
+                std::swap(__size, other.__size);
+                std::swap(__capacity, other.__capacity);
+                std::swap(__hashFamily, other.__hashFamily);
+                std::swap(__hashFunctions, other.__hashFunctions);
+                if constexpr(StoreHashFunctions)
+                {
+                    std::swap(__usedHashFunctions, other.__usedHashFunctions);
+                }
+            }
+
+            friend void swap(RobinHoodTable& a, RobinHoodTable& b) noexcept
+            {
+                a.swap(b);
+            }
+
         public:
 
             using bucket_type = Bucket;
@@ -226,12 +235,6 @@ namespace oah::tables
 
             static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
-            ~RobinHoodTable()
-            {
-                delete[] __array;
-            }
-        
-
             RobinHoodTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) : 
                 __capacity(capacity),
                 __array(new Bucket[capacity]),
@@ -246,6 +249,84 @@ namespace oah::tables
                         __usedHashFunctions.push_back(func->clone());
                     }
                 }
+            }
+
+            RobinHoodTable(const RobinHoodTable& other) :
+                __capacity(other.__capacity),
+                __size(other.__size),
+                __hashFamily(other.__hashFamily->clone()),
+                __rehashAccess(*this)
+            {
+                this->__hashFunctions.reserve(other.__hashFunctions.size());
+                for(size_t i = 0; i < other.__hashFunctions.size();i++)
+                {
+                    this->__hashFunctions.push_back(other.__hashFunctions[i]->clone());
+                }
+
+                Bucket* array = new Bucket[this->__capacity];
+                try
+                {
+                    copy_buckets(other.__array, array, this->__capacity);
+                }
+                catch(...)
+                {
+                    delete[] array;
+                    throw;
+                }
+                this->__array = array;
+
+                if constexpr(StoreHashFunctions)
+                {
+                    this->__usedHashFunctions.reserve(other.__usedHashFunctions.size());
+                    for(size_t i = 0; i < other.__usedHashFunctions.size();i++)
+                    {
+                        this->__usedHashFunctions.push_back(other.__usedHashFunctions[i]->clone());
+                    }
+                }
+            }
+
+            RobinHoodTable(RobinHoodTable&& other) noexcept :
+                __array(other.__array),
+                __size(other.__size),
+                __capacity(other.__capacity),
+                __hashFamily(std::move(other.__hashFamily)),
+                __hashFunctions(std::move(other.__hashFunctions)),
+                __rehashAccess(*this)
+            {
+                other.__size = 0;
+                other.__hashFamily = this->__hashFamily->create();
+                other.__hashFunctions = other.__hashFamily->constructFunctions(1);
+                
+                if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;
+                else                                                    other.__capacity = 101;
+
+                other.__array = new Bucket[other.__capacity];
+
+                if constexpr(StoreHashFunctions)
+                {
+                    __usedHashFunctions = std::move(other.__usedHashFunctions);
+                }
+            }
+
+            ~RobinHoodTable()
+            {
+                delete[] __array;
+            }
+
+            RobinHoodTable& operator=(const RobinHoodTable& other)
+            {
+                if(this != &other)
+                {
+                    RobinHoodTable temp(other);
+                    swap(temp);
+                }
+                return *this;
+            }
+
+            RobinHoodTable& operator=(RobinHoodTable&& other) noexcept
+            {
+                swap(other);
+                return *this;
             }
 
             size_t size() const  {return __size;}
