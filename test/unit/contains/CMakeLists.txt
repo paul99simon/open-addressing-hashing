@@ -14,7 +14,7 @@ set(CAPACITIES
     P179     1009      small
     P1254    10007     small
     P9657    100003    small
-    P78666   1000003   small
+    P78666   1000003   stress
     P665025  10000019  stress
     P5762684 100000007 stress
 )
@@ -29,7 +29,10 @@ foreach(test ${TESTS})
     set(SOURCE_FILE "${FIRST_LETTER_UC}${REMAINDER}.cpp")
     
     add_executable(${test} ${SOURCE_FILE})
-    target_link_libraries(${test} PRIVATE oah::tables)
+    target_link_libraries(${test} PRIVATE
+        oah::tables
+        oah::test
+    )
 
     foreach(I RANGE 0 ${STOP_INDEX} 3)
         list(GET CAPACITIES ${I} NAME_SUFFIX)

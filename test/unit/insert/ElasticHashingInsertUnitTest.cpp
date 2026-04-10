@@ -1,5 +1,5 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/InsertTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/InsertTest.tpp"
 
 #include "oah/util/Partitioning.hpp"
 #include "oah/tables/ElasticTable.hpp"
@@ -8,13 +8,21 @@
 #include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah;
+using namespace oah_test;
 
-using namespace oah;
+using Key = int;
+using Value = void;
+using HashFamily = TabulationHashFamily<int>;
+using ProbingStrategy = LinearProbing;
+using ResizeStrategy = NoResize;
+static constexpr bool AssumeUniqueKeys      = true;
+static constexpr bool Analyzable            = true;
+static constexpr bool StoreHashFunctions    = true;
 
-using HashTable_D1 = ElasticTable<int, void, 1, 4, NoResize>;
-using HashTable_D2 = ElasticTable<int, void, 2, 4, NoResize>;
-using HashTable_D3 = ElasticTable<int, void, 3, 4, NoResize>;
-using HashTable_D4 = ElasticTable<int, void, 4, 4, NoResize>;
+using HashTable_D1 = ElasticTable<Key, Value, ProbingStrategy, 1, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
+using HashTable_D2 = ElasticTable<Key, Value, ProbingStrategy, 2, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
+using HashTable_D3 = ElasticTable<Key, Value, ProbingStrategy, 3, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
+using HashTable_D4 = ElasticTable<Key, Value, ProbingStrategy, 4, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
 
 int main(int argc, char** argv)
 {

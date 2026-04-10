@@ -1,5 +1,5 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/ContainsTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/ContainsTest.tpp"
 
 #include "oah/tables/OpenAddressingTable.hpp"
 #include "oah/probingStrategies/DoubleProbingStrategy.hpp"
@@ -7,7 +7,7 @@
 #include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah;
-
+using namespace oah_test;
 using HashFamily = TabulationHashFamily<int>;
 using Probe = PrimeDoubleProbing<7>;
 using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;

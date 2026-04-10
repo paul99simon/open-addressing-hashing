@@ -1,5 +1,5 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/InsertTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/InsertTest.tpp"
 
 #include "oah/tables/ElasticTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
@@ -7,13 +7,13 @@
 #include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah;
-
+using namespace oah_test;
 using namespace oah;
-
+using namespace oah_test;
 using HashFamily = TabulationHashFamily<int>;
 using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
-using HashTable = ElasticTable<int, void, 4, 4, ResizeStrategy>;
-
+using ProbingStrategy = LinearProbing;
+using HashTable = ElasticTable<int, void, ProbingStrategy, 4, 4, ResizeStrategy>;
 int main(int argc, char** argv)
 {
     InsertFuzzyTestInput userInput(argc, argv);

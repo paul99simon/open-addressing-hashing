@@ -1,5 +1,5 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/RemoveTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/RemoveTest.tpp"
 
 #include "oah/tables/RobinHoodTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
@@ -7,9 +7,9 @@
 #include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah;
-
+using namespace oah_test;
 using namespace oah;
-
+using namespace oah_test;
 using Probe = PrimeDoubleProbing<7>;
 using HashTable = RobinHoodTable<int, void, Probe, NoResize>;
 

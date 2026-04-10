@@ -1,12 +1,12 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/ContainsTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/ContainsTest.tpp"
 
 #include "oah/tables/CuckooTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah;
-
+using namespace oah_test;
 static constexpr size_t Arity = 4;
 using HashFamily = TabulationHashFamily<int>;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;

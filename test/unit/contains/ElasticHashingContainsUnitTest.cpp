@@ -1,5 +1,5 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/ContainsTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/ContainsTest.tpp"
 
 #include "oah/tables/ElasticTable.hpp"
 #include "oah/probingStrategies/DoubleProbingStrategy.hpp"
@@ -7,13 +7,19 @@
 #include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah;
+using namespace oah_test;
 
-using namespace oah;
+using HashFamily = TabulationHashFamily<int>;
+using ProbingStrategy = LinearProbing;
+using ResizeStrategy = NoResize;
+static constexpr bool AssumeUniqueKeys      = true;
+static constexpr bool Analyzable            = true;
+static constexpr bool StoreHashFunctions    = true;
 
-using HashTable_D1 = ElasticTable<int, void, 1, 4, NoResize>;
-using HashTable_D2 = ElasticTable<int, void, 2, 4, NoResize>;
-using HashTable_D3 = ElasticTable<int, void, 3, 4, NoResize>;
-using HashTable_D4 = ElasticTable<int, void, 4, 4, NoResize>;
+using HashTable_D1 = ElasticTable<int, void, ProbingStrategy, 1, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
+using HashTable_D2 = ElasticTable<int, void, ProbingStrategy, 2, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
+using HashTable_D3 = ElasticTable<int, void, ProbingStrategy, 3, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
+using HashTable_D4 = ElasticTable<int, void, ProbingStrategy, 4, 4, ResizeStrategy, AssumeUniqueKeys, Analyzable, StoreHashFunctions>;
 
 int main(int argc, char** argv)
 {

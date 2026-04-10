@@ -1,14 +1,14 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/ContainsTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/ContainsTest.tpp"
 
 #include "oah/tables/HopScotchTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah;
-
+using namespace oah_test;
 using namespace oah;
-
+using namespace oah_test;
 using HashTable = HopScotchTable<int, void, 64, NoResize>;
 
 int main(int argc, char** argv)

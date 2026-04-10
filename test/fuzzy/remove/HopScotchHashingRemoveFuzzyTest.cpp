@@ -1,14 +1,14 @@
-#include "oah/util/Test.hpp"
-#include "oah/test/RemoveTest.hpp"
+#include "oah_test/util/Input.hpp"
+#include "oah_test/templates/RemoveTest.tpp"
 
 #include "oah/tables/HopScotchTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
 
 using namespace oah;
-
+using namespace oah_test;
 using namespace oah;
-
+using namespace oah_test;
 using HashFamily = TabulationHashFamily<int>;
 using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
 using HashTable = HopScotchTable<int, void, 64, ResizeStrategy>;
