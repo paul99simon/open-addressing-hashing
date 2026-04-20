@@ -3,12 +3,11 @@
 #include "oah/core/Core.hpp"
 
 #include "oah/hashing/TabulationHashFamily.hpp"
-#include "oah/hashing/XX3HHashFamily.hpp"
+#include "oah/hashing/XXH3HashFamily.hpp"
 
 #include "oah/probingStrategies/DoubleProbingStrategy.hpp"
 #include "oah/probingStrategies/LinearProbingStrategy.hpp"
 #include "oah/probingStrategies/QuadraticProbingStrategy.hpp"
-#include "oah/probingStrategies/UniformProbingStrategy.hpp"
 
 #include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
 #include "oah/core/Core.hpp"
