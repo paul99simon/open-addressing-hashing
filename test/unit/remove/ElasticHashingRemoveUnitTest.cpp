@@ -13,7 +13,7 @@ using namespace oah_test;
 using Key = int;
 using Value = void;
 using HashFamily = TabulationHashFamily<int>;
-using ProbingStrategy = LinearProbing;
+using ProbingStrategy = PowerOfTwoDoubleProbing;
 using ResizeStrategy = NoResize;
 static constexpr bool AssumeUniqueKeys      = true;
 static constexpr bool Analyzable            = true;

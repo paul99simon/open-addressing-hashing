@@ -4,15 +4,15 @@
 #include "oah/tables/OpenAddressingTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/probingStrategies/DoubleProbingStrategy.hpp"
-#include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
+#include "oah/resizeStrategies/DoubleAtHalfAt.hpp"
 
 using namespace oah;
 using namespace oah_test;
 using namespace oah;
 using namespace oah_test;
 using HashFamily = TabulationHashFamily<int>;
-using Probe = PrimeDoubleProbing<7>;
-using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
+using Probe = PowerOfTwoDoubleProbing;
+using ResizeStrategy = DoubleAtHalfAt<120,20,80>;
 using HashTable = OpenAddressingTable<int, void, Probe, ResizeStrategy>;
 
 int main(int argc, char** argv)

@@ -1,5 +1,8 @@
-add_executable(prime ListPrimes.cpp)
-target_link_libraries(prime PRIVATE oah::tables oah::test)
+add_executable(listPrime ListPrimes.cpp)
+target_link_libraries(listPrime PRIVATE oah::tables oah::test)
+
+add_executable(nextPrime NextPrime.cpp)
+target_link_libraries(nextPrime PRIVATE oah::tables oah::test)
 
 add_executable(halfingSequence HalfingSequence.cpp)
 target_link_libraries(halfingSequence PRIVATE oah::tables oah::test)

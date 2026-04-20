@@ -6,17 +6,17 @@ set(TESTS
     hopScotchHashingSwapFuzzyTest
     cuckooHashingSwapFuzzyTest
     elasticHashingSwapFuzzyTest
-    uniformHashingSwapFuzzyTest
+    
 )
 
 set(CAPACITIES
-    P29      101       small
-    P179     1009      small
-    P1254    10007     small
-    P9657    100003    small
-    P78666   1000003   stress
-    P665025  10000019  stress
-    P5762684 100000007 stress
+    B7  128        small
+    P10 1024       small
+    P14 16384      small
+    P17 131072     small
+    P20 1048576    stress
+    B27 134217728  stress
+    P30 1073741824 stress
 )
 
 list(LENGTH CAPACITIES CAP_LEN)

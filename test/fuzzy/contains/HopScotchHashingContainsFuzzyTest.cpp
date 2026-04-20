@@ -3,12 +3,12 @@
 
 #include "oah/tables/HopScotchTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
-#include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
+#include "oah/resizeStrategies/DoubleAtHalfAt.hpp"
 
 using namespace oah;
 using namespace oah_test;
 using HashFamily = TabulationHashFamily<int>;
-using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
+using ResizeStrategy = DoubleAtHalfAt<120,20,80>;
 using HashTable = HopScotchTable<int, void, 64, ResizeStrategy>;
 
 int main(int argc, char** argv)

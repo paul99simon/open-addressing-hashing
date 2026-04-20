@@ -10,7 +10,7 @@ using namespace oah;
 using namespace oah_test;
 using namespace oah;
 using namespace oah_test;
-using Probe = QuadraticProbing<0,1>;
+using Probe = PowerOfTwoQuadraticProbing;
 using HashTable = OpenAddressingTable<int, int, Probe, NoResize>;
 
 int main(int argc, char** argv)

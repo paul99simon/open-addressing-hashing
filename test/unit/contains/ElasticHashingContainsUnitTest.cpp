@@ -10,7 +10,7 @@ using namespace oah;
 using namespace oah_test;
 
 using HashFamily = TabulationHashFamily<int>;
-using ProbingStrategy = LinearProbing;
+using ProbingStrategy = PowerOfTwoDoubleProbing;
 using ResizeStrategy = NoResize;
 static constexpr bool AssumeUniqueKeys      = true;
 static constexpr bool Analyzable            = true;

@@ -4,14 +4,14 @@
 #include "oah/tables/OpenAddressingTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/probingStrategies/QuadraticProbingStrategy.hpp"
-#include "oah/resizeStrategies/DoubleAtHalfAtPrime.hpp"
+#include "oah/resizeStrategies/DoubleAtHalfAt.hpp"
 
 using namespace oah;
 using namespace oah_test;
 
 using HashFamily = TabulationHashFamily<int>;
-using Probe = QuadraticProbing<>;
-using ResizeStrategy = DoubleAtHalfAtPrime<120,20,80>;
+using Probe = PowerOfTwoQuadraticProbing;
+using ResizeStrategy = DoubleAtHalfAt<120,20,80>;
 using HashTable = OpenAddressingTable<int, void, Probe, ResizeStrategy>;
 
 int main(int argc, char** argv)

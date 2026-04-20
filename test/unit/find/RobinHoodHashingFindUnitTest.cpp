@@ -10,7 +10,7 @@ using namespace oah;
 using namespace oah_test;
 using namespace oah;
 using namespace oah_test;
-using Probe = PrimeDoubleProbing<7>;
+using Probe = PowerOfTwoDoubleProbing;
 using HashTable = RobinHoodTable<int, int, Probe, NoResize>;
 
 int main(int argc, char** argv)
