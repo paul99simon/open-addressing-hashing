@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(OpenAddressingHashing VERSION 0.1.0 LANGUAGES CXX)
+project(OpenAddressingHashing VERSION 0.1.1 LANGUAGES CXX)
 
 set(OAH_VERSION ${PROJECT_VERSION})
 set(OAH_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
