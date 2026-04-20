@@ -7,9 +7,6 @@
 #include <variant>
 #include <stdexcept>
 
-
-
-
 #include "oah/core/Core.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"
@@ -360,7 +357,7 @@ namespace oah
 
             static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
-            HopScotchTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
+            HopScotchTable(size_t capacity = 128, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
                 __hashFamily(hashFamily.clone()),
                 __hashFunctions(hashFamily.constructFunctions(1)),
                 __rehashAccess(*this)
@@ -425,7 +422,7 @@ namespace oah
                 other.__hashFunctions = other.__hashFamily->constructFunctions(1);
                 
                 if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;
-                else                                                    other.__capacity = 101;
+                else                                                    other.__capacity = 128;
                 
                 other.__array = new Bucket[other.__capacity];
 

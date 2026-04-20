@@ -8,8 +8,6 @@
 
 #include "oah/util/Partitioning.hpp"
 
-
-
 #include "oah/core/Core.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/rehashStrategies/LinearScanRehashStrategy.hpp"

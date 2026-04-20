@@ -356,7 +356,7 @@ namespace oah
 
             static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
-            ElasticTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) : 
+            ElasticTable(size_t capacity = 128, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) : 
                 __capacity(capacity),
                 __array(new Bucket[capacity]),
                 __partitionsCount(ceil_log2(capacity)),
@@ -443,7 +443,7 @@ namespace oah
                 other.__hashFunctions = other.__hashFamily->constructFunctions(1);
                 
                 if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;
-                else                                                    other.__capacity = 101;
+                else                                                    other.__capacity = 128;
                 other.__array = new Bucket[other.__capacity];
                 other.__partitionsCount = ceil_log2(other.__capacity);
 

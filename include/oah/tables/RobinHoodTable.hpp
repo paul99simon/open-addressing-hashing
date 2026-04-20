@@ -6,9 +6,6 @@
 #include <memory>
 #include <variant>
 
-
-
-
 #include "oah/core/Core.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/probingStrategies/LinearProbingStrategy.hpp"
@@ -235,7 +232,7 @@ namespace oah
 
             static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
-            RobinHoodTable(size_t capacity = 101, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) : 
+            RobinHoodTable(size_t capacity = 128, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) : 
                 __capacity(capacity),
                 __array(new Bucket[capacity]),
                 __hashFamily(hashFamily.clone()),
@@ -298,7 +295,7 @@ namespace oah
                 other.__hashFunctions = other.__hashFamily->constructFunctions(1);
                 
                 if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;
-                else                                                    other.__capacity = 101;
+                else                                                    other.__capacity = 128;
 
                 other.__array = new Bucket[other.__capacity];
 
