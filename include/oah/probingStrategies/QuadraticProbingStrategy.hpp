@@ -5,7 +5,7 @@
 namespace oah
 {
     template <int c1 = 0, int c2 = 1>
-    struct QuadraticProbing
+    struct PrimeQuadraticProbing
     {
         size_t operator()(size_t h, size_t i, size_t capacity) const
         {

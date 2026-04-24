@@ -536,5 +536,22 @@ namespace oah
             {
                 return __usedHashFunctions;
             }
+            
+            //Shallow memory footprint of the table, excluding the memory used by the:
+            // - hash family
+            // - hash functions
+            // - insert strategy
+            // - resize strategy
+            // - partitioning strategy
+            // - rehash strategy
+            // - function history (if stored)
+            size_t shallow_memory_footprint() const
+            {
+                size_t total_memory = 0;
+                size_t bucketMemory = sizeof(Bucket) * __capacity;
+                total_memory += bucketMemory;
+                total_memory += sizeof(*this);
+                return total_memory;
+            }
     };
 }

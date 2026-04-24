@@ -17,7 +17,7 @@ using namespace oah_test;
 using Key = int;
 using Value = void;
 using HashFamily = TabulationHashFamily<Key>;
-using ProbingStrategy = QuadraticProbing<>;
+using ProbingStrategy = PrimeQuadraticProbing<>;
 using ResizeStrategy = NoResize;
 static constexpr bool AssumeUniqueKeys = false;
 static constexpr bool Analyzable = true;

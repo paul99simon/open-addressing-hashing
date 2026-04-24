@@ -10,3 +10,5 @@ target_link_libraries(halfingSequence PRIVATE oah::tables oah::test)
 add_executable(printHashFunction PrintHashFunction.cpp)
 target_link_libraries(printHashFunction PRIVATE oah::tables oah::test)
 
+add_executable(shallowMemoryFootprint ShallowMemoryFootprint.cpp)
+target_link_libraries(shallowMemoryFootprint PRIVATE oah::tables oah::test)
