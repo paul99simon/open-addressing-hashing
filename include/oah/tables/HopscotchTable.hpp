@@ -6,6 +6,7 @@
 #include <memory>
 #include <variant>
 #include <stdexcept>
+#include <cassert>
 
 #include "oah/core/Core.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
@@ -119,7 +120,7 @@ namespace oah
     requires
         std::equality_comparable<Key> &&
         is_resize_strategy<ResizeStrategy>
-    class HopScotchTable
+    class HopscotchTable
     {
         public:
             class RehashAccess; /*forward declaration*/
@@ -288,7 +289,7 @@ namespace oah
                 return index;
             }
 
-            void swap(HopScotchTable& other) noexcept
+            void swap(HopscotchTable& other) noexcept
             {
                 std::swap(__array, other.__array);
                 std::swap(__size, other.__size);
@@ -301,7 +302,7 @@ namespace oah
                 }
             }
 
-            friend void swap(HopScotchTable& a, HopScotchTable& b) noexcept
+            friend void swap(HopscotchTable& a, HopscotchTable& b) noexcept
             {
                 a.swap(b);
             }
@@ -314,14 +315,14 @@ namespace oah
             class RehashAccess
             {
                 private:
-                    friend class HopScotchTable;
-                    HopScotchTable& table;
-                    explicit RehashAccess(HopScotchTable& table) : table(table) {}
+                    friend class HopscotchTable;
+                    HopscotchTable& table;
+                    explicit RehashAccess(HopscotchTable& table) : table(table) {}
             
                 public:
-                    using bucket_type = HopScotchTable::Bucket;
+                    using bucket_type = HopscotchTable::Bucket;
                     using bucketState = BucketState;
-                    using entry_type = HopScotchTable::entry_type;
+                    using entry_type = HopscotchTable::entry_type;
                     using resize_strategy = ResizeStrategy;
                     
                     size_t insert(Entry& entry)
@@ -357,7 +358,7 @@ namespace oah
 
             static_assert(is_rehash_strategy<RehashStrategy, RehashAccess>);
 
-            HopScotchTable(size_t capacity = 128, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
+            HopscotchTable(size_t capacity = 128, const IHashFamily<Key>& hashFamily = TabulationHashFamily<Key>{}) :
                 __hashFamily(hashFamily.clone()),
                 __hashFunctions(hashFamily.constructFunctions(1)),
                 __rehashAccess(*this)
@@ -375,7 +376,7 @@ namespace oah
                 }
             }
 
-            HopScotchTable(const HopScotchTable& other) :
+            HopscotchTable(const HopscotchTable& other) :
                 __capacity(other.__capacity),
                 __size(other.__size),
                 __hashFamily(other.__hashFamily->clone()),
@@ -409,7 +410,7 @@ namespace oah
                 }
             }
 
-            HopScotchTable(HopScotchTable&& other) noexcept :
+            HopscotchTable(HopscotchTable&& other) noexcept :
                 __array(other.__array),
                 __size(other.__size),
                 __capacity(other.__capacity),
@@ -432,25 +433,48 @@ namespace oah
                 }
             }
 
-            ~HopScotchTable()
+            ~HopscotchTable()
             {
                 delete[] __array;
             }
 
-            HopScotchTable& operator=(const HopScotchTable& other)
+            HopscotchTable& operator=(const HopscotchTable& other)
             {
                 if(this != &other)
                 {
-                    HopScotchTable temp(other);
+                    HopscotchTable temp(other);
                     swap(temp);
                 }
                 return *this;
             }
 
-            HopScotchTable& operator=(HopScotchTable&& other) noexcept
+            HopscotchTable& operator=(HopscotchTable&& other) noexcept
             {
                 swap(other);
                 return *this;
+            }
+
+            // Reuses the memory of the current table to copy the content of the other table, without deallocating and reallocating memory.
+            // This is used for benchmarking purposes, to avoid the overhead of memory allocation and deallocation when copying the table.
+            void copy_assign_inplace(const HopscotchTable& other)
+            {
+                    assert(this->__capacity == other.__capacity);
+                    std::memcpy(this->__array, other.__array, other.__capacity * sizeof(Bucket));
+                    this->__size = other.__size;
+                    this->__hashFamily = other.__hashFamily->clone();
+                    this->__hashFunctions.clear();
+                    for(size_t i = 0; i < other.__hashFunctions.size();i++)
+                    {
+                        this->__hashFunctions.push_back(other.__hashFunctions[i]->clone());
+                    }
+                    if constexpr (StoreHashFunctions)
+                    {
+                        this->__usedHashFunctions.clear();
+                        for(size_t i = 0; i < other.__usedHashFunctions.size();i++)
+                        {
+                            this->__usedHashFunctions.push_back(other.__usedHashFunctions[i]->clone());
+                        }
+                    }
             }
 
             size_t size() const {return __size;}

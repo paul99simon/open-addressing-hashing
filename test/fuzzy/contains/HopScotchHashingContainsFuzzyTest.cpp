@@ -1,7 +1,7 @@
 #include "oah_test/util/Input.hpp"
 #include "oah_test/templates/ContainsTest.tpp"
 
-#include "oah/tables/HopScotchTable.hpp"
+#include "oah/tables/HopscotchTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/DoubleAtHalfAt.hpp"
 
@@ -9,7 +9,7 @@ using namespace oah;
 using namespace oah_test;
 using HashFamily = TabulationHashFamily<int>;
 using ResizeStrategy = DoubleAtHalfAt<120,20,80>;
-using HashTable = HopScotchTable<int, void, 64, ResizeStrategy>;
+using HashTable = HopscotchTable<int, void, 64, ResizeStrategy>;
 
 int main(int argc, char** argv)
 {

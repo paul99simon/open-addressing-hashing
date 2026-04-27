@@ -10,7 +10,7 @@ Supported table implementations:
 - `OpenAddressingTable`
 - `RobinHoodTable`
 - `CuckooTable`
-- `HopScotchTable`
+- `HopscotchTable`
 - `ElasticTable`
 
 Supported strategies:

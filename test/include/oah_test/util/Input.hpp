@@ -93,11 +93,12 @@ using namespace oah_test;
         }
     };
 
-    using CopyConstructUnitTestInput    = InsertUnitTestInput;
-    using CopyAssignUnitTestInput       = InsertUnitTestInput;
-    using MoveConstructUnitTestInput    = InsertUnitTestInput;
-    using MoveAssignUnitTestInput       = InsertUnitTestInput;
-    using SwapUnitTestInput             = InsertUnitTestInput;
+    using CopyConstructUnitTestInput        = InsertUnitTestInput;
+    using CopyAssignUnitTestInput           = InsertUnitTestInput;
+    using CopyAssignInplaceUnitTestInput    = InsertUnitTestInput;
+    using MoveConstructUnitTestInput        = InsertUnitTestInput;
+    using MoveAssignUnitTestInput           = InsertUnitTestInput;
+    using SwapUnitTestInput                 = InsertUnitTestInput;
 
     struct InsertFuzzyTestInput 
     {
@@ -113,11 +114,12 @@ using namespace oah_test;
         }
     };
     
-    using CopyConstructFuzzyTestInput    = InsertFuzzyTestInput;
-    using CopyAssignFuzzyTestInput       = InsertFuzzyTestInput;
-    using MoveConstructFuzzyTestInput    = InsertFuzzyTestInput;
-    using MoveAssignFuzzyTestInput       = InsertFuzzyTestInput;
-    using SwapFuzzyTestInput             = InsertFuzzyTestInput;
+    using CopyConstructFuzzyTestInput       = InsertFuzzyTestInput;
+    using CopyAssignFuzzyTestInput          = InsertFuzzyTestInput;
+    using CopyAssignInplaceFuzzyTestInput   = InsertFuzzyTestInput;
+    using MoveConstructFuzzyTestInput       = InsertFuzzyTestInput;
+    using MoveAssignFuzzyTestInput          = InsertFuzzyTestInput;
+    using SwapFuzzyTestInput                = InsertFuzzyTestInput;
 
     namespace
     {

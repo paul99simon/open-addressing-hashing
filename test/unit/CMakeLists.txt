@@ -1,5 +1,6 @@
 add_subdirectory(contains)
 add_subdirectory(copyAssign)
+add_subdirectory(copyAssignInPlace)
 add_subdirectory(copyConstruct)
 add_subdirectory(find)
 add_subdirectory(insert)

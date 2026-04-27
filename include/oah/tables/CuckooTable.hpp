@@ -5,6 +5,7 @@
 #include <vector>
 #include <memory>
 #include <variant>
+#include <cassert>
 
 #include "oah/util/Partitioning.hpp"
 
@@ -442,6 +443,29 @@ namespace oah
             {
                 swap(other);
                 return *this;
+            }
+
+            // Reuses the memory of the current table to copy the content of the other table, without deallocating and reallocating memory.
+            // This is used for benchmarking purposes, to avoid the overhead of memory allocation and deallocation when copying the table.
+            void copy_assign_inplace(const CuckooTable& other)
+            {
+                    assert(this->__capacity == other.__capacity);
+                    std::memcpy(this->__array, other.__array, other.__capacity * sizeof(Bucket));
+                    this->__size = other.__size;
+                    this->__hashFamily = other.__hashFamily->clone();
+                    this->__hashFunctions.clear();
+                    for(size_t i = 0; i < other.__hashFunctions.size();i++)
+                    {
+                        this->__hashFunctions.push_back(other.__hashFunctions[i]->clone());
+                    }
+                    if constexpr (StoreHashFunctions)
+                    {
+                        this->__usedHashFunctions.clear();
+                        for(size_t i = 0; i < other.__usedHashFunctions.size();i++)
+                        {
+                            this->__usedHashFunctions.push_back(other.__usedHashFunctions[i]->clone());
+                        }
+                    }
             }
 
             size_t capacity() const {return __capacity;}

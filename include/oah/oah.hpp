@@ -18,7 +18,7 @@
 
 #include "oah/tables/CuckooTable.hpp"
 #include "oah/tables/ElasticTable.hpp"
-#include "oah/tables/HopScotchTable.hpp"
+#include "oah/tables/HopscotchTable.hpp"
 #include "oah/tables/OpenAddressingTable.hpp"
 #include "oah/tables/RobinHoodTable.hpp"
 

@@ -1,7 +1,7 @@
 #include <iostream>
 #include <vector>
 
-#include "oah/tables/HopScotchTable.hpp"
+#include "oah/tables/HopscotchTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
@@ -22,7 +22,7 @@ static constexpr bool Analyzable = true;
 static constexpr bool StoresHashFunctions = true;
 
 using Generator = UniqueRandomGenerator<Key>;
-using HashTable = HopScotchTable<Key, Value, 64, ResizeStrategy>;
+using HashTable = HopscotchTable<Key, Value, 64, ResizeStrategy>;
 
 int main(int argc, char** argv)
 {
