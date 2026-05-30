@@ -351,6 +351,8 @@ namespace oah
                 compute_equal_split_partitions(capacity, Arity, __partition_capacities);
                 computePartitionBoundaries(__partition_capacities, __start_indices, __end_indices);
             }
+            
+            CuckooTable(const IHashFamily<Key>& hashFamily) : CuckooTable(120, hashFamily){}
 
             CuckooTable(const CuckooTable& other) :
                 __capacity(other.__capacity),
@@ -404,7 +406,8 @@ namespace oah
                 __insertAccess(*this)
             {
                 other.__size = 0;
-                other.__hashFamily = this->__hashFamily->create();
+                other.__hashFamily = this->__hashFamily->clone();
+                other.__hashFamily->reset();
                 other.__hashFunctions = other.__hashFamily->constructFunctions(1);
                 
                 if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;

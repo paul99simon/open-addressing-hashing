@@ -2,6 +2,8 @@
 
 #include "oah/core/Core.hpp"
 
+#include "oah/hashing/Registry.hpp"
+#include "oah/hashing/AdversaryHashFamily.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/hashing/XXH3HashFamily.hpp"
 

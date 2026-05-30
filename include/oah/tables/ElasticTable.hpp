@@ -384,6 +384,8 @@ namespace oah
                 }
             }
 
+            ElasticTable(const IHashFamily<Key>& hashFamily) : ElasticTable(128, hashFamily){}
+
             ElasticTable(const ElasticTable& other) :
                 __capacity(other.__capacity),
                 __size(other.__size),
@@ -440,7 +442,8 @@ namespace oah
             {
                 other.__size = 0;
                 other.__currentPartition = 0;
-                other.__hashFamily = this->__hashFamily->create();
+                other.__hashFamily = this->__hashFamily->clone();
+                other.__hashFamily->reset();
                 other.__hashFunctions = other.__hashFamily->constructFunctions(1);
                 
                 if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;

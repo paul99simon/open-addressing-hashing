@@ -19,28 +19,26 @@ namespace oah_test
 
     template<
         typename HashTable,
-        typename NumberGenerator,
         typename Input
     >
     requires
         is_set<HashTable> &&
-        is_number_generator<NumberGenerator, typename HashTable::key_type> &&
         (
-            std::is_same_v<Input, SwapUnitTestInput> ||
-            std::is_same_v<Input, SwapFuzzyTestInput>
+            std::is_same_v<Input, UnitTestInput> ||
+            std::is_same_v<Input, FuzzyTestInput>
         )
-    int swapTest(HashTable& table, Input input)
+    int swapTest(HashTable& table, const Input& input)
     {
         using Key = typename HashTable::key_type;
 
-        NumberGenerator generator{input.seed};
+        UniqueRandomGenerator<Key> generator{input.seed};
         std::vector<Key> keys1 = generator.getRandomSequence(input.size, 0, 10 * input.size);
         std::vector<Key> keys2 = generator.getRandomSequence(input.size, 0, 10 * input.size, keys1);
 
         HashTable table1 =
         [] (auto& input) -> HashTable
         {
-            if constexpr (std::is_same_v<Input, CopyConstructUnitTestInput>)
+            if constexpr (std::is_same_v<Input, UnitTestInput>)
                 return HashTable(input.capacity);
             else
                 return HashTable();
@@ -49,7 +47,7 @@ namespace oah_test
         HashTable table2 =
         [] (auto& input) -> HashTable
         {
-            if constexpr (std::is_same_v<Input, CopyConstructUnitTestInput>)
+            if constexpr (std::is_same_v<Input, UnitTestInput>)
                 return HashTable(input.capacity);
             else
                 return HashTable();

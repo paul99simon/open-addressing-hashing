@@ -22,10 +22,10 @@ namespace oah_test
     requires
         is_set<HashTable> &&
         (
-            std::is_same_v<Input, InsertUnitTestInput> ||
-            std::is_same_v<Input, InsertFuzzyTestInput>
+            std::is_same_v<Input, UnitTestInput> ||
+            std::is_same_v<Input, FuzzyTestInput>
         )
-    int insertTest(HashTable& table, Input input)
+    int insertTest(HashTable& table, const Input& input)
     {
         static constexpr size_t  npos = static_cast<size_t>(-1);
         

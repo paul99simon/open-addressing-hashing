@@ -3,15 +3,32 @@
 #include <vector>
 #include <string>
 #include <stdexcept>
+#include <optional>
+#include <string_view>
 
 #include "oah/core/Core.hpp"
+#include "oah/hashing/Registry.hpp"
 
 namespace oah_test
 {
     using namespace oah;
-using namespace oah_test;
+    using namespace oah_test;
+
     namespace
     {
+        template<typename T>
+        T unwrapInputOption(const std::optional<T>& opt, std::string_view msg)
+        {
+            if(!opt.has_value()) throw std::invalid_argument(std::string(msg));
+            return opt.value();
+        }
+
+        template<typename T>
+        T unwrapInputOption(const std::optional<T>& opt, const T& defaultValue)
+        {
+            return opt.value_or(defaultValue);
+        }
+
         inline std::vector<std::string> extract_arguments(int argc, char** argv, std::string short_form, std::string long_form)
         {
             std::vector<std::string> results;
@@ -35,144 +52,104 @@ using namespace oah_test;
             return results;
         }
 
-        inline size_t extract_capacity(int argc, char** argv)
+        inline std::optional<size_t> extract_capacity(int argc, char** argv)
         {
             std::vector<std::string> string_vec = extract_arguments(argc, argv, "-c" , "--capacity");
-            if(string_vec.size() != 1) return npos;
+            if(string_vec.size() != 1) return std::nullopt;
             return std::stol(string_vec[0]);
         }
 
-        inline double extract_load_factor(int argc, char** argv)
+        inline std::optional<double> extract_load_factor(int argc, char** argv)
         {
             std::vector<std::string> string_vec = extract_arguments(argc, argv, "-l" , "--load_factor");
-            if(string_vec.size() != 1) return NaN;
+            if(string_vec.size() != 1) return std::nullopt;
             return std::stod(string_vec[0]);
         }
 
-        inline size_t extract_size(int argc, char** argv)
+        inline std::optional<size_t> extract_size(int argc, char** argv)
         {
             std::vector<std::string> string_vec = extract_arguments(argc, argv, "-n" , "--size");
-            if(string_vec.size() != 1) return npos;
+            if(string_vec.size() != 1) return std::nullopt;
             return std::stol(string_vec[0]);
         }
 
-        inline unsigned int extract_seed(int argc, char** argv)
+        inline std::optional<unsigned int> extract_seed(int argc, char** argv)
         {
             std::vector<std::string> string_vec = extract_arguments(argc, argv, "-s" , "--seed");
-            if(string_vec.size() != 1) return 0;
+            if(string_vec.size() != 1) return std::nullopt;
             return std::stol(string_vec[0]);
         }
 
-        inline double extract_percentage(int argc, char** argv)
+        inline std::optional<double> extract_percentage(int argc, char** argv)
         {
             std::vector<std::string> string_vec = extract_arguments(argc, argv, "-p" , "--percentage");
-            if(string_vec.size() != 1) return NaN;
+            if(string_vec.size() != 1) return std::nullopt;
             return std::stod(string_vec[0]);
+        }
+
+
+        inline std::optional<HashFamilyType> extract_hash_family_type(int argc, char** argv)
+        {
+            std::vector<std::string> string_vec = extract_arguments(argc, argv, "-f", "--hashfamily");
+            if(string_vec.size() != 1) return std::nullopt;
+
+            const std::string& input = string_vec[0]; 
+
+            for (const auto& entry : hash_families<int>) // Key type irrelevant for lookup
+            {
+                if (entry.name == input)
+                return entry.hash_family_type;
+            }
+
+            return std::nullopt;
         }
     }
     
-    struct InsertUnitTestInput
+    struct UnitTestInput
     {
         size_t capacity = npos;
         double load_factor;
         size_t size = npos;              
-        unsigned int seed = 0;;
+        HashFamilyType hash_family_type;
+        unsigned int seed = 0;
+        std::optional<double> percentage;
 
-        InsertUnitTestInput(int argc, char** argv)
+        UnitTestInput(int argc, char** argv)
         {
-            capacity            = extract_capacity(argc, argv);
-            load_factor         = extract_load_factor(argc, argv);
-            seed                = extract_seed(argc, argv);
+            capacity            = unwrapInputOption(extract_capacity(argc, argv), "argument --capacity, -l is missing");
+            load_factor         = unwrapInputOption(extract_load_factor(argc, argv), "argument --load_factor, -l is missing");
+            seed                = unwrapInputOption<unsigned int>(extract_seed(argc, argv), 0);
+            hash_family_type    = unwrapInputOption(extract_hash_family_type(argc, argv), HashFamilyType::TABULATION_HASH);
+            percentage          = extract_percentage(argc, argv);
 
-            if (capacity == npos)                           throw std::invalid_argument("argument --capacity, -l is missing");
-
-            if(std::isnan(load_factor))                     throw std::invalid_argument("argument --load_factor, -l is missing");
             if (load_factor < 0.0 || load_factor > 1.0)     throw std::invalid_argument("argument --load_factor, -l must be in [0, 1]");
-
+            if(percentage.has_value())
+            {
+                if (percentage < 0.0 || percentage > 1.0)   throw std::invalid_argument("argument --percentage,  -p must be in [0, 1]");
+            }
             size = static_cast<size_t>(std::round(static_cast<double>(capacity) * load_factor));
         }
     };
 
-    using CopyConstructUnitTestInput        = InsertUnitTestInput;
-    using CopyAssignUnitTestInput           = InsertUnitTestInput;
-    using CopyAssignInplaceUnitTestInput    = InsertUnitTestInput;
-    using MoveConstructUnitTestInput        = InsertUnitTestInput;
-    using MoveAssignUnitTestInput           = InsertUnitTestInput;
-    using SwapUnitTestInput                 = InsertUnitTestInput;
-
-    struct InsertFuzzyTestInput 
+    struct FuzzyTestInput 
     {
         size_t size = npos;
         unsigned int seed = 0;
+        HashFamilyType hash_family_type;
+        std::optional<double> percentage;
 
-        InsertFuzzyTestInput(int argc, char** argv)
+        FuzzyTestInput(int argc, char** argv)
         {
-            size = extract_size(argc, argv);
-            seed = extract_seed(argc, argv);
-            
-            if (size == npos) throw std::invalid_argument("argument --size, -n is missing");
+            size                = unwrapInputOption(extract_size(argc, argv), "argument --size, -n is missing");
+            hash_family_type    = unwrapInputOption(extract_hash_family_type(argc, argv), HashFamilyType::TABULATION_HASH);
+            seed                = unwrapInputOption<unsigned int>(extract_seed(argc, argv), 0);
+            percentage          = extract_percentage(argc, argv);
+
+            if(percentage.has_value())
+            {
+                if (percentage < 0.0 || percentage > 1.0)   throw std::invalid_argument("argument --percentage,  -p must be in [0, 1]");
+            }
         }
     };
     
-    using CopyConstructFuzzyTestInput       = InsertFuzzyTestInput;
-    using CopyAssignFuzzyTestInput          = InsertFuzzyTestInput;
-    using CopyAssignInplaceFuzzyTestInput   = InsertFuzzyTestInput;
-    using MoveConstructFuzzyTestInput       = InsertFuzzyTestInput;
-    using MoveAssignFuzzyTestInput          = InsertFuzzyTestInput;
-    using SwapFuzzyTestInput                = InsertFuzzyTestInput;
-
-    namespace
-    {
-        struct NotInsertUnitTestInput
-        {
-            size_t capacity = 0;
-            size_t size = 0;
-            double load_factor = NaN;
-            double percentage = NaN;
-            unsigned int seed = 0;
-        
-            NotInsertUnitTestInput(int argc, char** argv)
-            {
-                capacity    = extract_capacity(argc, argv);
-                load_factor = extract_load_factor(argc, argv);
-                percentage  = extract_percentage(argc, argv);
-                seed        = extract_seed(argc, argv);
-
-                if (capacity == npos)       throw std::invalid_argument("argument --capacity, -l is missing");
-
-                if(std::isnan(load_factor)) throw std::invalid_argument("argument --load_factor, -l is missing");
-                if (load_factor < 0.0 || load_factor > 1.0)   throw std::invalid_argument("argument --load_factor, -l must be in [0, 1]");
-                
-                if(std::isnan(percentage))  throw std::invalid_argument("argument --percentage, -p is missing");
-                if (percentage < 0.0 || percentage > 1.0)   throw std::invalid_argument("argument --percentage, -p must be in [0, 1]");
-                size = static_cast<size_t>(std::round(static_cast<double>(capacity) * load_factor));
-            }
-        };
-
-        struct NotInsertFuzzyTestInput
-        {
-            size_t size = 0;
-            double percentage = NaN;
-            unsigned int seed = 0;
-        
-            NotInsertFuzzyTestInput(int argc, char** argv)
-            {
-                size        = extract_size(argc, argv);
-                percentage  = extract_percentage(argc, argv);
-                seed        = extract_seed(argc, argv);
-
-                if (size == npos)                           throw std::invalid_argument("argument --size, -n is missing");
-                if(std::isnan(percentage))                  throw std::invalid_argument("argument --percentage, -p is missing");
-                if (percentage < 0.0 || percentage > 1.0)   throw std::invalid_argument("argument --percentage, -p must be in [0, 1]");
-            }
-        };
-    }
-
-    using ContainsUnitTestInput = NotInsertUnitTestInput;
-    using FindUnitTestInput     = NotInsertUnitTestInput;
-    using RemoveUnitTestInput   = NotInsertUnitTestInput;
-
-    using ContainsFuzzyTestInput = NotInsertFuzzyTestInput;
-    using FindFuzzyTestInput     = NotInsertFuzzyTestInput;
-    using RemoveFuzzyTestInput   = NotInsertFuzzyTestInput;
 }

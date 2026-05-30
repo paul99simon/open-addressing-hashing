@@ -15,6 +15,26 @@ namespace oah
     static constexpr size_t npos = static_cast<size_t>(-1);
     static constexpr double NaN = std::numeric_limits<double>::quiet_NaN();
 
+    template<typename Key>
+    class IHashFunction
+    {
+        public:
+            virtual ~IHashFunction() = default;
+            virtual std::unique_ptr<IHashFunction<Key>> clone() const = 0;
+            virtual std::size_t operator()(const Key& key) const noexcept = 0;
+            virtual std::string to_string() const = 0;
+    };
+
+    template<typename Key>
+    class IHashFamily
+    {
+        public:
+            virtual ~IHashFamily() = default;
+            virtual std::unique_ptr<IHashFamily<Key>> clone() const = 0;
+            virtual void reset() = 0;
+            virtual std::vector<std::unique_ptr<IHashFunction<Key>>> constructFunctions(std::size_t numberOfFunctions) const = 0;
+    };
+
     enum BucketState {EMPTY, OCCUPIED, DELETED};
 
     struct EMPTY{};
@@ -64,25 +84,6 @@ namespace oah
         { t.capacity() } -> std::same_as<std::size_t>;
     };
 
-    template<typename Key>
-    class IHashFunction
-    {
-        public:
-            virtual ~IHashFunction() = default;
-            virtual std::unique_ptr<IHashFunction<Key>> clone() const = 0;
-            virtual std::size_t operator()(const Key& key) const noexcept = 0;
-            virtual std::string to_string() const = 0;
-    };
-
-    template<typename Key>
-    class IHashFamily
-    {
-        public:
-            virtual ~IHashFamily() = default;
-            virtual std::unique_ptr<IHashFamily<Key>> clone() const = 0;
-            virtual std::unique_ptr<IHashFamily<Key>> create() const = 0;
-            virtual std::vector<std::unique_ptr<IHashFunction<Key>>> constructFunctions(std::size_t numberOfFunctions) const = 0;
-    };
 
     template <typename T>
     concept is_probing_strategy = requires(T a, size_t h, size_t i, size_t n)

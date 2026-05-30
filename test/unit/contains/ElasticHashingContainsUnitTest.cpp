@@ -1,15 +1,13 @@
 #include "oah_test/util/Input.hpp"
-#include "oah_test/templates/ContainsTest.tpp"
+#include "oah_test/util/TestDispatcher.hpp"
 
 #include "oah/tables/ElasticTable.hpp"
 #include "oah/probingStrategies/DoubleProbingStrategy.hpp"
-#include "oah/hashing/TabulationHashFamily.hpp"
 #include "oah/resizeStrategies/NoResize.hpp"
 
 using namespace oah;
 using namespace oah_test;
 
-using HashFamily = TabulationHashFamily<int>;
 using ProbingStrategy = PowerOfTwoDoubleProbing;
 using ResizeStrategy = NoResize;
 static constexpr bool AssumeUniqueKeys      = true;
@@ -23,25 +21,21 @@ using HashTable_D4 = ElasticTable<int, void, ProbingStrategy, 4, 4, ResizeStrate
 
 int main(int argc, char** argv)
 {
-    ContainsUnitTestInput userInput(argc, argv);
+    UnitTestInput userInput(argc, argv);
     if(userInput.load_factor < 0.78125)
     {
-        HashTable_D4 table(userInput.capacity);
-        return containsTest<HashTable_D4, ContainsUnitTestInput>(table, userInput);
+        return dispatch_test<HashTable_D4, UnitTestInput, TestType::CONTAINS>(userInput);
     }
     else if (userInput.load_factor < 0.8125)
     {
-        HashTable_D3 table(userInput.capacity);
-        return containsTest<HashTable_D3, ContainsUnitTestInput>(table, userInput);
+        return dispatch_test<HashTable_D3, UnitTestInput, TestType::CONTAINS>(userInput);
     }
     else if (userInput.load_factor < 0.875)
     {
-        HashTable_D2 table(userInput.capacity);
-        return containsTest<HashTable_D2, ContainsUnitTestInput>(table, userInput);
+        return dispatch_test<HashTable_D2, UnitTestInput, TestType::CONTAINS>(userInput);
     }
     else
     {
-        HashTable_D1 table(userInput.capacity);
-        return containsTest<HashTable_D1, ContainsUnitTestInput>(table, userInput);
+        return dispatch_test<HashTable_D1, UnitTestInput, TestType::CONTAINS>(userInput);
     }
 }

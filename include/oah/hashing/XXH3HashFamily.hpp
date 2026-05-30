@@ -17,22 +17,22 @@ namespace oah
     class XXH3HashFunction : public IHashFunction<Key>
     {
         private:
-            uint64_t seed;
+            uint64_t __seed;
 
         public:
             explicit XXH3HashFunction(uint64_t seed = 0)
-                : seed(seed)
+                : __seed(seed)
             {}
 
             std::unique_ptr<IHashFunction<Key>> clone() const override
             {
-                return std::make_unique<XXH3HashFunction<Key>>(seed);
+                return std::make_unique<XXH3HashFunction<Key>>(__seed);
             }
 
             std::size_t operator()(const Key& key) const noexcept override
             {
                 return static_cast<std::size_t>(
-                    XXH3_64bits_withSeed(&key, sizeof(Key), seed)
+                    XXH3_64bits_withSeed(&key, sizeof(Key), __seed)
                 );
             }
 
@@ -41,7 +41,7 @@ namespace oah
                 std::string result;
                 result += type_name<XXH3HashFunction<Key>>();
                 result.pop_back();
-                result += ", Seed = " + std::to_string(seed) + ">";
+                result += ", Seed = " + std::to_string(__seed) + ">";
                 return result;
             }
     };
@@ -50,23 +50,23 @@ namespace oah
     class XXH3HashFamily : public IHashFamily<Key>
     {
     private:
-        mutable std::mt19937 engine{};
-        mutable std::uniform_int_distribution<uint64_t> distribution;
-        mutable std::queue<uint64_t> queued_seeds;
+        mutable std::mt19937 __engine{};
+        mutable std::uniform_int_distribution<uint64_t> __distribution;
+        mutable std::queue<uint64_t> __queued_seeds;
 
     public:
         explicit XXH3HashFamily(
             uint64_t initialSeed = 0,
             const std::vector<uint64_t>& seeds = {}
         )
-            : engine(initialSeed),
-              distribution(0, std::numeric_limits<uint64_t>::max())
+            : __engine(initialSeed),
+              __distribution(0, std::numeric_limits<uint64_t>::max())
         {
             for (auto s : seeds)
-                queued_seeds.push(s);
+                __queued_seeds.push(s);
         }
 
-        std::unique_ptr<IHashFamily<Key>> create() const override
+        static std::unique_ptr<IHashFamily<Key>> create()
         {
             return std::make_unique<XXH3HashFamily<Key>>();
         }
@@ -74,10 +74,16 @@ namespace oah
         std::unique_ptr<IHashFamily<Key>> clone() const override
         {
             auto copy = std::make_unique<XXH3HashFamily<Key>>();
-            copy->queued_seeds = this->queued_seeds;
-            copy->engine = this->engine;
-            copy->distribution = this->distribution;
+            copy->__queued_seeds = this->__queued_seeds;
+            copy->__engine = this->__engine;
+            copy->__distribution = this->__distribution;
             return copy;
+        }
+
+        void reset()
+        {
+            __queued_seeds = {};
+            __engine = std::mt19937{std::random_device{}()};
         }
 
         std::vector<std::unique_ptr<IHashFunction<Key>>>
@@ -90,14 +96,14 @@ namespace oah
             {
                 uint64_t seed;
 
-                if (!queued_seeds.empty())
+                if (!__queued_seeds.empty())
                 {
-                    seed = queued_seeds.front();
-                    queued_seeds.pop();
+                    seed = __queued_seeds.front();
+                    __queued_seeds.pop();
                 }
                 else
                 {
-                    seed = distribution(engine);
+                    seed = __distribution(__engine);
                 }
 
                 result.push_back(

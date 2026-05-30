@@ -1,5 +1,5 @@
 #include "oah_test/util/Input.hpp"
-#include "oah_test/templates/SwapTest.tpp"
+#include "oah_test/util/TestDispatcher.hpp"
 
 #include "oah/tables/CuckooTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
@@ -8,7 +8,6 @@
 using namespace oah;
 using namespace oah_test;
 
-using HashFamily = TabulationHashFamily<int>;
 static constexpr size_t Arity = 4;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;
 using ResizeStrategy = DoubleAtHalfAt<120,20,80>;
@@ -16,8 +15,7 @@ using HashTable = CuckooTable<int, void, Arity, InsertStrategy, ResizeStrategy, 
 
 int main(int argc, char** argv)
 {
-    SwapFuzzyTestInput userInput(argc, argv);
+    FuzzyTestInput userInput(argc, argv);
     userInput.seed = std::random_device{}();
-    HashTable table = HashTable{};
-    return swapTest<HashTable, UniqueRandomGenerator<int>, SwapFuzzyTestInput>(table, userInput);
+    return dispatch_test<HashTable, FuzzyTestInput, TestType::SWAP>(userInput);
 }

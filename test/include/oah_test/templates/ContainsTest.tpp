@@ -24,10 +24,10 @@ namespace oah_test
     requires
         is_set<HashTable> && 
         (
-            std::is_same_v<Input, ContainsUnitTestInput> ||
-            std::is_same_v<Input, ContainsFuzzyTestInput>
+            std::is_same_v<Input, UnitTestInput> ||
+            std::is_same_v<Input, FuzzyTestInput>
         )
-    int containsTest(HashTable& table, Input input)
+    int containsTest(HashTable& table, const Input& input)
     {
         using Key = HashTable::key_type;
         
@@ -38,7 +38,7 @@ namespace oah_test
         std::vector<Key> keys = generator.getRandomSequence(input.size, min, max);
         fill(table, keys);
 
-        size_t posTestElemets = static_cast<size_t>(static_cast<double>(input.size) * input.percentage);
+        size_t posTestElemets = static_cast<size_t>(static_cast<double>(input.size) * input.percentage.value());
         std::vector<Key> pos_keys = permute(keys);
         std::cout << "Testing contains() with " << posTestElemets << " positive elements...\n";
         
@@ -57,7 +57,7 @@ namespace oah_test
 
         progress.finish();
         
-        size_t negTestElements = static_cast<size_t>(static_cast<double>(input.size) * (1.0 - input.percentage));
+        size_t negTestElements = static_cast<size_t>(static_cast<double>(input.size) * (1.0 - input.percentage.value()));
         std::vector<Key> neg_keys = generator.getRandomSequence(negTestElements, min, max, keys);
         std::cout << "Testing contains() with " << negTestElements << " negative elements...\n";
 

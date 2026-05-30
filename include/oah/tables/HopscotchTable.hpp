@@ -376,6 +376,8 @@ namespace oah
                 }
             }
 
+            HopscotchTable(const IHashFamily<Key>& hashFamily) : HopscotchTable(128, hashFamily){}
+
             HopscotchTable(const HopscotchTable& other) :
                 __capacity(other.__capacity),
                 __size(other.__size),
@@ -419,7 +421,8 @@ namespace oah
                 __rehashAccess(*this)
             {
                 other.__size = 0;
-                other.__hashFamily = this->__hashFamily->create();
+                other.__hashFamily = this->__hashFamily->clone();
+                other.__hashFamily->reset();
                 other.__hashFunctions = other.__hashFamily->constructFunctions(1);
                 
                 if constexpr (std::is_same_v<NoResize, ResizeStrategy>) other.__capacity = this->__capacity;

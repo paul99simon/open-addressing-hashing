@@ -24,10 +24,10 @@ namespace oah_test
     requires
         is_set<HashTable> &&
         (
-            std::is_same_v<Input, RemoveUnitTestInput> ||
-            std::is_same_v<Input, RemoveFuzzyTestInput>
+            std::is_same_v<Input, UnitTestInput> ||
+            std::is_same_v<Input, FuzzyTestInput>
         )
-    int removeTest(HashTable& table, Input input)
+    int removeTest(HashTable& table, const Input& input)
     {
         using Key = HashTable::key_type;
 
@@ -38,7 +38,7 @@ namespace oah_test
         std::vector<Key> keys = generator.getRandomSequence(input.size, min, max);
         fill(table, keys);
 
-        size_t removeTestElemets = static_cast<size_t>(static_cast<double>(input.size) * input.percentage);
+        size_t removeTestElemets = static_cast<size_t>(static_cast<double>(input.size) * input.percentage.value());
         std::vector<Key> inserted_keys = permute(keys);
         std::vector<Key> removed_keys;
 

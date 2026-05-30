@@ -4,6 +4,7 @@
 #include <concepts>
 
 #include "oah/core/Core.hpp"
+#include "oah_test/util/Input.hpp"
 
 namespace oah_test
 {

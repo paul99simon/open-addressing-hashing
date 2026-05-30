@@ -1,5 +1,5 @@
 #include "oah_test/util/Input.hpp"
-#include "oah_test/templates/CopyAssignInplace.tpp"
+#include "oah_test/util/TestDispatcher.hpp"
 
 #include "oah/tables/CuckooTable.hpp"
 #include "oah/hashing/TabulationHashFamily.hpp"
@@ -7,18 +7,13 @@
 
 using namespace oah;
 using namespace oah_test;
-using Key = int;
-using Value = void;
-using HashFamily = TabulationHashFamily<Key>;
+
 static constexpr size_t Arity = 4;
 using InsertStrategy = CuckooRandomWalkInsert<Arity, 42>;
-using HashTable = CuckooTable<Key, Value, Arity, InsertStrategy, NoResize, true>;
-using Generator = UniqueRandomGenerator<Key>;
+using HashTable = CuckooTable<int, void, Arity, InsertStrategy, NoResize, true>;
 
 int main(int argc, char** argv)
 {
-    CopyAssignInplaceUnitTestInput input(argc, argv);
-    HashFamily family(input.seed);
-    HashTable table(input.capacity, family);
-    return copyAssignInplaceTest<HashTable, Generator>(table, input);
+    UnitTestInput userInput(argc, argv);
+    return dispatch_test<HashTable, UnitTestInput, TestType::COPY_ASSIGN_INPLACE>(userInput);
 }
