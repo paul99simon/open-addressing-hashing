@@ -7,7 +7,7 @@
 #include <string_view>
 
 #include "oah/core/Core.hpp"
-#include "oah/hashing/Registry.hpp"
+#include "oah_test/util/Registry.hpp"
 
 namespace oah_test
 {

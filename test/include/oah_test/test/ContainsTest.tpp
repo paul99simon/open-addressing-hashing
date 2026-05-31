@@ -16,8 +16,6 @@
 
 namespace oah_test
 {
-    using namespace oah;
-
     template<
         typename HashTable,
         typename Input>

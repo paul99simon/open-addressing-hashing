@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <memory>
 
 #include "oah/core/Core.hpp"
@@ -7,8 +8,10 @@
 #include "oah/hashing/XXH3HashFamily.hpp"
 #include "oah/hashing/AdversaryHashFamily.hpp"
 
-namespace oah
+namespace oah_test
 {
+    using namespace oah;
+
     enum class HashFamilyType : size_t
     {
         TABULATION_HASH,
