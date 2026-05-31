@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.21)
-project(OpenAddressingHashing VERSION 0.1.4 LANGUAGES CXX)
+project(OpenAddressingHashing VERSION 0.1.5 LANGUAGES CXX)
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(ProjectVersion)
 setup_project_version(OpenAdressingHashing)
 
 configure_file(
-    ${CMAKE_SOURCE_DIR}/include/oah/version.h.in
-    ${CMAKE_SOURCE_DIR}/include/oah/version.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/oah/version.h.in
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/oah/version.h
     @ONLY)
 
 set(CMAKE_CXX_STANDARD 20)
