@@ -1,21 +1,40 @@
 cmake_minimum_required(VERSION 3.21)
 project(OpenAddressingHashing VERSION 0.1.3 LANGUAGES CXX)
 
-set(OAH_VERSION ${PROJECT_VERSION})
-set(OAH_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
-set(OAH_VERSION_MINOR ${PROJECT_VERSION_MINOR})
-set(OAH_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+include(ProjectVersion)
+setup_project_version(OpenAdressingHashing)
+
+configure_file(
+    ${CMAKE_SOURCE_DIR}/include/oah/version.h.in
+    ${CMAKE_SOURCE_DIR}/include/oah/version.h
+    @ONLY)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXPORT_COMPILE_COMMANDS ON)
 
-set(HASH_FAMILIES
+set(SELECTED_HASH_FAMILY "tabulation"
+    CACHE STRING "Hash famly to use in testing"
+)
+
+set_property(CACHE SELECTED_HASH_FAMILY PROPERTY STRINGS
     tabulation
     xxh3
     adversary
-    CACHE STRING "Available hash families"
 )
+
+set(VALID_HASH_FAMILIES
+    tabulation
+    xxh3
+    adversary
+)
+
+if(NOT SELECTED_HASH_FAMILY IN_LIST VALID_HASH_FAMILIES)
+    message(FATAL_ERROR
+        "SELECTED_HASH_FAMILY must be one of: ${VALID_HASH_FAMILIES}"
+    )
+endif()
 
 include(FetchContent)
 include(CTest)

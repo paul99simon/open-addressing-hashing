@@ -42,7 +42,7 @@ foreach(test ${TESTS})
         list(GET CAPACITIES ${TYPE_IDX} CAP_LABEL)
 
         set(FULL_TEST_NAME "${test}_${NAME_SUFFIX}")
-        add_test(NAME ${FULL_TEST_NAME} COMMAND ${test} -n ${CAP_VALUE})
+        add_test(NAME ${FULL_TEST_NAME} COMMAND ${test} -n ${CAP_VALUE} -f ${SELECTED_HASH_FAMILY})
         string(REPLACE "HashingCopyConstructFuzzyTest" "" algoLabel ${test})
         set_tests_properties(${FULL_TEST_NAME} PROPERTIES
             LABELS "${algoLabel};copyConstruct;fuzzy;${CAP_LABEL};${NAME_SUFFIX}"

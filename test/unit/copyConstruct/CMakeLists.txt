@@ -42,7 +42,7 @@ foreach(test ${TESTS})
         list(GET CAPACITIES ${TYPE_IDX} CAP_LABEL)
 
         set(FULL_TEST_NAME "${test}_${NAME_SUFFIX}")
-        add_test(NAME ${FULL_TEST_NAME} COMMAND ${test} -c ${CAP_VALUE} -l 0.7 -s 42)
+        add_test(NAME ${FULL_TEST_NAME} COMMAND ${test} -c ${CAP_VALUE} -l 0.7 -s 42 -f ${SELECTED_HASH_FAMILY})
         string(REPLACE "HashingCopyConstructorUnitTest" "" algoLabel ${test})
         set_tests_properties(${FULL_TEST_NAME} PROPERTIES 
             LABELS "${algoLabel};copyConstruct;unit;${CAP_LABEL};${NAME_SUFFIX}"
