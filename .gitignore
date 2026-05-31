@@ -25,4 +25,4 @@ Testing
 .dropboxignore
 
 #version
-include/oah/version.h.in
+include/oah/version.h

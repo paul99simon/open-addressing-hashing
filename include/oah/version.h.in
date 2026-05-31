@@ -1,0 +1,15 @@
+#pragma once
+
+#include <string_view>
+
+namespace oah_benchmark
+{
+    struct version
+    {
+        static constexpr int major = @PROJECT_VERSION_MAJOR@;
+        static constexpr int minor = @PROJECT_VERSION_MINOR@;
+        static constexpr int patch = @PROJECT_VERSION_PATCH@;
+        static constexpr std::string_view full = "@PROJECT_VERSION_FULL@";
+    };
+
+}

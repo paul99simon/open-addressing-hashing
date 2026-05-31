@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(OpenAddressingHashing VERSION 0.1.3 LANGUAGES CXX)
+project(OpenAddressingHashing VERSION 0.1.4 LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 include(ProjectVersion)
