@@ -102,7 +102,8 @@ namespace oah
                 size_t index = npos;
                 size_t candidate = npos;
                 size_t hash = npos;
-                for(size_t i = 0; i < __partitionsCount; i++)
+                size_t limit = __currentPartition  < __partitionsCount - 1 ? __currentPartition + 1 : __currentPartition;
+                for(size_t i = 0; i <= limit; i++)
                 {
                     hash = (*__hashFunctions[i])(key);
 
